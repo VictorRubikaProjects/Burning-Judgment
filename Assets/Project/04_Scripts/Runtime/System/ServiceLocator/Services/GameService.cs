@@ -16,6 +16,7 @@ public class GameService : IGameService
 
     private SceneService m_sceneService;
     private TransitionService m_transitionService;
+    private CameraService m_cameraService;
     private FxService m_fxService;
     
     private EnemySystem m_enemySystem;
@@ -55,6 +56,7 @@ public class GameService : IGameService
     {
         m_sceneService = ServiceLocator.Get<SceneService>();
         m_transitionService = ServiceLocator.Get<TransitionService>();
+        m_cameraService = ServiceLocator.Get<CameraService>();
 
         m_enemySystem = new EnemySystem(m_entityConfig); 
         m_enemySystem.Initialize();
@@ -139,29 +141,32 @@ public class GameService : IGameService
         CurrentFloor++;
 
         List<Actor> actors = new List<Actor>();
-        
-        UniTask taskDeloadGameplay = isFirstFloor 
-            ? UniTask.CompletedTask 
+
+        UniTask taskDeloadGameplay = isFirstFloor
+            ? UniTask.CompletedTask
             : m_sceneService.UnloadScene(m_enemySystem.ConfigCurrentRound.RoundData.Map.Name);
-        
+
         m_enemySystem.SetupRound();
 
         UniTask taskLoadGameplay = m_sceneService.LoadSceneAsync(m_enemySystem.ConfigCurrentRound.RoundData.Map.Name, true);
 
         await UniTask.WhenAll(taskLoadGameplay, taskDeloadGameplay);
-        
-        actors.Add( await SpawnPlayer(isFirstFloor) ); 
-        
+
+        m_cameraService.SetupRoundCamera(m_enemySystem.ConfigCurrentRound);
+
+        PlayerCharacter player = await SpawnPlayer(isFirstFloor);
+        actors.Add(player);
+
         await m_transitionService.ShowFloorAsync(CurrentFloor);
 
         actors.AddRange(m_enemySystem.SetupFloor(Player));
-        
+
         await m_transitionService.CircleTransitionFadeOut();
-        
+
         await SpawnActors(actors);
-        
+
         EventBus<RoundAnnouncement>.Raise(new RoundAnnouncement(RoundAnnouncementDuration));
-        
+
         await UniTask.Delay(TimeSpan.FromSeconds(RoundAnnouncementDuration));
 
         EventBus<FloorStartedEvent>.Raise(new FloorStartedEvent(CurrentFloor));
