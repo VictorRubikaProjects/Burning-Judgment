@@ -17,13 +17,18 @@ MonoBehaviour:
       asset: {fileID: 102900000, guid: 14fd7bcef44a1ef44835e293e6305e55, type: 3}
       guid: 14fd7bcef44a1ef44835e293e6305e55
     <EnemyTeams>k__BackingField:
-    - {fileID: 11400000, guid: 5cdf5834699cfda43af13af1c37ca45b, type: 2}
-  <PlayerSpawnPosition>k__BackingField: {x: 0, y: 1, z: 0}
+    - {fileID: 11400000, guid: 686b8cf3fd13aab43b5d8f6c65fef2ba, type: 2}
+    - {fileID: 11400000, guid: 60a5ce38c965ae74fa8354696ec16923, type: 2}
+    - {fileID: 11400000, guid: 80c80004229739e4580d76c4252c50bb, type: 2}
+    - {fileID: 11400000, guid: 4d64f92da94d27540890a020005df721, type: 2}
+  <PlayerSpawnPosition>k__BackingField: {x: 0, y: 1, z: 2.5}
   <EnemySpawnPositions>k__BackingField:
-  - {x: 5, y: 1, z: -5}
-  - {x: 5, y: 1, z: 10}
-  - {x: -5, y: 1, z: -5}
-  - {x: -5, y: 1, z: 10}
+  - {x: -20, y: 1, z: 2.5}
+  - {x: -10, y: 1, z: 15}
+  - {x: -10, y: 1, z: -10}
+  - {x: 20, y: 1, z: 2.5}
+  - {x: 10, y: 1, z: 15}
+  - {x: 10, y: 1, z: -10}
   <SpawnRadius>k__BackingField: 1
   <CameraConfinerPrefab>k__BackingField: {fileID: 2260638634049435108, guid: 56828d615b57e9c41a1580db0ff100af, type: 3}
   <StartCameraPosition>k__BackingField: {x: 0, y: 14.3, z: -11.5}
