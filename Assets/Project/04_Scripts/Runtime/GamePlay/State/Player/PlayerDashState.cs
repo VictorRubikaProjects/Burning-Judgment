@@ -5,12 +5,16 @@ using UnityEngine;
 
 public class PlayerDashState : PlayerBaseState
 {
+    private const float MinSafeSpeed = 0.01f;
+    private const float AttackPlayerEffectDuration = 0.5f;
+
     private readonly AudioService m_audioService;
     private readonly CameraService m_cameraService;
     private readonly FxService m_fxService;
 
     private CancellationTokenSource m_ctsDash;
     private Vector3 m_direction;
+    private int m_enterChainCount;
 
     public bool IsFinished { get; private set; }
     public bool HasHit { get; private set; }
@@ -27,12 +31,12 @@ public class PlayerDashState : PlayerBaseState
     {
         HasHit = false;
         m_owner.ConsumeDashRequest();
-        StartDash(m_owner.MoveDir);
+        StartDash(m_owner.MoveDir, m_owner.DashDistance);
     }
 
     public override void OnExit()
     {
-        CancelDash();
+        StopDash(markFinished: false);
         m_owner.ResetDashDistance();
     }
 
@@ -45,43 +49,61 @@ public class PlayerDashState : PlayerBaseState
     public void UpdateDashParameters(Vector3 newDirection, float newDistance)
     {
         HasHit = false;
-        StartDash(newDirection);
+        StartDash(newDirection, newDistance);
     }
 
-    private void StartDash(Vector3 direction)
+    private void StartDash(Vector3 direction, float distance)
     {
-        CancelDash();
+        StopDash(markFinished: false);
 
         IsFinished = false;
         m_direction = direction;
+        m_enterChainCount = m_owner.Chain.ChainCount;
         m_ctsDash = new CancellationTokenSource();
 
-        RunDashAsync(direction, m_ctsDash.Token).Forget();
+        RunDashAsync(direction, distance, m_ctsDash.Token).Forget();
     }
 
-    private void CancelDash()
+    private void StopDash(bool markFinished)
     {
-        m_ctsDash?.Cancel();
-        m_ctsDash?.Dispose();
-        m_ctsDash = null;
+        if (m_ctsDash != null)
+        {
+            m_ctsDash.Cancel();
+            m_ctsDash.Dispose();
+            m_ctsDash = null;
+        }
+
+        StopDashVfx();
+
+        if (markFinished)
+        {
+            IsFinished = true;
+        }
     }
 
-    private async UniTaskVoid RunDashAsync(Vector3 direction, CancellationToken token)
+    private void StopDashVfx()
     {
-        float speed = m_stats.DashSpeed;
-        float distance = m_owner.DashDistance;
-        float duration = distance / speed;
+        var sparkPrefab = m_fxService.ConfigVfx.GetVfxDashSparkByComboIndex(m_enterChainCount);
+        m_fxService.StopEffect(m_owner.WeaponTransform, sparkPrefab);
+    }
+    
+
+    private async UniTaskVoid RunDashAsync(Vector3 direction, float distance, CancellationToken token)
+    {
+        if (token.IsCancellationRequested) return;
+
+        float speed = Mathf.Max(m_stats.DashSpeed, MinSafeSpeed);
+        float safeDistance = Mathf.Max(distance, 0f);
+        float duration = safeDistance / speed;
 
         PlayAnimation(DashHash);
-        
+
         m_audioService.PlaySfx(m_audioService.Bank.PlayerDashEvent, m_owner.TransformCache.position);
-        m_fxService.PlayDashSparkEffect(m_owner.WeaponTransform, duration,m_owner.Chain.ChainCount);
-        m_fxService.PlayDashTrailEffect(m_owner.WeaponTransform, duration,m_owner.Chain.ChainCount);
-        m_fxService.PlayDashStartEffect(m_owner.TransformCache, duration);
+        PlayDashVfx(duration);
 
         try
         {
-            await m_owner.Dash.DashAsync(direction, token, duration, distance, m_stats.DashCurve, m_stats.ObstacleLayer);
+            await m_owner.Dash.DashAsync(direction, token, duration, safeDistance, m_stats.DashCurve, m_stats.ObstacleLayer);
         }
         catch (OperationCanceledException)
         {
@@ -90,7 +112,15 @@ public class PlayerDashState : PlayerBaseState
 
         if (token.IsCancellationRequested) return;
 
+        StopDashVfx();
         IsFinished = true;
+    }
+
+    private void PlayDashVfx(float duration)
+    {
+        m_fxService.PlayDashSparkEffect(m_owner.WeaponTransform, duration, m_enterChainCount);
+        m_fxService.PlayDashTrailEffect(m_owner.WeaponTransform, duration, m_enterChainCount,0.3f,false);
+        m_fxService.PlayDashStartEffect(m_owner.TransformCache, duration);
     }
 
     private PlayerControllerComponent.StrikeData CreateAttackData(float forceMultiplier)
@@ -120,7 +150,6 @@ public class PlayerDashState : PlayerBaseState
         float forceMultiplier = m_owner.Chain.GetForceMultiplier;
 
         StrikeResult resultAttack = m_owner.Controller.TryStrike(CreateAttackData(forceMultiplier), m_direction);
-        
         StrikeResult resultStrike = resultAttack.Accepted
             ? StrikeResult.Ignored
             : m_owner.Controller.TryStrike(CreateStrikeData(forceMultiplier), m_direction);
@@ -128,20 +157,24 @@ public class PlayerDashState : PlayerBaseState
         if (!resultAttack.Accepted && !resultStrike.Accepted) return;
 
         HasHit = true;
-        
-        PlayAttackAnimation();
-        
-        if (resultAttack.AllowsChain) m_owner.Chain.IncrementChain();
 
-        m_fxService.PlayerAttackPlayerEffect(m_owner.TransformCache, 0.5f);
+        PlayAttackAnimation();
+        StopDashVfx();
+
+        if (resultAttack.AllowsChain)
+        {
+            m_owner.Chain.IncrementChain();
+        }
+
+        m_fxService.PlayerAttackPlayerEffect(m_owner.TransformCache, AttackPlayerEffectDuration);
         m_cameraService.Shake();
         m_fxService.HitStop();
         m_audioService.PlaySfx(m_audioService.Bank.PlayerAttackEvent, m_owner.TransformCache.position);
 
-        if (resultAttack is { Accepted: true, CancelsDash: true } || resultStrike is { Accepted: true, CancelsDash: true })
+        if (resultAttack is { Accepted: true, CancelsDash: true } ||
+            resultStrike is { Accepted: true, CancelsDash: true })
         {
-            m_ctsDash?.Cancel();
-            IsFinished = true;
+            StopDash(markFinished: true);
         }
     }
 }
