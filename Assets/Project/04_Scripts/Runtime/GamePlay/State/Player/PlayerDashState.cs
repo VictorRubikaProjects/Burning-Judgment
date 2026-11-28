@@ -73,8 +73,11 @@ public class PlayerDashState : PlayerBaseState
         float duration = distance / speed;
 
         PlayAnimation(DashHash);
+        
         m_audioService.PlaySfx(m_audioService.Bank.PlayerDashEvent, m_owner.TransformCache.position);
-        m_fxService.PlayDashEffect(m_owner.WeaponTransform, duration,m_owner.Chain.ChainCount);
+        m_fxService.PlayDashSparkEffect(m_owner.WeaponTransform, duration,m_owner.Chain.ChainCount);
+        m_fxService.PlayDashTrailEffect(m_owner.WeaponTransform, duration,m_owner.Chain.ChainCount);
+        m_fxService.PlayDashStartEffect(m_owner.TransformCache, duration);
 
         try
         {

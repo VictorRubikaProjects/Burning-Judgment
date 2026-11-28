@@ -263,8 +263,16 @@ public sealed class FxService : IGameService
     public void PlayerAttackPlayerEffect(Transform playerTransform, float duration)
         => PlayEffect(ConfigVfx.VfxPrefabAttackPlayer, playerTransform, duration);
     
-    public void PlayDashEffect(Transform targetTransform, float duration,int combo)
-        => PlayEffect(ConfigVfx.GetVfxDashByComboIndex(combo), targetTransform, duration);
+    
+    public void PlayDashSparkEffect(Transform targetTransform, float duration,int combo)
+        => PlayEffect(ConfigVfx.GetVfxDashSparkByComboIndex(combo), targetTransform, duration);
+    public void PlayDashTrailEffect(Transform targetTransform, float duration,int combo)
+        => PlayEffect(ConfigVfx.GetVfxDashTrailByComboIndex(combo), targetTransform, duration);
+    public void PlayDashStartEffect(Transform targetTransform, float duration)
+        => PlayEffect(ConfigVfx.VfxPrefabDashStart, targetTransform, duration);
+    
+    
+    
     public void PlayDasherAttack(Transform targetTransform, float duration)
         => PlayEffect(ConfigVfx.VfxPrefabDasherAttack, targetTransform, duration);
     

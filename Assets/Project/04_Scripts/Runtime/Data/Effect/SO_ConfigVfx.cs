@@ -10,14 +10,22 @@ public class SO_ConfigVfx : ScriptableObject
     [field: SerializeField] public ParticleSystem VfxPrefabHit { get; private set; }
     [field: SerializeField] public ParticleSystem VfxPrefabConfirmKill { get; private set; }
     [field: SerializeField] public ParticleSystem VfxPrefabDasherAttack { get; private set; }
-    [field: SerializeField] public ParticleSystem VfxPrefabSpawn{ get; private set; }
+    [field: SerializeField] public ParticleSystem VfxPrefabSpawn { get; private set; }
+    [field: SerializeField] public ParticleSystem VfxPrefabDashStart { get; private set; }
 
-    [SerializeField] private VfxDashData[] vfxPrefabsDash = Array.Empty<VfxDashData>();
+    [SerializeField] private VfxDashData[] vfxPrefabsDashSpark = Array.Empty<VfxDashData>();
+    [SerializeField] private VfxDashData[] vfxPrefabsDashTrail = Array.Empty<VfxDashData>();
+
     [SerializeField] private VfxStabilityData[] vfxPrefabsStability = Array.Empty<VfxStabilityData>();
 
-    public ParticleSystem GetVfxDashByComboIndex(int combo)
+    public ParticleSystem GetVfxDashSparkByComboIndex(int combo)
     {
-        return GetBestByThreshold(vfxPrefabsDash, combo, d => d.ComboThreshold, d => d.VfxDash, "dash");
+        return GetBestByThreshold(vfxPrefabsDashSpark, combo, d => d.ComboThreshold, d => d.VfxDash, "dash spark");
+    }
+
+    public ParticleSystem GetVfxDashTrailByComboIndex(int combo)
+    {
+        return GetBestByThreshold(vfxPrefabsDashTrail, combo, d => d.ComboThreshold, d => d.VfxDash, "dash trail");
     }
 
     public ParticleSystem GetVfxStability(float stability)

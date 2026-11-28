@@ -19,13 +19,21 @@ MonoBehaviour:
   <VfxPrefabConfirmKill>k__BackingField: {fileID: 2883535467260916605, guid: e6d601db05536af4a979a87194de39ed, type: 3}
   <VfxPrefabDasherAttack>k__BackingField: {fileID: 9149213220067885641, guid: 37f6fb6e6e30b6640902fba7bfdc6fdc, type: 3}
   <VfxPrefabSpawn>k__BackingField: {fileID: 6189902210033653456, guid: e724012d89989ca4e9dc13197be63791, type: 3}
-  vfxPrefabsDash:
-  - <VfxDash>k__BackingField: {fileID: 1695883334581801340, guid: 91e858f81acda6849b4a8f182ce97b9b, type: 3}
+  <VfxPrefabDashStart>k__BackingField: {fileID: 9120014194351601149, guid: 27d48588206c22244b0879a409f60d44, type: 3}
+  vfxPrefabsDashSpark:
+  - <VfxDash>k__BackingField: {fileID: 7397815779578981489, guid: 6daea11d58c9ba1489653b3ab0937737, type: 3}
     <ComboThreshold>k__BackingField: 0
-  - <VfxDash>k__BackingField: {fileID: 8125925734324108863, guid: 7afa6d03dec8ced47bc710af9bc432c5, type: 3}
-    <ComboThreshold>k__BackingField: 3
-  - <VfxDash>k__BackingField: {fileID: 1004941436126882141, guid: 5128f962d53f16240b7c61a009ade10a, type: 3}
-    <ComboThreshold>k__BackingField: 5
+  - <VfxDash>k__BackingField: {fileID: 3110004927911421663, guid: 79f7cb1649f38834aa7cd7ecaf3e7c03, type: 3}
+    <ComboThreshold>k__BackingField: 2
+  - <VfxDash>k__BackingField: {fileID: 8485123311596165213, guid: 902fd915562f473468a08e399cea4e39, type: 3}
+    <ComboThreshold>k__BackingField: 4
+  vfxPrefabsDashTrail:
+  - <VfxDash>k__BackingField: {fileID: 6559001758707980072, guid: 69ef39fe3f7503242ace2ebebe25eaed, type: 3}
+    <ComboThreshold>k__BackingField: 0
+  - <VfxDash>k__BackingField: {fileID: 40131632947115714, guid: f615c7da11cd3ab45bf888e2de538bd9, type: 3}
+    <ComboThreshold>k__BackingField: 2
+  - <VfxDash>k__BackingField: {fileID: 5559648633823134097, guid: ed0a035985eff36478e41d41162c1e32, type: 3}
+    <ComboThreshold>k__BackingField: 4
   vfxPrefabsStability:
   - <VfxStability>k__BackingField: {fileID: 1509283816869424513, guid: 10586076e0444cd40bc343f57ed54c93, type: 3}
     <MinStability>k__BackingField: 0.1
