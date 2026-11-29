@@ -30,6 +30,13 @@ public class EnemyExpansionAttackState : EnemyBaseState
         IsFinished = false;
 
         m_cts = new CancellationTokenSource();
+        
+        if (Owner.Animator != null)
+        {
+            Owner.Animator.speed = 1f / m_expansion.Stats.ChargeDuration;
+            Owner.Animator.CrossFadeInFixedTime(ChargeAttackHash, 0.1f);
+        }
+        
         AttackAsync(m_cts.Token).Forget();
     }
 
@@ -42,6 +49,11 @@ public class EnemyExpansionAttackState : EnemyBaseState
         m_cts = null;
 
         if (m_chargeTween.isAlive) m_chargeTween.Stop();
+        
+        if (Owner.Animator != null)
+        {
+            Owner.Animator.speed = 1f;
+        }
 
         m_expansion.MaterialChargeAttackInstance.SetFloat(m_idPropMaterialProgressionHash, 0f);
     }
@@ -101,6 +113,12 @@ public class EnemyExpansionAttackState : EnemyBaseState
                 m_expansion.TransformCache.position,
                 m_expansion.Stats.ComboPlayerDecrease));
 
+            if (Owner.Animator != null)
+            {
+                Owner.Animator.speed = 1f;
+                Owner.Animator.CrossFadeInFixedTime(AttackHash, 0f);
+            }
+            
             m_cameraService ??= ServiceLocator.Get<CameraService>();
             m_cameraService.Shake();
 

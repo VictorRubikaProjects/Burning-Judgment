@@ -119,7 +119,7 @@ public class PlayerDashState : PlayerBaseState
     private void PlayDashVfx(float duration)
     {
         m_fxService.PlayDashSparkEffect(m_owner.WeaponTransform, duration, m_enterChainCount);
-        m_fxService.PlayDashTrailEffect(m_owner.WeaponTransform, duration, m_enterChainCount,0.3f,false);
+        m_fxService.PlayDashTrailEffect(m_owner.FeetTransform, duration, m_enterChainCount,0.3f,false);
         m_fxService.PlayDashStartEffect(m_owner.TransformCache, duration);
     }
 
@@ -169,7 +169,7 @@ public class PlayerDashState : PlayerBaseState
             m_owner.Chain.IncrementChain();
         }
 
-        m_fxService.PlayerAttackPlayerEffect(m_owner.TransformCache, AttackPlayerEffectDuration);
+        m_fxService.PlayAttackPlayerEffect(m_owner.TransformCache, AttackPlayerEffectDuration);
         m_cameraService.Shake();
         m_fxService.HitStop();
         m_audioService.PlaySfx(m_audioService.Bank.PlayerAttackEvent, m_owner.TransformCache.position);

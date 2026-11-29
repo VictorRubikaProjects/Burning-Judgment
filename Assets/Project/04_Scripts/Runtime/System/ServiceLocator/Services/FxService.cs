@@ -326,7 +326,7 @@ public sealed class FxService : IGameService
     public void PlayEjectionEffect(Transform targetTransform, float duration)
         => PlayEffect(ConfigVfx.VfxPrefabEjection, targetTransform, duration);
 
-    public void PlayerAttackPlayerEffect(Transform playerTransform, float duration)
+    public void PlayAttackPlayerEffect(Transform playerTransform, float duration)
         => PlayEffect(ConfigVfx.VfxPrefabAttackPlayer, playerTransform, duration);
 
     public void PlayDashSparkEffect(Transform targetTransform, float duration, int combo, float? detachAfter = null, bool stopEmittingOnDetach = true)
