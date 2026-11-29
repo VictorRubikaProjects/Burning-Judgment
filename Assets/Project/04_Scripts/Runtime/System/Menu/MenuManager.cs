@@ -32,12 +32,15 @@ public class MenuManager : MonoBehaviour
     
     private SceneService m_sceneService;
     private AudioService m_audioService;
+    
     private OptionController m_optionController;
 
     private void Awake()
     {
         m_sceneService = ServiceLocator.Get<SceneService>();
         m_audioService = ServiceLocator.Get<AudioService>();
+        
+        ServiceLocator.Get<GameService>().ChangeState(GameService.GameState.Menu);
         
         playButton.onClick.AddListener(LoadGame);
         settingsButton.onClick.AddListener(OpenSettings);

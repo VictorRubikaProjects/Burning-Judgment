@@ -30,6 +30,7 @@ public class HudManager : MonoBehaviour
 
     private EventBinding<PlayerComboEvent> m_eventBindingCombo;
     private EventBinding<RoundAnnouncement> m_eventBindingRoundAnnouncement;
+    private EventBinding<OnGameStateUpdate> m_eventBindingStateUpdate;
 
     private readonly StringBuilder m_sbCombo = new(20);
 
@@ -50,9 +51,11 @@ public class HudManager : MonoBehaviour
 
         m_eventBindingCombo = new EventBinding<PlayerComboEvent>(OnShowCombo);
         m_eventBindingRoundAnnouncement = new EventBinding<RoundAnnouncement>(OnRoundAnnouncement);
+        m_eventBindingStateUpdate = new EventBinding<OnGameStateUpdate>(OnStateChanged);
 
         EventBus<PlayerComboEvent>.Register(m_eventBindingCombo);
         EventBus<RoundAnnouncement>.Register(m_eventBindingRoundAnnouncement);
+        EventBus<OnGameStateUpdate>.Register(m_eventBindingStateUpdate);
     }
 
     private void OnDestroy()
@@ -61,6 +64,7 @@ public class HudManager : MonoBehaviour
         m_optionController.Clean();
         EventBus<PlayerComboEvent>.Unregister(m_eventBindingCombo);
         EventBus<RoundAnnouncement>.Unregister(m_eventBindingRoundAnnouncement);
+        EventBus<OnGameStateUpdate>.Unregister(m_eventBindingStateUpdate);
     }
 
     private void OnShowCombo(PlayerComboEvent e)
@@ -110,4 +114,15 @@ public class HudManager : MonoBehaviour
     }
 
     private void OnRoundAnnouncement(RoundAnnouncement e) => FadeFloorIndicator(e.Duration).Forget();
+    
+    private void OnStateChanged(OnGameStateUpdate e)
+    {
+        if (e.NewState != GameService.GameState.Pause) return;
+        
+        m_comboSequence.Stop();
+
+        var rectTransform = comboText.rectTransform;
+        rectTransform.localScale = Vector3.zero;
+        rectTransform.localEulerAngles = Vector3.zero;
+    }
 }

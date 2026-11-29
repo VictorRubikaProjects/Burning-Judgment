@@ -22,6 +22,7 @@ public class OptionController
     
     private AudioService m_audioService;
     private SaveService m_saveService;
+    private GameService m_gameService;
     
     private float m_lastSliderSoundTime;
     private float m_sliderSoundCooldown = 0.1f; 
@@ -48,6 +49,7 @@ public class OptionController
         
         m_audioService = ServiceLocator.Get<AudioService>();
         m_saveService = ServiceLocator.Get<SaveService>();
+        m_gameService = ServiceLocator.Get<GameService>();
     }
 
     public void Init()
@@ -78,6 +80,8 @@ public class OptionController
 
     private void OpenOptions()
     {
+        m_gameService.TogglePause();
+        
         UpdateUIFromSave();
 
         m_optionPanel.blocksRaycasts = true;
@@ -88,6 +92,8 @@ public class OptionController
 
     private void CloseOptions()
     {
+        m_gameService.TogglePause();
+        
         SaveSettings();
 
         m_optionPanel.blocksRaycasts = false;

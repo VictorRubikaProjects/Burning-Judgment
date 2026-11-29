@@ -1,4 +1,5 @@
 using System;
+using Event_Bus;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -35,6 +36,8 @@ public class PlayerInputComponent : ActorComponent
     private PlayerCharacter m_pc;
 
     private bool m_isEnable;
+    
+    private EventBinding<OnGameStateUpdate> m_eventBindingStateUpdate;
 
     public PlayerInputComponent(Actor owner, SO_PlayerStats stats, RectTransform joystickTransform) : base(owner)
     {
@@ -53,6 +56,9 @@ public class PlayerInputComponent : ActorComponent
         {
             m_pc.OnControlContextChanged += OnControlContextChanged;
         }
+        
+        m_eventBindingStateUpdate = new EventBinding<OnGameStateUpdate>(OnStateChanged);
+        EventBus<OnGameStateUpdate>.Register(m_eventBindingStateUpdate);
     }
 
     public override void Initialize()
@@ -69,6 +75,7 @@ public class PlayerInputComponent : ActorComponent
         {
             m_pc.OnControlContextChanged -= OnControlContextChanged;
         }
+        EventBus<OnGameStateUpdate>.Unregister(m_eventBindingStateUpdate);
     }
 
     private void SetupInput()
@@ -260,5 +267,13 @@ public class PlayerInputComponent : ActorComponent
     private void OnControlContextChanged(PlayerControlContext context)
     {
         SetInputEnabled(PlayerActionPermissions.FromContext(context).InputAvailable);
+    }
+    
+    private void OnStateChanged(OnGameStateUpdate e)
+    {
+        if (e.NewState == GameService.GameState.Pause)
+        {
+            SetJoystickVisible(false);
+        }
     }
 }

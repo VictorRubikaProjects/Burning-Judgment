@@ -36,6 +36,9 @@ public class GameService : IGameService
     private const float RoundAnnouncementDuration = 2f;
 
     private float m_pity = 0;
+    
+    private GameState m_currentGameState = GameState.BootStrap;
+    private GameState m_previousGameState = GameState.BootStrap;
 
     public GameService(SO_EntityPooling entityConfig, AugmentService augmentService, AudioService audioService, RewardTreasureUI rewardCard, FxService fxService)
     {
@@ -129,6 +132,7 @@ public class GameService : IGameService
         CountFloorCleared = 0;
         m_augmentService.Reset();
 
+        ChangeState(GameState.Gameplay);
         EventBus<RunStartedEvent>.Raise(new RunStartedEvent());
 
         await m_transitionService.CircleTransitionFadeIn();
@@ -245,5 +249,24 @@ public class GameService : IGameService
         await m_sceneService.LoadMenu();
         await m_transitionService.CircleTransitionFadeOut();
     }
-    
+
+    public void ChangeState(GameState state)
+    {
+        if (m_currentGameState == state) return;
+        
+        m_previousGameState = m_currentGameState;
+        m_currentGameState = state;
+        
+        EventBus<OnGameStateUpdate>.Raise(new OnGameStateUpdate(state, m_previousGameState));
+    }
+
+    public void TogglePause() => ChangeState(m_currentGameState == GameState.Pause ? m_previousGameState : GameState.Pause);
+
+    public enum GameState
+    {
+        BootStrap,
+        Menu,
+        Gameplay,
+        Pause
+    }
 }
