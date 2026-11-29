@@ -19,8 +19,18 @@ public class GroundCheckComponent : ActorComponent
 
     public bool IsGrounded(Vector3 position)
     {
+        float radius = 0.2f;
         Vector3 origin = position + Vector3.up * m_checkHeight;
-        return Physics.Raycast(origin, Vector3.down, m_checkDistance, m_groundLayer);
+
+        return Physics.SphereCast(
+            origin,
+            radius,
+            Vector3.down,
+            out _,
+            m_checkDistance,
+            m_groundLayer,
+            QueryTriggerInteraction.Ignore
+        );
     }
 
     public override void OnDrawGizmosSelected()
