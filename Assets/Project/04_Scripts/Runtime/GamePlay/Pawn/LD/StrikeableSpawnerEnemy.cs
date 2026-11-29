@@ -3,17 +3,13 @@ using Event_Bus;
 using PrimeTween;
 using UnityEngine;
 
-public class StrikeableSpawnerEnemy : StrikeableElement, IDamageable
+public class StrikeableSpawnerEnemy : MoveableElement
 {
     private const float MinFrequency = 0.01f;
-    private const float TargetHeight = 2f;
     private const float GroundOffset = 0.1f;
     private const int PlacementAttempts = 100;
-    private const float RotationAngle = 90f;
-    private const float RotationStepDuration = 0.8f;
 
     [Header("Spawner Settings")]
-    [SerializeField] protected int life;
     [SerializeField, Min(MinFrequency)] protected float frequency = 1f;
     [SerializeField] protected float range;
     [SerializeField, Min(1)] protected int maxAlive = 10;
@@ -21,29 +17,34 @@ public class StrikeableSpawnerEnemy : StrikeableElement, IDamageable
     [SerializeField] protected EnemyBase[] enemies;
     [SerializeField] protected LayerMask layerGround;
     [SerializeField] protected LayerMask layerBlocking;
-    [Space]
+
+    [Header("Visual Feedback (PrimeTween)")]
     [SerializeField] private Transform visual;
+    [SerializeField] private float spinDuration = 3f;
+    [SerializeField] private Vector3 spawnPunchScale = new(0.25f, -0.2f, 0.25f);
+    [SerializeField] private float spawnPunchDuration = 0.25f;
 
     private readonly List<EnemyBase> m_spawned = new();
 
     private FrequencyTimer m_frequencyTimer;
     private GameService m_gameService;
-    private Tween m_currentTween;
-    private Sequence m_rotationSequence;
+    private Tween m_spinTween;
+    private Tween m_punchTween;
+    private Vector3 m_baseScale;
 
     private bool m_isDestroyed;
-    private int m_maxLife;
 
-    private void Awake()
+    protected override void Awake()
     {
+        base.Awake();
+
+        Transform targetVisual = visual != null ? visual : transform;
+        m_baseScale = targetVisual.localScale;
+
         m_frequencyTimer = new FrequencyTimer(1f / Mathf.Max(MinFrequency, frequency));
         m_frequencyTimer.OnTick += SpawnEnemy;
         m_frequencyTimer.Reset();
         m_frequencyTimer.Start();
-
-        m_maxLife = life;
-
-        onStruck.AddListener(TakeDamage);
 
         EventBus<SpawnerSpawnedEvent>.Raise(new SpawnerSpawnedEvent(this));
     }
@@ -51,38 +52,53 @@ public class StrikeableSpawnerEnemy : StrikeableElement, IDamageable
     private void Start()
     {
         m_gameService = ServiceLocator.Get<GameService>();
+        StartSpinLoop();
+    }
 
-        if (!visual) return;
+    private void StartSpinLoop()
+    {
+        Transform targetVisual = visual != null ? visual : transform;
+        Vector3 startAngles = targetVisual.localEulerAngles;
 
-        float startY = visual.localPosition.y;
-
-        m_currentTween = Tween.LocalPositionY(
-            visual,
-            startValue: startY,
-            endValue: startY + TargetHeight,
-            duration: 1f,
+        m_spinTween = Tween.LocalEulerAngles(
+            targetVisual,
+            startValue: startAngles,
+            endValue: startAngles + new Vector3(0f, 360f, 0f),
+            duration: spinDuration,
+            ease: Ease.Linear,
             cycles: -1,
-            cycleMode: CycleMode.Yoyo,
-            ease: Ease.InOutSine);
-
-        StartRotation();
+            cycleMode: CycleMode.Restart);
     }
 
-    private void StartRotation()
+    private void PlaySpawnPunchScale()
     {
-        Vector3 baseAngles = visual.localEulerAngles;
-        Vector3 stepX = baseAngles + new Vector3(RotationAngle, 0f, 0f);
-        Vector3 stepY = stepX + new Vector3(0f, RotationAngle, 0f);
-        Vector3 stepZ = stepY + new Vector3(0f, 0f, RotationAngle);
+        Transform targetVisual = visual != null ? visual : transform;
 
-        m_rotationSequence = Sequence.Create(cycles: -1, cycleMode: Sequence.SequenceCycleMode.Yoyo)
-            .Chain(Tween.LocalEulerAngles(visual, baseAngles, stepX, RotationStepDuration, Ease.InOutSine))
-            .Chain(Tween.LocalEulerAngles(visual, stepX, stepY, RotationStepDuration, Ease.InOutSine))
-            .Chain(Tween.LocalEulerAngles(visual, stepY, stepZ, RotationStepDuration, Ease.InOutSine));
+        if (m_punchTween.isAlive)
+        {
+            m_punchTween.Stop();
+        }
+
+        targetVisual.localScale = m_baseScale;
+        m_punchTween = Tween.PunchScale(
+            targetVisual,
+            strength: spawnPunchScale,
+            duration: spawnPunchDuration,
+            frequency: 8);
     }
 
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
+        if (m_spinTween.isAlive)
+        {
+            m_spinTween.Stop();
+        }
+
+        if (m_punchTween.isAlive)
+        {
+            m_punchTween.Stop();
+        }
+
         if (m_frequencyTimer != null)
         {
             m_frequencyTimer.OnTick -= SpawnEnemy;
@@ -91,22 +107,16 @@ public class StrikeableSpawnerEnemy : StrikeableElement, IDamageable
             m_frequencyTimer = null;
         }
 
-        if (m_currentTween.isAlive)
-        {
-            m_currentTween.Stop();
-        }
+        NotifyDestroyed();
 
-        if (m_rotationSequence.isAlive)
-        {
-            m_rotationSequence.Stop();
-        }
-
-        onStruck.RemoveListener(TakeDamage);
+        base.OnDestroy();
     }
 
     private void SpawnEnemy()
     {
         if (m_isDestroyed) return;
+
+        if (GroundCheckComponent == null || !GroundCheckComponent.IsGrounded()) return;
 
         if (enemies == null || enemies.Length == 0)
         {
@@ -127,6 +137,8 @@ public class StrikeableSpawnerEnemy : StrikeableElement, IDamageable
         enemy.SetControlContext(EnemyControlContext.RoundGameplay);
         m_spawned.Add(enemy);
         EventBus<EnemySpawnedEvent>.Raise(new EnemySpawnedEvent(enemy));
+
+        PlaySpawnPunchScale();
     }
 
     private bool TryFindSpawnPosition(float height, out Vector3 position)
@@ -152,29 +164,13 @@ public class StrikeableSpawnerEnemy : StrikeableElement, IDamageable
         return false;
     }
 
-    public void TakeDamage()
-    {
-        if (m_isDestroyed) return;
-
-        life = Mathf.Max(0, life - 1);
-
-        if (life <= 0)
-        {
-            Kill();
-        }
-    }
-
-    public bool CanTakeDamage() => life > 0;
-
-    private void Kill()
+    private void NotifyDestroyed()
     {
         if (m_isDestroyed) return;
         m_isDestroyed = true;
 
         EventBus<SpawnerDiedEvent>.Raise(new SpawnerDiedEvent(this));
-        Destroy(gameObject);
     }
-
 
     private void OnDrawGizmos()
     {
