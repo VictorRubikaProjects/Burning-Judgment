@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1061765194094344923}
+  - component: {fileID: 4648177119562477593}
   m_Layer: 5
   m_Name: PF_Tricks
   m_TagString: Untagged
@@ -39,6 +40,24 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -535}
   m_SizeDelta: {x: 900, y: 300}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &4648177119562477593
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4188222031105677726}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd930f2d9db08ff45baaef8d860b80d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Project.Runtime::TricksController
+  soTricks: {fileID: 11400000, guid: b1ff31c98659b534fafe96bed73fd10d, type: 2}
+  trickTextField: {fileID: 5184223879567946696}
+  nextButton: {fileID: 6581421594715992002}
+  prevButton: {fileID: 7536874691280333595}
+  fadeDuration: 0.25
+  buttonPunchScale: 0.15
 --- !u!1 &4826712454016001748
 GameObject:
   m_ObjectHideFlags: 0
@@ -73,8 +92,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -4.1666, y: -1}
-  m_SizeDelta: {x: 634.301, y: 220.2231}
+  m_AnchoredPosition: {x: -4.1666, y: -4.7669}
+  m_SizeDelta: {x: 634.301, y: 456.334}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2960045965794332878
 CanvasRenderer:
@@ -108,8 +127,8 @@ MonoBehaviour:
     porto ou vin blanc sec) : il sert \xE0 la fois de exhausteur de go\xFBt et de
     conservateur naturel."
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c2738f53d15b6bc45b5d8cf4eb6b8d64, type: 2}
+  m_sharedMaterial: {fileID: 5870216310492752201, guid: c2738f53d15b6bc45b5d8cf4eb6b8d64, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -133,7 +152,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 38.5
+  m_fontSize: 64.4
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -213,8 +232,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -383, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: -397, y: 0}
+  m_SizeDelta: {x: 149, y: 81}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7835638017101876316
 CanvasRenderer:
@@ -244,7 +263,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 485417335, guid: 731d5042126a27448941f239a72e8921, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -333,8 +352,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 383, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: 398, y: 0}
+  m_SizeDelta: {x: 149, y: 81}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6346341117095209776
 CanvasRenderer:
@@ -364,7 +383,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -1521227567, guid: 731d5042126a27448941f239a72e8921, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -476,14 +495,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.18867922, g: 0.18867922, b: 0.18867922, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -1521359190, guid: 731d5042126a27448941f239a72e8921, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1

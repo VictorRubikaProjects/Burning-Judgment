@@ -9,49 +9,50 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private Button playButton;
     [SerializeField] private Button settingsButton;
     [SerializeField] private Button creditsButton;
-    [SerializeField] private Button[] optionButtons; 
+    [SerializeField] private Button[] optionButtons;
     [SerializeField] private Toggle toggleStick;
-    
+
     [Header("Panels / Canvas Groups")]
+    [SerializeField] private GameObject menuPanel;
     [SerializeField] private CanvasGroup optionCanvasGroup;
-    [SerializeField] private CanvasGroup creditsCanvasGroup; 
-    [SerializeField] private Button closeCreditsButton;     
+    [SerializeField] private CanvasGroup creditsCanvasGroup;
+    [SerializeField] private Button closeCreditsButton;
 
     [Header("Slider")]
     [SerializeField] private Slider sfxSlider;
     [SerializeField] private Slider musicSlider;
-    
+
     [Header("RectTransforms (Menu Principal)")]
-    [SerializeField] private RectTransform[] menuButtonRects; 
+    [SerializeField] private RectTransform[] menuButtonRects;
     [SerializeField] private RectTransform m_canvasRT;
 
     [Header("Intro Animation")]
     [SerializeField] private float slideDuration = 0.5f;
-    [SerializeField] private float staggerDelay = 0.1f; 
+    [SerializeField] private float staggerDelay = 0.1f;
     [SerializeField] private float offScreenMargin = 50f;
     [SerializeField] private Ease slideEase = Ease.OutCubic;
-    
+
     private SceneService m_sceneService;
     private AudioService m_audioService;
-    
+
     private OptionController m_optionController;
 
     private void Awake()
     {
         m_sceneService = ServiceLocator.Get<SceneService>();
         m_audioService = ServiceLocator.Get<AudioService>();
-        
+
         ServiceLocator.Get<GameService>().ChangeState(GameService.GameState.Menu);
-        
+
         playButton.onClick.AddListener(LoadGame);
         settingsButton.onClick.AddListener(OpenSettings);
         creditsButton.onClick.AddListener(OpenCredits);
-        
+
         if (closeCreditsButton != null)
         {
             closeCreditsButton.onClick.AddListener(CloseCredits);
         }
-        
+
         m_optionController = new OptionController(
             optionButtons,
             optionCanvasGroup,
@@ -59,7 +60,7 @@ public class MenuManager : MonoBehaviour
             musicSlider,
             toggleStick,
             pauseTime: false);
-        
+
         m_optionController.Init();
 
         SetupCreditsPanel(false, instantaneous: true);
@@ -80,8 +81,8 @@ public class MenuManager : MonoBehaviour
             Vector2 targetPos = rt.anchoredPosition;
 
             bool comeFromLeft = (i % 2 == 0);
-            float offScreenX = comeFromLeft ? 
-                -(m_canvasRT.rect.width * 0.5f + rt.rect.width * 0.5f + offScreenMargin) : 
+            float offScreenX = comeFromLeft ?
+                -(m_canvasRT.rect.width * 0.5f + rt.rect.width * 0.5f + offScreenMargin) :
                  (m_canvasRT.rect.width * 0.5f + rt.rect.width * 0.5f + offScreenMargin);
 
             rt.anchoredPosition = new Vector2(offScreenX, targetPos.y);
@@ -99,9 +100,26 @@ public class MenuManager : MonoBehaviour
 
     private void OpenSettings()
     {
+        if (menuPanel != null)
+        {
+            menuPanel.SetActive(false);
+        }
+
         optionCanvasGroup.alpha = 1f;
         optionCanvasGroup.interactable = true;
         optionCanvasGroup.blocksRaycasts = true;
+    }
+
+    public void CloseSettings()
+    {
+        optionCanvasGroup.alpha = 0f;
+        optionCanvasGroup.interactable = false;
+        optionCanvasGroup.blocksRaycasts = false;
+
+        if (menuPanel != null)
+        {
+            menuPanel.SetActive(true);
+        }
     }
 
     private void OpenCredits()
@@ -134,14 +152,6 @@ public class MenuManager : MonoBehaviour
         }
     }
 
-    private void ExitGame()
-    {
-        #if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-        #else
-        Application.Quit();
-        #endif
-    }
 
     private void SetButtonsInteractivity(bool state)
     {
