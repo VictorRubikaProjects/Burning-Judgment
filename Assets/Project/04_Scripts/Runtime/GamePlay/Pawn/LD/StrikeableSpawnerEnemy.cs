@@ -5,24 +5,10 @@ using UnityEngine;
 
 public class StrikeableSpawnerEnemy : MoveableElement
 {
-    private const float MinFrequency = 0.01f;
     private const float GroundOffset = 0.1f;
     private const int PlacementAttempts = 100;
 
-    [Header("Spawner Settings")]
-    [SerializeField, Min(MinFrequency)] protected float frequency = 1f;
-    [SerializeField] protected float range;
-    [SerializeField, Min(1)] protected int maxAlive = 10;
-    [Space]
-    [SerializeField] protected EnemyBase[] enemies;
-    [SerializeField] protected LayerMask layerGround;
-    [SerializeField] protected LayerMask layerBlocking;
-
-    [Header("Visual Feedback (PrimeTween)")]
     [SerializeField] private Transform visual;
-    [SerializeField] private float spinDuration = 3f;
-    [SerializeField] private Vector3 spawnPunchScale = new(0.25f, -0.2f, 0.25f);
-    [SerializeField] private float spawnPunchDuration = 0.25f;
 
     private readonly List<EnemyBase> m_spawned = new();
 
@@ -34,6 +20,8 @@ public class StrikeableSpawnerEnemy : MoveableElement
 
     private bool m_isDestroyed;
 
+    private SO_StrikeableSpawnerEnemy SpawnerData => GetData<SO_StrikeableSpawnerEnemy>();
+
     protected override void Awake()
     {
         base.Awake();
@@ -41,7 +29,8 @@ public class StrikeableSpawnerEnemy : MoveableElement
         Transform targetVisual = visual != null ? visual : transform;
         m_baseScale = targetVisual.localScale;
 
-        m_frequencyTimer = new FrequencyTimer(1f / Mathf.Max(MinFrequency, frequency));
+        float freq = SpawnerData != null ? SpawnerData.Frequency : 1f;
+        m_frequencyTimer = new FrequencyTimer(1f / freq);
         m_frequencyTimer.OnTick += SpawnEnemy;
         m_frequencyTimer.Reset();
         m_frequencyTimer.Start();
@@ -57,6 +46,8 @@ public class StrikeableSpawnerEnemy : MoveableElement
 
     private void StartSpinLoop()
     {
+        if (SpawnerData == null) return;
+
         Transform targetVisual = visual != null ? visual : transform;
         Vector3 startAngles = targetVisual.localEulerAngles;
 
@@ -64,7 +55,7 @@ public class StrikeableSpawnerEnemy : MoveableElement
             targetVisual,
             startValue: startAngles,
             endValue: startAngles + new Vector3(0f, 360f, 0f),
-            duration: spinDuration,
+            duration: SpawnerData.SpinDuration,
             ease: Ease.Linear,
             cycles: -1,
             cycleMode: CycleMode.Restart);
@@ -72,6 +63,8 @@ public class StrikeableSpawnerEnemy : MoveableElement
 
     private void PlaySpawnPunchScale()
     {
+        if (SpawnerData == null) return;
+
         Transform targetVisual = visual != null ? visual : transform;
 
         if (m_punchTween.isAlive)
@@ -82,8 +75,8 @@ public class StrikeableSpawnerEnemy : MoveableElement
         targetVisual.localScale = m_baseScale;
         m_punchTween = Tween.PunchScale(
             targetVisual,
-            strength: spawnPunchScale,
-            duration: spawnPunchDuration,
+            strength: SpawnerData.SpawnPunchScale,
+            duration: SpawnerData.SpawnPunchDuration,
             frequency: 8);
     }
 
@@ -114,10 +107,11 @@ public class StrikeableSpawnerEnemy : MoveableElement
 
     private void SpawnEnemy()
     {
-        if (m_isDestroyed) return;
+        if (m_isDestroyed || SpawnerData == null) return;
 
         if (GroundCheckComponent == null || !GroundCheckComponent.IsGrounded()) return;
 
+        EnemyBase[] enemies = SpawnerData.Enemies;
         if (enemies == null || enemies.Length == 0)
         {
             Debug.LogWarning("StrikeableSpawnerEnemy: No enemies assigned to spawn.", this);
@@ -125,7 +119,7 @@ public class StrikeableSpawnerEnemy : MoveableElement
         }
 
         m_spawned.RemoveAll(e => e == null || !e.gameObject.activeInHierarchy);
-        if (m_spawned.Count >= maxAlive) return;
+        if (m_spawned.Count >= SpawnerData.MaxAlive) return;
 
         EnemyBase prefab = enemies[Random.Range(0, enemies.Length)];
         float height = prefab.StatsBase.Height;
@@ -144,17 +138,18 @@ public class StrikeableSpawnerEnemy : MoveableElement
     private bool TryFindSpawnPosition(float height, out Vector3 position)
     {
         float halfHeight = height * 0.5f;
+        float range = SpawnerData.Range;
 
         for (int i = 0; i < PlacementAttempts; i++)
         {
             Vector2 randomCircle = Random.insideUnitCircle * range;
             Vector3 rayStart = transform.position + new Vector3(randomCircle.x, range, randomCircle.y);
 
-            if (!Physics.Raycast(rayStart, Vector3.down, out RaycastHit hit, range * 2f, layerGround)) continue;
+            if (!Physics.Raycast(rayStart, Vector3.down, out RaycastHit hit, range * 2f, SpawnerData.LayerGround)) continue;
 
             Vector3 candidate = hit.point + new Vector3(0f, halfHeight + GroundOffset, 0f);
 
-            if (Physics.CheckSphere(candidate, halfHeight, layerBlocking, QueryTriggerInteraction.Ignore)) continue;
+            if (Physics.CheckSphere(candidate, halfHeight, SpawnerData.LayerBlocking, QueryTriggerInteraction.Ignore)) continue;
 
             position = candidate;
             return true;
@@ -174,7 +169,9 @@ public class StrikeableSpawnerEnemy : MoveableElement
 
     private void OnDrawGizmos()
     {
+        if (SpawnerData == null) return;
+
         Gizmos.color = Color.aquamarine;
-        Gizmos.DrawWireSphere(transform.position, range);
+        Gizmos.DrawWireSphere(transform.position, SpawnerData.Range);
     }
 }

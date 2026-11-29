@@ -100,61 +100,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 68b782aac5d843b59f86461002e7c2d5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Project.Runtime::StrikeableSpawnerEnemy
-  cancelsDash: 0
-  allowsChain: 0
+  strikeableData: {fileID: 11400000, guid: 418db7353c9d1204099a1e9bc7d7b2a8, type: 2}
   onStruck:
     m_PersistentCalls:
       m_Calls: []
   rb: {fileID: 9063364288576008599}
-  obstacleMask:
-    serializedVersion: 2
-    m_Bits: 960
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  animationCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 2.5738094
-      outSlope: 2.5738094
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0.08695652
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 0.7512951
-      outSlope: 0.7512951
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.107750475
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  pushDuration: 0.3
-  pushDistance: 6
-  bounceDistance: 5
-  fallDestroyDelay: 1
-  frequency: 10
-  range: 5
-  maxAlive: 10
-  enemies:
-  - {fileID: 2147446832788465838, guid: acf98b5974894f7489755b1447170f0d, type: 3}
-  layerGround:
-    serializedVersion: 2
-    m_Bits: 23
-  layerBlocking:
-    serializedVersion: 2
-    m_Bits: 960
   visual: {fileID: 2240089679240812553}
-  spinDuration: 3
-  spawnPunchScale: {x: 0.5, y: -0.4, z: 0.5}
-  spawnPunchDuration: 0.5
 --- !u!54 &9063364288576008599
 Rigidbody:
   m_ObjectHideFlags: 0

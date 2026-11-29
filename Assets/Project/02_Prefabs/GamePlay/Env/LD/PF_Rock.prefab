@@ -19,7 +19,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &7773499726945495186
 Transform:
   m_ObjectHideFlags: 0
@@ -48,51 +48,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9daed6524f9071244b4b916beaf36858, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Project.Runtime::Rock
-  cancelsDash: 1
-  allowsChain: 1
+  strikeableData: {fileID: 11400000, guid: 230c53fbd8a083e40b2b3d08c45cadf2, type: 2}
   onStruck:
     m_PersistentCalls:
       m_Calls: []
   rb: {fileID: 4041930799749568528}
-  obstacleMask:
-    serializedVersion: 2
-    m_Bits: 768
-  targetLayer:
-    serializedVersion: 2
-    m_Bits: 192
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 0
-  animationCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 2
-      outSlope: 2
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  pushDuration: 0.3
-  pushDistance: 6
-  strikeRadius: 1.5
-  actorPushForce: 100
-  minForwardDot: 0.2
-  bounceDistance: 5
 --- !u!65 &6660268114333097896
 BoxCollider:
   m_ObjectHideFlags: 0

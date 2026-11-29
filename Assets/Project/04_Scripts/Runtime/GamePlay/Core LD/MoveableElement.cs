@@ -6,14 +6,8 @@ using UnityEngine;
 public abstract class MoveableElement : StrikeableElement, IBounceable
 {
     [SerializeField] protected Rigidbody rb;
-    [SerializeField] protected LayerMask obstacleMask;
-    [SerializeField] protected LayerMask groundLayer;
-    [SerializeField] protected AnimationCurve animationCurve;
-    [SerializeField] protected float pushDuration = 0.3f;
-    [SerializeField] protected float pushDistance = 6f;
-    [SerializeField] protected float bounceDistance = 5f;
-    [SerializeField] protected float fallDestroyDelay = 1f;
 
+    protected SO_MoveableElement MoveableData => GetData<SO_MoveableElement>();
     protected KnockbackComponent KnockbackComponent { get; private set; }
     protected GroundCheckComponent GroundCheckComponent { get; private set; }
     protected StrikeContext CurrentContext { get; private set; }
@@ -24,8 +18,11 @@ public abstract class MoveableElement : StrikeableElement, IBounceable
 
     public int BounceCount { get; private set; }
 
-    protected virtual void Awake()
+    protected override void Awake()
     {
+        base.Awake();
+
+        LayerMask groundLayer = MoveableData != null ? MoveableData.GroundLayer : default;
         KnockbackComponent = new KnockbackComponent(null, rb);
         GroundCheckComponent = new GroundCheckComponent(null, transform, groundLayer, 0, 2f);
 
@@ -57,7 +54,8 @@ public abstract class MoveableElement : StrikeableElement, IBounceable
     {
         try
         {
-            await UniTask.Delay(TimeSpan.FromSeconds(fallDestroyDelay), cancellationToken: token);
+            float delay = MoveableData != null ? MoveableData.FallDestroyDelay : 1f;
+            await UniTask.Delay(TimeSpan.FromSeconds(delay), cancellationToken: token);
 
             if (this != null && gameObject != null)
             {
@@ -84,7 +82,13 @@ public abstract class MoveableElement : StrikeableElement, IBounceable
     private async UniTaskVoid OnStruckAsync()
     {
         IsPushed = true;
-        await KnockbackComponent.HitAsync(CurrentContext.Direction, pushDuration, pushDistance, animationCurve, obstacleMask);
+
+        float duration = MoveableData != null ? MoveableData.PushDuration : 0.3f;
+        float distance = MoveableData != null ? MoveableData.PushDistance : 6f;
+        AnimationCurve curve = MoveableData != null ? MoveableData.AnimationCurve : null;
+        LayerMask obstacleMask = MoveableData != null ? MoveableData.ObstacleMask : default;
+
+        await KnockbackComponent.HitAsync(CurrentContext.Direction, duration, distance, curve, obstacleMask);
         IsPushed = false;
     }
 
@@ -92,7 +96,9 @@ public abstract class MoveableElement : StrikeableElement, IBounceable
     {
         BounceCount++;
         IsPushed = false;
-        HandleStruck(new StrikeContext(transform.position, direction, distance > 0f ? distance : bounceDistance, 0f));
+
+        float fallbackDistance = MoveableData != null ? MoveableData.BounceDistance : 5f;
+        HandleStruck(new StrikeContext(transform.position, direction, distance > 0f ? distance : fallbackDistance, 0f));
     }
 
     public virtual bool CanBounce() => IsPushed;

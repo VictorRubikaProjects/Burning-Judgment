@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90bee198e5a8412a9f36826a166039cf, type: 3}
+  m_Name: SO_Rock
+  m_EditorClassIdentifier: Project.Runtime::SO_Rock
+  cancelsDash: 1
+  allowsChain: 1
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 768
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  animationCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 1.8892858
+      outSlope: 1.8892858
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0.11720227
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: -0.042695984
+      outSlope: -0.042695984
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.1115312
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  pushDuration: 0.3
+  pushDistance: 6
+  bounceDistance: 5
+  fallDestroyDelay: 2
+  targetLayer:
+    serializedVersion: 2
+    m_Bits: 192
+  strikeRadius: 1.5
+  actorPushForce: 100
+  minForwardDot: 0.2

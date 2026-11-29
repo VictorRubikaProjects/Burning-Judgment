@@ -3,16 +3,13 @@ using UnityEngine;
 
 public class Rock : MoveableElement
 {
-    [SerializeField] private LayerMask targetLayer;
-    [SerializeField] private float strikeRadius = 1.5f;
-    [SerializeField] private float actorPushForce = 100f;
-    [SerializeField] [Range(-1f, 1f)] private float minForwardDot = 0.2f;
-
     private readonly Collider[] m_strikeHits = new Collider[30];
+
+    private SO_Rock RockData => GetData<SO_Rock>();
 
     private void FixedUpdate()
     {
-        if (IsPushed)
+        if (IsPushed && RockData != null)
         {
             HandleStrike();
         }
@@ -22,9 +19,9 @@ public class Rock : MoveableElement
     {
         int count = Physics.OverlapSphereNonAlloc(
             transform.position,
-            strikeRadius,
+            RockData.StrikeRadius,
             m_strikeHits,
-            targetLayer,
+            RockData.TargetLayer,
             QueryTriggerInteraction.Ignore);
 
         for (int i = 0; i < count; i++)
@@ -36,12 +33,12 @@ public class Rock : MoveableElement
             toActor.y = 0f;
 
             Vector3 direction = toActor.normalized;
-            if (Vector3.Dot(MoveDirection, direction) < minForwardDot) continue;
+            if (Vector3.Dot(MoveDirection, direction) < RockData.MinForwardDot) continue;
 
             EventBus<ActorPushedEvent>.Raise(new ActorPushedEvent(
                 actor,
                 direction,
-                actorPushForce,
+                RockData.ActorPushForce,
                 0,
                 transform.position));
         }

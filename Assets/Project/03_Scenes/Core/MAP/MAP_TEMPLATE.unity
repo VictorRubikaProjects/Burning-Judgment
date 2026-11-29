@@ -370,21 +370,9 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Spawner_Enemy
       objectReference: {fileID: 0}
-    - target: {fileID: 7088921451761055962, guid: 0478a2efc77fb3444a1a0ce461328e80, type: 3}
-      propertyPath: spawnPunchScale.x
-      value: 0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 7088921451761055962, guid: 0478a2efc77fb3444a1a0ce461328e80, type: 3}
-      propertyPath: spawnPunchScale.y
-      value: -0.4
-      objectReference: {fileID: 0}
-    - target: {fileID: 7088921451761055962, guid: 0478a2efc77fb3444a1a0ce461328e80, type: 3}
-      propertyPath: spawnPunchScale.z
-      value: 0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 7088921451761055962, guid: 0478a2efc77fb3444a1a0ce461328e80, type: 3}
-      propertyPath: spawnPunchDuration
-      value: 0.5
+    - target: {fileID: 5555537708887368079, guid: 0478a2efc77fb3444a1a0ce461328e80, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8612285295390110865, guid: 0478a2efc77fb3444a1a0ce461328e80, type: 3}
       propertyPath: m_LocalPosition.x
@@ -517,10 +505,6 @@ PrefabInstance:
     - target: {fileID: 7773499726945495186, guid: 5fee3dd0b8511fe4f85a402b10b148bc, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8817649062549017138, guid: 5fee3dd0b8511fe4f85a402b10b148bc, type: 3}
-      propertyPath: groundLayer.m_Bits
-      value: 4294967295
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
