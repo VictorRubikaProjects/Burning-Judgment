@@ -34,6 +34,9 @@ public class GameService : IGameService
     private EventBinding<FloorClearedEvent> m_eventBindingFloorCleared;
     
     private const float RoundAnnouncementDuration = 2f;
+    
+    private const float BaseRewardChance = 0.3f;
+    private const float PityStep = 0.2f;
 
     private float m_pity = 0;
     
@@ -76,15 +79,16 @@ public class GameService : IGameService
     {
         CountFloorCleared++;
 
-        bool cardSpawned = Random.value > Mathf.Clamp01(0.7f - m_pity);
+        float rewardChance = Mathf.Clamp01(BaseRewardChance + m_pity);
+        bool cardSpawned = Random.value < rewardChance;
         float timeWaiting = cardSpawned ? 0.5f : 1.5f;
 
-        if (cardSpawned) 
+        if (cardSpawned)
         {
             Player.SetControlContext(PlayerControlContext.RoundWon);
-            
+
             RewardTreasureUI reward = Object.Instantiate(m_rewardCard);
-            CancellationTokenSource ctsReward = new CancellationTokenSource();
+            using CancellationTokenSource ctsReward = new CancellationTokenSource();
             reward.Setup(ctsReward);
             m_pity = 0f;
 
@@ -92,16 +96,15 @@ public class GameService : IGameService
         }
         else
         {
-            m_pity += 0.2f;
-            m_pity = Mathf.Clamp01(m_pity);
+            m_pity = Mathf.Clamp01(m_pity + PityStep);
         }
-        
+
         await UniTask.Delay(TimeSpan.FromSeconds(timeWaiting));
-        
+
         m_playerDataPersistent = Player.GetPersistentData();
-        
+
         EventBus<FloorCompletedEvent>.Raise(new FloorCompletedEvent(CurrentFloor));
-        
+
         InternalPortalTransition().Forget();
     }
     
@@ -130,6 +133,7 @@ public class GameService : IGameService
         
         CurrentFloor = 0;
         CountFloorCleared = 0;
+        m_pity = 0f;
         m_augmentService.Reset();
 
         ChangeState(GameState.Gameplay);
