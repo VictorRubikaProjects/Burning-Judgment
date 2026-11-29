@@ -70,10 +70,6 @@ public class SO_PlayerStats : SO_ActorsStats
     [field: Tooltip("Inclinaison minimale du joystick pour que la direction soit prise en compte.")]
     public float MinStickMagnitude { get; private set; } = 0.3f;
 
-    [field: SerializeField]
-    [field: Tooltip("Inverse la direction du dash : tirer le joystick vers l'arrière lance le dash vers l'avant, comme un lance-pierre.")]
-    public bool InvertStickDirection { get; private set; } = false;
-
     [field: SerializeField, Range(10f, 500f)]
     [field: Tooltip("Distance minimale en pixels du swipe pour qu'il soit pris en compte (déclenchement du roll).")]
     public float MinSwipeDistance { get; private set; } = 50f;

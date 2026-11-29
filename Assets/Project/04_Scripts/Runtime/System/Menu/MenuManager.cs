@@ -10,6 +10,7 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private Button settingsButton;
     [SerializeField] private Button creditsButton;
     [SerializeField] private Button[] optionButtons; 
+    [SerializeField] private Toggle toggleStick;
     
     [Header("Panels / Canvas Groups")]
     [SerializeField] private CanvasGroup optionCanvasGroup;
@@ -56,6 +57,7 @@ public class MenuManager : MonoBehaviour
             optionCanvasGroup,
             sfxSlider,
             musicSlider,
+            toggleStick,
             pauseTime: false);
         
         m_optionController.Init();

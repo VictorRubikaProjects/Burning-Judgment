@@ -196,6 +196,7 @@ MonoBehaviour:
   optionButtons:
   - {fileID: 5439096320233248309}
   - {fileID: 6844672130175016573}
+  toggleStick: {fileID: 5628369153689552671}
   optionCanvasGroup: {fileID: 6389990297901263158}
   floorIndicatorCanvasGroup: {fileID: 6241743188134747068}
   sfxSlider: {fileID: 7703699322853832762}
@@ -899,6 +900,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
+--- !u!114 &5628369153689552671 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3860224657637794155, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
+  m_PrefabInstance: {fileID: 8901855266503059060}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9085046f02f69544eb97fd06b6048fe2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Toggle
 --- !u!225 &6389990297901263158 stripped
 CanvasGroup:
   m_CorrespondingSourceObject: {fileID: 2532272454169136962, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}

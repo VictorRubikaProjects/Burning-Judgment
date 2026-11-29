@@ -38,6 +38,8 @@ public class PlayerInputComponent : ActorComponent
     private bool m_isEnable;
     
     private EventBinding<OnGameStateUpdate> m_eventBindingStateUpdate;
+    
+    private SaveService m_saveService;
 
     public PlayerInputComponent(Actor owner, SO_PlayerStats stats, RectTransform joystickTransform) : base(owner)
     {
@@ -59,6 +61,8 @@ public class PlayerInputComponent : ActorComponent
         
         m_eventBindingStateUpdate = new EventBinding<OnGameStateUpdate>(OnStateChanged);
         EventBus<OnGameStateUpdate>.Register(m_eventBindingStateUpdate);
+        
+        m_saveService = ServiceLocator.Get<SaveService>();
     }
 
     public override void Initialize()
@@ -232,7 +236,8 @@ public class PlayerInputComponent : ActorComponent
         if (!m_isCharging) BeginCharge();
 
         Vector2 direction = stickValue.normalized;
-        m_lastDirection = m_stats.InvertStickDirection ? -direction : direction;
+        
+        m_lastDirection = m_saveService.Settings.IsInvertedStick ? -direction : direction;
     }
 
     private void OnMoveCanceled(InputAction.CallbackContext context)

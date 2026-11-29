@@ -7,5 +7,7 @@ public class SettingsData
     public float MusicVolume = 1f;
     public float SfxVolume = 1f;
     
+    public bool IsInvertedStick = false;
+    
     public static SettingsData CreateDefault() => new();
 }

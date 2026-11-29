@@ -25,13 +25,16 @@ public class OptionController
     private GameService m_gameService;
     
     private float m_lastSliderSoundTime;
-    private float m_sliderSoundCooldown = 0.1f; 
+    private float m_sliderSoundCooldown = 0.1f;
+
+    private Toggle m_toggleDirectionStick;
 
     public OptionController(
         Button[] optionButtons, 
         CanvasGroup optionPanel,
         Slider sliderSfx,
         Slider sliderMusic, 
+        Toggle toggleDirectionStick,
         bool pauseTime = true, 
         float startingAlpha = 0,
         EventReference uiButtonEvent = default,
@@ -46,6 +49,8 @@ public class OptionController
         
         m_sliderSfx = sliderSfx;
         m_sliderMusic = sliderMusic;
+
+        m_toggleDirectionStick = toggleDirectionStick;
         
         m_audioService = ServiceLocator.Get<AudioService>();
         m_saveService = ServiceLocator.Get<SaveService>();
@@ -114,6 +119,9 @@ public class OptionController
 
         if (m_sliderSfx)
             m_sliderSfx.SetValueWithoutNotify(settings.SfxVolume);
+
+        if (m_toggleDirectionStick)
+            m_toggleDirectionStick.SetIsOnWithoutNotify(settings.IsInvertedStick);
     }
     
 
@@ -167,6 +175,16 @@ public class OptionController
         
         if (m_sliderSfx != null) m_sliderSfx.onValueChanged.AddListener(OnSfxVolumeChanged);
         if (m_sliderMusic != null) m_sliderMusic.onValueChanged.AddListener(OnMusicVolumeChanged);
+
+        if (m_toggleDirectionStick != null)
+        {
+            m_toggleDirectionStick.onValueChanged.AddListener(OnToggleStickDirection);
+        }
+    }
+
+    private void OnToggleStickDirection(bool direction)
+    {
+        m_saveService.Settings.IsInvertedStick = direction;
     }
 
     private void UnbindUIEvents()
@@ -176,6 +194,11 @@ public class OptionController
         
         if (m_sliderSfx != null) m_sliderSfx.onValueChanged.RemoveListener(OnSfxVolumeChanged);
         if (m_sliderMusic != null) m_sliderMusic.onValueChanged.RemoveListener(OnMusicVolumeChanged);
+        
+        if (m_toggleDirectionStick != null)
+        {
+            m_toggleDirectionStick.onValueChanged.RemoveListener(OnToggleStickDirection);
+        }
     }
     
     private void SaveSettings() => m_saveService?.SaveSettings().Forget();

@@ -14,6 +14,7 @@ public class HudManager : MonoBehaviour
 
     [Header("UI Controllers & Components")]
     [SerializeField] private Button[] optionButtons;
+    [SerializeField] private Toggle toggleStick;
 
     [SerializeField] private CanvasGroup optionCanvasGroup;
     [SerializeField] private CanvasGroup floorIndicatorCanvasGroup;
@@ -40,7 +41,8 @@ public class HudManager : MonoBehaviour
             optionButtons,
             optionCanvasGroup,
             sfxSlider,
-            musicSlider);
+            musicSlider,
+            toggleStick);
 
         m_optionController.Init();
 

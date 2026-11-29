@@ -383,6 +383,7 @@ MonoBehaviour:
   optionButtons:
   - {fileID: 2365457505154614920}
   - {fileID: 1132524496752924390}
+  toggleStick: {fileID: 586593399844140972}
   optionCanvasGroup: {fileID: 2203889866347518341}
   creditsCanvasGroup: {fileID: 7221879615371800646}
   closeCreditsButton: {fileID: 3242047135680913046}
@@ -1466,6 +1467,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
+--- !u!114 &586593399844140972 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3860224657637794155, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
+  m_PrefabInstance: {fileID: 4445539131882739399}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9085046f02f69544eb97fd06b6048fe2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Toggle
 --- !u!114 &1132524496752924390 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3604624966128680993, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
