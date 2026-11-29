@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 [CreateAssetMenu(menuName = "Config/Actors/Player Stats", fileName = "SO_PlayerStats")]
@@ -123,6 +124,22 @@ public class SO_PlayerStats : SO_ActorsStats
     [field: Tooltip("Bonus de force en pourcentage ajouté par palier de chaîne. 15 = +15% de la force de base par chaîne (3 chaînes = +45%).")]
     public float ChainBonusPercent { get; private set; } = 0.25f;
 
+    private Tuple<float, float> m_pushForceClampValues;
+    private Tuple<float, float> m_comboMultiplierClampValues;
+    private Tuple<float, float> m_dashMaxDistanceClampValues;
+    private Tuple<float, float> m_dashAttackRadiusClampValues;
+    private Tuple<float, float> m_dashSpeedClampValues;
+
+    protected override void OnValidate()
+    {
+        base.OnValidate();
+        m_pushForceClampValues = new Tuple<float, float>(PushForce * 3, PushForce * 0.8f);
+        m_comboMultiplierClampValues= new Tuple<float, float>(ComboMultiplier * 4, ComboMultiplier);
+        m_dashMaxDistanceClampValues = new Tuple<float, float>(DashMaxDistance * 2.1f, DashMaxDistance * 0.7f);
+        m_dashAttackRadiusClampValues = new Tuple<float, float>(DashAttackRadius * 1.7f, DashAttackRadius * 0.6f);
+        m_dashSpeedClampValues = new Tuple<float, float>(DashSpeed * 2.1f, DashSpeed * 0.7f);
+    }
+
     public SO_PlayerStats CreateRuntimeCopy(in AugmentDeltas deltas)
     {
         SO_PlayerStats copy = Instantiate(this);
@@ -134,14 +151,19 @@ public class SO_PlayerStats : SO_ActorsStats
     private void Apply(in AugmentDeltas deltas)
     {
         DashMaxDistance *= Gain(deltas.DashMaxDistance);
+        DashMaxDistance = Mathf.Clamp(DashMaxDistance,m_dashMaxDistanceClampValues.Item2, m_dashMaxDistanceClampValues.Item1);
+        
         DashAttackRadius *= Gain(deltas.DashAttackRadius);
+        DashAttackRadius = Mathf.Clamp(DashAttackRadius,m_dashAttackRadiusClampValues.Item2, m_dashAttackRadiusClampValues.Item1);
+        
         DashSpeed *= Gain(deltas.DashSpeed);
+        DashSpeed = Mathf.Clamp(DashSpeed,m_dashSpeedClampValues.Item2, m_dashSpeedClampValues.Item1);
         
         PushForce *= Gain(deltas.PushForce);
-        Weight *= Gain(deltas.Weight);
-        CriticalChance += deltas.CriticalChance;
-        CriticalDamage *= Gain(deltas.CriticalDamage);
+        PushForce = Mathf.Clamp(PushForce,m_pushForceClampValues.Item2, m_pushForceClampValues.Item1);
+        
         ComboMultiplier *= Gain(deltas.ComboMultiplier);
+        ComboMultiplier = Mathf.Clamp(ComboMultiplier,m_comboMultiplierClampValues.Item2, m_comboMultiplierClampValues.Item1);
     }
 
     private static float Gain(float percent) => Mathf.Clamp(1f + percent / 100f, MinGain, MaxGain);
