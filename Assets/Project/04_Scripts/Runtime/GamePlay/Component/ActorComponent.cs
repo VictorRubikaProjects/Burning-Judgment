@@ -7,13 +7,10 @@ public class ActorComponent : IDisposable
 
     protected ActorComponent(Actor owner)
     {
-        if (!owner)
+        if (owner)
         {
-            Debug.LogError("ActorComponent: Owner cannot be null.");
-            return;
+            Owner = owner;
         }
-        
-        Owner = owner;
     }
 
     public virtual void Initialize() { }

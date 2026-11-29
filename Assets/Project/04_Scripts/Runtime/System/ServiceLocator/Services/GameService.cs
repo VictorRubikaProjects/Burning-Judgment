@@ -92,7 +92,7 @@ public class GameService : IGameService
         }
         else
         {
-            m_pity += 0.1f;
+            m_pity += 0.2f;
             m_pity = Mathf.Clamp01(m_pity);
         }
         

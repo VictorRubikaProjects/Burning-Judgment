@@ -79,7 +79,7 @@ public static class MovementComponentExtension
                     out contact);
             }
 
-            rb.MovePosition(target);
+            if (rb) rb.MovePosition(target);
             position = target;
 
             if (contact.HasObstacle && contact.Obstacle.OnForcedMovementHit(
