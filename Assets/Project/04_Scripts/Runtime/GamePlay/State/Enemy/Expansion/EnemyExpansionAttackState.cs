@@ -72,6 +72,12 @@ public class EnemyExpansionAttackState : EnemyBaseState
             .SuppressCancellationThrow();
 
         if (canceled) return;
+        
+        if (Owner.Animator != null)
+        {
+            Owner.Animator.speed = 1f;
+            Owner.Animator.CrossFadeInFixedTime(AttackHash, 0f);
+        }
 
         ExecuteStrike();
         IsFinished = true;
@@ -112,12 +118,6 @@ public class EnemyExpansionAttackState : EnemyBaseState
                 m_expansion.Stats.Destabilization,
                 m_expansion.TransformCache.position,
                 m_expansion.Stats.ComboPlayerDecrease));
-
-            if (Owner.Animator != null)
-            {
-                Owner.Animator.speed = 1f;
-                Owner.Animator.CrossFadeInFixedTime(AttackHash, 0f);
-            }
             
             m_cameraService ??= ServiceLocator.Get<CameraService>();
             m_cameraService.Shake();
