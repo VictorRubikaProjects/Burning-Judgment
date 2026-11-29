@@ -45,7 +45,7 @@ GameObject:
   - component: {fileID: 7088921451761055962}
   - component: {fileID: 9063364288576008599}
   m_Layer: 8
-  m_Name: PF_Spawner_Enemy
+  m_Name: PF_Spawner_EnemyExpansion
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -100,7 +100,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 68b782aac5d843b59f86461002e7c2d5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Project.Runtime::StrikeableSpawnerEnemy
-  strikeableData: {fileID: 11400000, guid: 418db7353c9d1204099a1e9bc7d7b2a8, type: 2}
+  strikeableData: {fileID: 11400000, guid: 6a26d16ff0b3437488589c5d285fab98, type: 2}
   onStruck:
     m_PersistentCalls:
       m_Calls: []
