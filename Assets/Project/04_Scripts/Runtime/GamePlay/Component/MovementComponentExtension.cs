@@ -197,12 +197,9 @@ public static class MovementComponentExtension
             moved += stepDirection * allowed;
 
             IForcedMovementObstacle obstacle = hit.collider.GetComponentInParent<IForcedMovementObstacle>();
-
-            if (obstacle != null)
+            if (obstacle != null && !contact.HasObstacle)
             {
                 contact = new ObstacleContact(obstacle, stepDirection, hit.normal, hit.point);
-                stopped = true;
-                return moved;
             }
 
             Vector3 leftover = stepDirection * (remainingDistance - allowed);

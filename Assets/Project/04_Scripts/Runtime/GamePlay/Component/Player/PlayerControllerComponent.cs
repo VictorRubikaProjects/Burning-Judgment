@@ -4,7 +4,7 @@ public class PlayerControllerComponent : ActorComponent
 {
     private const float DirectionEpsilon = 0.0001f;
     private const float EnemyConeTolerance = 0f;
-    private const float StrikeableConeTolerance = 0.3f;
+    private const float StrikeableConeTolerance = 0f;
 
     private readonly Rigidbody m_rb;
     private readonly PlayerCharacter m_pc;
@@ -88,9 +88,9 @@ public class PlayerControllerComponent : ActorComponent
         for (int i = 0; i < count; i++)
         {
             Collider hit = m_strikeHits[i];
-
+            
             if (!IsInFront(hit, origin, direction, tolerance)) continue;
-
+            
             StrikeResult result = data.IsAttacking
                 ? StrikeEnemy(hit, context)
                 : StrikeTarget(hit, context);

@@ -145,8 +145,10 @@ public class PlayerDashState : PlayerBaseState
 
     private void HandleDashStrike()
     {
+        
         if (HasHit || !m_owner.Dash.IsDashing) return;
 
+        
         float forceMultiplier = m_owner.Chain.GetForceMultiplier;
 
         StrikeResult resultAttack = m_owner.Controller.TryStrike(CreateAttackData(forceMultiplier), m_direction);
@@ -156,6 +158,7 @@ public class PlayerDashState : PlayerBaseState
 
         if (!resultAttack.Accepted && !resultStrike.Accepted) return;
 
+        
         HasHit = true;
 
         PlayAttackAnimation();
@@ -176,5 +179,6 @@ public class PlayerDashState : PlayerBaseState
         {
             StopDash(markFinished: true);
         }
+        
     }
 }
