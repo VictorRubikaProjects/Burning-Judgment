@@ -11,9 +11,9 @@ public class EnemySniperAttackState : EnemyBaseState
 
     private float m_elapsed;
     private bool m_isLocked;
-    
+
     private readonly AudioService m_audioService;
-    
+
     private bool IsAimComplete => m_elapsed >= m_totalTime;
 
     public EnemySniperAttackState(EnemySniper owner) : base(owner)
@@ -34,12 +34,23 @@ public class EnemySniperAttackState : EnemyBaseState
         m_sniper.AimVisual.Show();
         UpdateVisual();
         m_sniper.ConsumeShootRequest();
+
+        if (Owner.Animator != null)
+        {
+            Owner.Animator.speed = 1f / m_totalTime;
+            Owner.Animator.CrossFadeInFixedTime(ChargeAttackHash, 0.1f);
+        }
     }
 
     public override void OnExit()
     {
         base.OnExit();
         m_sniper.AimVisual.Hide();
+
+        if (Owner.Animator != null)
+        {
+            Owner.Animator.speed = 1f;
+        }
     }
 
     public override void Update()
@@ -64,7 +75,7 @@ public class EnemySniperAttackState : EnemyBaseState
             m_sniper.ShootPoint.position,
             m_sniper.TransformCache.forward);
     }
-    
+
     private void UpdateAiming()
     {
         if (m_elapsed < m_trackingTime)
@@ -87,16 +98,22 @@ public class EnemySniperAttackState : EnemyBaseState
     private void Fire()
     {
         ExecuteShoot();
-        m_audioService.PlaySfx(m_audioService.Bank.SniperShootEvent,m_sniper.TransformCache.position);
+        m_audioService.PlaySfx(m_audioService.Bank.SniperShootEvent, m_sniper.TransformCache.position);
         IsFinished = true;
+
+        if (Owner.Animator != null)
+        {
+            Owner.Animator.speed = 1f;
+            Owner.Animator.CrossFadeInFixedTime(AttackHash, 0f);
+        }
     }
 
     private void ExecuteShoot()
     {
         Ray r = new Ray(m_sniper.ShootPoint.position, m_sniper.TransformCache.forward);
 
-        LayerMask targetLayer = m_sniper.Stats.TargetLayer| m_sniper.Stats.ObstacleLayer;
-        
+        LayerMask targetLayer = m_sniper.Stats.TargetLayer | m_sniper.Stats.ObstacleLayer;
+
         if (!Physics.Raycast(
                 r.origin,
                 r.direction,

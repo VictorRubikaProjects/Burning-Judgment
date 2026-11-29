@@ -115,6 +115,7 @@ public class EnemyDashAttackState : EnemyBaseState
             if (Owner.Animator)
             {
                 Owner.Animator.Play(AttackHash);
+                Owner.Animator.speed = 1f;
                 Owner.Animator.CrossFade(AttackHash, 0.1f);
             }
 
