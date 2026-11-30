@@ -51,6 +51,11 @@ public class AugmentService : IGameService
 
         m_ownedCards.Add(card);
         RecomputeTotal();
+        
+        bool discoveredCard = ServiceLocator.Get<SaveService>().Game.TryAddDiscoveredCard(card.Id);
+        if (true) ServiceLocator.Get<SaveService>().SaveGame().Forget();
+
+        
 
         return true;
     }

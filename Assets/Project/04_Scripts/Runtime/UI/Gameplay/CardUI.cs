@@ -48,7 +48,7 @@ public class CardUI : MonoBehaviour
         }
     }
 
-    public void Setup(SO_Card card, SO_CardThemeDatabase themeDatabase)
+    public void Setup(SO_Card card, SO_CardThemeDatabase themeDatabase, bool hide = true)
     {
         m_cardData = card;
 
@@ -92,9 +92,53 @@ public class CardUI : MonoBehaviour
             statsSummary.text = string.Empty;
         }
 
-        SetFaceVisible(showFront: false);
-        transform.localEulerAngles = new Vector3(0f, 180f, 0f);
-        transform.localScale = Vector3.zero;
+        if (hide)
+        {
+            SetFaceVisible(showFront: false);
+            transform.localEulerAngles = new Vector3(0f, 180f, 0f);
+            transform.localScale = Vector3.zero;
+        }
+        else
+        {
+            SetFaceVisible(showFront: true);
+            transform.localEulerAngles = new Vector3(0f,0, 0f);
+            transform.localScale = Vector3.one;
+        }
+        
+        
+
+        SetInteractable(false);
+    }
+
+    public void SetupNotFound(Sprite foregroundSprite, SO_Card data)
+    {
+        m_cardData = null;
+
+        if (alphaCard != null) alphaCard.alpha = 1f;
+
+        if (imageIcon != null)
+        {
+            imageIcon.sprite = null;
+            imageIcon.enabled = false;
+        }
+
+        if (textName != null) textName.text = data.DisplayName;
+
+        if (textDescription != null) textDescription.text = string.Empty;
+        if (statsSummary != null) statsSummary.text = string.Empty;
+
+        if (imageCardBackground != null) imageCardBackground.sprite = null;
+
+        if (imageForeGround != null)
+        {
+            imageForeGround.sprite = foregroundSprite;
+            imageForeGround.enabled = foregroundSprite != null;
+            imageForeGround.gameObject.SetActive(true);
+        }
+
+        SetFaceVisible(showFront: true);
+        transform.localEulerAngles = Vector3.zero;
+        transform.localScale = Vector3.one;
 
         SetInteractable(false);
     }

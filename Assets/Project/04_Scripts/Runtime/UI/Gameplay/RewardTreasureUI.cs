@@ -162,9 +162,7 @@ public class RewardTreasureUI : MonoBehaviour
         if (m_isChoosing || this == null) return;
         m_isChoosing = true;
 
-        CancellationToken token = m_animCts != null
-            ? m_animCts.Token
-            : this.GetCancellationTokenOnDestroy();
+        CancellationToken token = m_animCts?.Token ?? this.GetCancellationTokenOnDestroy();
 
         List<UniTask> tasks = new(m_spawned.Count);
 
