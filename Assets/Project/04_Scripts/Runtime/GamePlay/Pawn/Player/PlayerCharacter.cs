@@ -92,7 +92,7 @@ public class PlayerCharacter : Actor, IBounceable
     
     private SO_PlayerStats m_runtimeStats;
 
-    private SO_PlayerStats ActiveStats => m_runtimeStats ? m_runtimeStats : baseStats;
+    public SO_PlayerStats ActiveStats => m_runtimeStats ? m_runtimeStats : baseStats;
     
     public int BounceCount { get; private set; }
 

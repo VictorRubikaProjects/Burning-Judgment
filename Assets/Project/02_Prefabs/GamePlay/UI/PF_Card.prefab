@@ -142,7 +142,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6082766211321894164}
-  m_LocalRotation: {x: -0, y: -0.3589537, z: -0, w: 0.9333554}
+  m_LocalRotation: {x: 0, y: -0.3589544, z: 0, w: 0.9333551}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -154,7 +154,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 950, y: 600}
+  m_SizeDelta: {x: 950, y: 400}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6421712708583034925
 CanvasRenderer:
@@ -276,8 +276,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -154.96243, y: -130}
-  m_SizeDelta: {x: 485.75, y: 202.5238}
+  m_AnchoredPosition: {x: -179, y: -91}
+  m_SizeDelta: {x: 473.1082, y: 156.5534}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4951766416520384842
 CanvasRenderer:
@@ -417,8 +417,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -198.1, y: 50}
-  m_SizeDelta: {x: 436.0149, y: 107.366}
+  m_AnchoredPosition: {x: -160.74915, y: 39.656616}
+  m_SizeDelta: {x: 510.7166, y: 86.6794}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5256136617627272368
 CanvasRenderer:
@@ -476,7 +476,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 35.5
+  m_fontSize: 28.6
   m_fontSizeBase: 60
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -515,7 +515,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: -1.2047119, y: 2.2507324, z: -66.368576, w: -1.4032745}
+  m_margin: {x: -1.2047119, y: 2.2507324, z: 1.4376373, w: -1.4032745}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -705,8 +705,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -151, y: 177}
-  m_SizeDelta: {x: 517.4891, y: 121.7516}
+  m_AnchoredPosition: {x: -188.35083, y: 127}
+  m_SizeDelta: {x: 442.7874, y: 94.1696}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1833211838917701886
 CanvasRenderer:
@@ -763,7 +763,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 88.5
+  m_fontSize: 73.95
   m_fontSizeBase: 100
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -802,7 +802,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -14.115875, w: -0.04524231}
+  m_margin: {x: 0, y: 0, z: -1.4740906, w: -0.04524231}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
