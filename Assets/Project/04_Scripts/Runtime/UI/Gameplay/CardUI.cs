@@ -113,8 +113,6 @@ public class CardUI : MonoBehaviour
     public async UniTask PlayNonSelectAnimationAsync(float duration = 0.4f)
     {
         SetInteractable(false);
-        //await Tween.Scale(transform, endValue: Vector3.zero, duration);
-        //I prefer the upper style but Bove do not sadly what an idiot
         await Tween.Alpha(alphaCard, endValue: 0f, duration, Ease.OutCirc);
     }
 
