@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class LayoutStatsRewardUI : MonoBehaviour
 {
-    [Header("UI References")] 
+    [Header("UI References")]
     [SerializeField] private TMP_Text dashMaxDistanceText;
     [SerializeField] private TMP_Text dashAttackRadiusText;
     [SerializeField] private TMP_Text dashSpeedText;
@@ -12,20 +12,20 @@ public class LayoutStatsRewardUI : MonoBehaviour
 
     public void Setup()
     {
-        PlayerCharacter player = ServiceLocator.Get<GameService>().Player;
+        PlayerCharacter player = ServiceLocator.Get<GameService>()?.Player;
 
         if (player == null)
         {
-            Debug.LogError("No player found");
+            Debug.LogError("No player found", this);
             return;
         }
 
         SO_PlayerStats data = player.ActiveStats;
 
-        dashMaxDistanceText.text = $"Dash Max Distance : {data.DashMaxDistance}";
-        dashAttackRadiusText.text = $"Dash Attack Radius : {data.DashAttackRadius}";
-        dashSpeedText.text = $"Dash Speed : {data.DashSpeed}";
-        pushForceText.text = $"Push Force : {data.PushForce}";
-        comboMultiplierText.text = $"Combo Multiplier : {data.ComboMultiplier}";
+        if (dashMaxDistanceText != null) dashMaxDistanceText.text = $"Dash Max Distance : {data.DashMaxDistance}";
+        if (dashAttackRadiusText != null) dashAttackRadiusText.text = $"Dash Attack Radius : {data.DashAttackRadius}";
+        if (dashSpeedText != null) dashSpeedText.text = $"Dash Speed : {data.DashSpeed}";
+        if (pushForceText != null) pushForceText.text = $"Push Force : {data.PushForce}";
+        if (comboMultiplierText != null) comboMultiplierText.text = $"Combo Multiplier : {data.ComboMultiplier}";
     }
 }
