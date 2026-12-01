@@ -73,19 +73,19 @@ public class AugmentSummaryUI : MonoBehaviour
         StopTweens();
 
         m_augmentIconDashDistanceMax = Instantiate(augmentIconUIPrefab, augmentsContainer);
-        m_augmentIconDashDistanceMax.Setup(dataAugmentsUI.spriteDashDistanceIcon,m_augmentService.ComputeDelta(data.Deltas.DashMaxDistance).ToString());
+        m_augmentIconDashDistanceMax.Setup(dataAugmentsUI.spriteDashDistanceIcon,m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.DashDistance].ToString());
         
         m_augmentIconDashAttackRadius = Instantiate(augmentIconUIPrefab, augmentsContainer);
-        m_augmentIconDashAttackRadius.Setup(dataAugmentsUI.spriteDashRangeIcon,m_augmentService.ComputeDelta(data.Deltas.DashAttackRadius).ToString());
+        m_augmentIconDashAttackRadius.Setup(dataAugmentsUI.spriteDashRangeIcon,m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.DashRange].ToString());
         
         m_augmentIconDashSpeed = Instantiate(augmentIconUIPrefab, augmentsContainer);
-        m_augmentIconDashSpeed.Setup(dataAugmentsUI.spriteDashSpeedIcon,m_augmentService.ComputeDelta(data.Deltas.DashSpeed).ToString());
+        m_augmentIconDashSpeed.Setup(dataAugmentsUI.spriteDashSpeedIcon,m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.DashSpeed].ToString());
         
         m_augmentIconPushForce = Instantiate(augmentIconUIPrefab, augmentsContainer);
-        m_augmentIconPushForce.Setup(dataAugmentsUI.spritePushForceIcon,m_augmentService.ComputeDelta(data.Deltas.PushForce).ToString());
+        m_augmentIconPushForce.Setup(dataAugmentsUI.spritePushForceIcon,m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.PushForce].ToString());
         
         m_augmentIconComboMultiplier = Instantiate(augmentIconUIPrefab, augmentsContainer);
-        m_augmentIconComboMultiplier.Setup(dataAugmentsUI.spriteComboMultiplierIcon,m_augmentService.ComputeDelta(data.Deltas.ComboMultiplier,true).ToString());
+        m_augmentIconComboMultiplier.Setup(dataAugmentsUI.spriteComboMultiplierIcon,m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.ComboMultiplier].ToString());
 
         if (augmentsSummaryCanvasGroup != null)
         {
