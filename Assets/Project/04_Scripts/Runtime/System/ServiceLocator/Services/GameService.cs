@@ -36,7 +36,7 @@ public class GameService : IGameService
     private const float RoundAnnouncementDuration = 2f;
     
     private const float BaseRewardChance = 0.3f;
-    private const float PityStep = 0.2f;
+    private const float PityStep = 0.25f;
 
     private float m_pity = 0;
     

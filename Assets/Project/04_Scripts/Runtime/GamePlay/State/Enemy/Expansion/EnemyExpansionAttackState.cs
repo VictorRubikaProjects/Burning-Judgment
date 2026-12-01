@@ -62,7 +62,7 @@ public class EnemyExpansionAttackState : EnemyBaseState
 
         if (m_chargeVfx != null)
         {
-            Object.Destroy(m_chargeVfx.gameObject, VfxDestroyDelay);
+            Object.Destroy(m_chargeVfx.gameObject, FinishedAttacking ? VfxDestroyDelay : 0);
             m_chargeVfx = null;
         }
     }

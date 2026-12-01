@@ -11,23 +11,28 @@ public class AugmentSummaryUI : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private CanvasGroup augmentsSummaryCanvasGroup;
+    
+    [Header("Data")]
+    [SerializeField] private SO_AugmentsUI dataAugmentsUI;
 
+    [Header("Prefabs")]
+    [SerializeField] private AugmentIconUI augmentIconUIPrefab;
+    
     [Header("Icon")]
     [SerializeField] private Image iconObject;
 
-    [Header("Augment Icon")]
-    [SerializeField] private Image augmentIconDashDistanceMax;
-    [SerializeField] private Image augmentIconDashAttackRadius;
-    [SerializeField] private Image augmentIconDashSpeed;
-    [SerializeField] private Image augmentIconPushForce;
-    [SerializeField] private Image augmentIconComboMultiplier;
+    private AugmentIconUI m_augmentIconDashDistanceMax;
+    private AugmentIconUI m_augmentIconDashAttackRadius;
+    private AugmentIconUI m_augmentIconDashSpeed;
+    private AugmentIconUI m_augmentIconPushForce;
+    private AugmentIconUI m_augmentIconComboMultiplier;
 
     [Header("Text")]
     [SerializeField] private TMP_Text descriptionText;
     [SerializeField] private TMP_Text descriptionName;
 
     [Header("Collection")]
-    [SerializeField] private RectTransform[] augmentsRect;
+    [SerializeField] private RectTransform augmentsContainer;
 
     [Header("Orbit Settings")]
     [SerializeField] private float orbitSpeedDegPerSec = 22.5f;
@@ -46,6 +51,8 @@ public class AugmentSummaryUI : MonoBehaviour
     private Tween m_alphaTween;
     private Tween m_disappearTween;
     private Tween m_augmentsIconTween;
+    
+    private AugmentService m_augmentService;
 
     private void Update() => OrbitAugmentsPosition();
 
@@ -61,7 +68,24 @@ public class AugmentSummaryUI : MonoBehaviour
 
     public void Setup(SO_Card data)
     {
+        m_augmentService = ServiceLocator.Get<AugmentService>();
+        
         StopTweens();
+
+        m_augmentIconDashDistanceMax = Instantiate(augmentIconUIPrefab, augmentsContainer);
+        m_augmentIconDashDistanceMax.Setup(dataAugmentsUI.spriteDashDistanceIcon,m_augmentService.ComputeDelta(data.Deltas.DashMaxDistance).ToString());
+        
+        m_augmentIconDashAttackRadius = Instantiate(augmentIconUIPrefab, augmentsContainer);
+        m_augmentIconDashAttackRadius.Setup(dataAugmentsUI.spriteDashRangeIcon,m_augmentService.ComputeDelta(data.Deltas.DashAttackRadius).ToString());
+        
+        m_augmentIconDashSpeed = Instantiate(augmentIconUIPrefab, augmentsContainer);
+        m_augmentIconDashSpeed.Setup(dataAugmentsUI.spriteDashSpeedIcon,m_augmentService.ComputeDelta(data.Deltas.DashSpeed).ToString());
+        
+        m_augmentIconPushForce = Instantiate(augmentIconUIPrefab, augmentsContainer);
+        m_augmentIconPushForce.Setup(dataAugmentsUI.spritePushForceIcon,m_augmentService.ComputeDelta(data.Deltas.PushForce).ToString());
+        
+        m_augmentIconComboMultiplier = Instantiate(augmentIconUIPrefab, augmentsContainer);
+        m_augmentIconComboMultiplier.Setup(dataAugmentsUI.spriteComboMultiplierIcon,m_augmentService.ComputeDelta(data.Deltas.ComboMultiplier,true).ToString());
 
         if (augmentsSummaryCanvasGroup != null)
         {
@@ -78,7 +102,7 @@ public class AugmentSummaryUI : MonoBehaviour
         
         UpdateAugmentsPositions(m_orbitAngle);
 
-        foreach (RectTransform rect in augmentsRect)
+        foreach (RectTransform rect in augmentsContainer)
         {
             rect.localScale = Vector3.zero;
         }
@@ -107,7 +131,7 @@ public class AugmentSummaryUI : MonoBehaviour
         m_alphaTween = Tween.Alpha(augmentsSummaryCanvasGroup, 1f, appearDuration, Ease.OutQuad);
         await m_alphaTween.ToUniTask(cancellationToken: cancellationToken);
 
-        foreach (RectTransform rect in augmentsRect)
+        foreach (RectTransform rect in augmentsContainer)
         {
             m_augmentsIconTween = Tween.Scale(rect, Vector3.one, 0.15f);
             await m_augmentsIconTween.ToUniTask(cancellationToken: cancellationToken);
@@ -167,7 +191,7 @@ public class AugmentSummaryUI : MonoBehaviour
 
     private void UpdateAugmentsPositions(float baseAngleDeg)
     {
-        if (augmentsRect == null || augmentsRect.Length < AugmentsCount)
+        if (augmentsContainer == null || augmentsContainer.childCount < AugmentsCount)
         {
             Debug.LogWarning($"{nameof(AugmentSummaryUI)}: augmentsRect is null or has fewer than {AugmentsCount} elements.", this);
             return;
@@ -177,12 +201,12 @@ public class AugmentSummaryUI : MonoBehaviour
 
         for (int i = 0; i < AugmentsCount; i++)
         {
-            if (augmentsRect[i] == null) continue;
+            if (augmentsContainer.GetChild(i) == null) continue;
 
             float angle = baseAngleDeg - i * angleStep;
             float rad = angle * Mathf.Deg2Rad;
 
-            augmentsRect[i].localPosition = new Vector3(
+            augmentsContainer.GetChild(i).localPosition = new Vector3(
                 Mathf.Cos(rad) * AugmentsIconRadius,
                 Mathf.Sin(rad) * AugmentsIconRadius,
                 0f
@@ -202,24 +226,24 @@ public class AugmentSummaryUI : MonoBehaviour
             switch (deltaType)
             {
                 case AugmentDeltas.DeltaType.DashDistance:
-                    if (augmentIconDashDistanceMax != null)
-                        iconTasks.Add(AnimateIconAugment(augmentIconDashDistanceMax, durationIcon, data.Deltas.DashMaxDistance > 0, cancellationToken));
+                    if (m_augmentIconDashDistanceMax != null)
+                        iconTasks.Add(AnimateIconAugment(m_augmentIconDashDistanceMax.MainImage, durationIcon, data.Deltas.DashMaxDistance > 0, cancellationToken));
                     break;
                 case AugmentDeltas.DeltaType.DashRange:
-                    if (augmentIconDashAttackRadius != null)
-                        iconTasks.Add(AnimateIconAugment(augmentIconDashAttackRadius, durationIcon, data.Deltas.DashAttackRadius > 0, cancellationToken));
+                    if (m_augmentIconDashAttackRadius != null)
+                        iconTasks.Add(AnimateIconAugment(m_augmentIconDashAttackRadius.MainImage, durationIcon, data.Deltas.DashAttackRadius > 0, cancellationToken));
                     break;
                 case AugmentDeltas.DeltaType.DashSpeed:
-                    if (augmentIconDashSpeed != null)
-                        iconTasks.Add(AnimateIconAugment(augmentIconDashSpeed, durationIcon, data.Deltas.DashSpeed > 0, cancellationToken));
+                    if (m_augmentIconDashSpeed != null)
+                        iconTasks.Add(AnimateIconAugment(m_augmentIconDashSpeed.MainImage, durationIcon, data.Deltas.DashSpeed > 0, cancellationToken));
                     break;
                 case AugmentDeltas.DeltaType.PushForce:
-                    if (augmentIconPushForce != null)
-                        iconTasks.Add(AnimateIconAugment(augmentIconPushForce, durationIcon, data.Deltas.PushForce > 0, cancellationToken));
+                    if (m_augmentIconPushForce != null)
+                        iconTasks.Add(AnimateIconAugment(m_augmentIconPushForce.MainImage, durationIcon, data.Deltas.PushForce > 0, cancellationToken));
                     break;
                 case AugmentDeltas.DeltaType.ComboMultiplier:
-                    if (augmentIconComboMultiplier != null)
-                        iconTasks.Add(AnimateIconAugment(augmentIconComboMultiplier, durationIcon, data.Deltas.ComboMultiplier > 0, cancellationToken));
+                    if (m_augmentIconComboMultiplier != null)
+                        iconTasks.Add(AnimateIconAugment(m_augmentIconComboMultiplier.MainImage, durationIcon, data.Deltas.ComboMultiplier > 0, cancellationToken));
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(deltaType), deltaType, null);

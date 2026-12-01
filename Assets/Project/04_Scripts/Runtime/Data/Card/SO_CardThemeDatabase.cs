@@ -34,26 +34,5 @@ public class SO_CardThemeDatabase : ScriptableObject
         return null;
     }
 
-    public string GetStatsSummaryByDeltas(AugmentDeltas deltas)
-    {
-        string stats = "";
-
-        List<Tuple<string, float>> statsList = deltas.GetAllAugmentFromDelta();
-
-        foreach (var stat in statsList)
-        {
-            if (stat == null || stat.Item2 == 0) continue;
-
-            string name = $" {stat.Item1}";
-            
-            bool positiveAugment = stat.Item2 > 0;
-
-            name += positiveAugment ? stat.Item2 >= 30 ?
-                    " ++\n" : " +\n" : stat.Item2 <= 30 ? " --\n" : " -\n";
-
-            stats += name;
-        }
-
-        return stats;
-    }
+   
 }

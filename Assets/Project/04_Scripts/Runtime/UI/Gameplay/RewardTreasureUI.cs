@@ -236,7 +236,7 @@ public class RewardTreasureUI : MonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogException(ex, this);
+             Debug.LogException(ex, this);
         }
     }
 

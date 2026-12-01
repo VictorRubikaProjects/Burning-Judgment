@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using PrimeTween;
@@ -8,22 +9,28 @@ using UnityEngine.UI;
 
 public class CardUI : MonoBehaviour
 {
+    
     [Header("References")]
     [SerializeField] private CanvasGroup alphaCard;
     [SerializeField] private Image imageIcon;
     [SerializeField] private Button buttonAction;
     [SerializeField] private TMP_Text textName;
-    [SerializeField] private TMP_Text textDescription;
-    [SerializeField] private TMP_Text statsSummary;
     [SerializeField] private GameObject foreground;
     [SerializeField] private GameObject background;
+    [SerializeField] private HorizontalLayoutGroup layoutIconAugments;
 
+    [Header("Prefabs")]
+    [SerializeField] private AugmentIconUI augmentIconPrefab;
+    
     [Header("Theming / Rarity Elements")]
     [SerializeField] private Image imageCardBackground;
     [SerializeField] private Image imageForeGround;
 
+    [Header("Data")] [SerializeField] private SO_AugmentsUI dataUI;
+
     private SO_Card m_cardData;
     private Sequence m_activeSequence;
+    private AugmentService m_augmentService;
 
     public event Action<CardUI, SO_Card> OnChosen;
 
@@ -33,6 +40,8 @@ public class CardUI : MonoBehaviour
         {
             buttonAction.onClick.AddListener(HandleClick);
         }
+        
+        m_augmentService = ServiceLocator.Get<AugmentService>();
     }
 
     private void OnDestroy()
@@ -61,7 +70,6 @@ public class CardUI : MonoBehaviour
         }
 
         if (textName != null) textName.text = card.DisplayName;
-        if (textDescription != null) textDescription.text = card.Description;
 
         if (themeDatabase != null)
         {
@@ -69,7 +77,6 @@ public class CardUI : MonoBehaviour
             if (theme != null)
             {
                 if (textName != null) textName.color = theme.TitleTextColor;
-                if (textDescription != null) textDescription.color = theme.DescriptionTextColor;
 
                 if (imageCardBackground != null && theme.BackgroundSprite != null)
                 {
@@ -81,15 +88,6 @@ public class CardUI : MonoBehaviour
                     imageForeGround.sprite = theme.ForegroundSprite;
                 }
             }
-
-            if (statsSummary != null)
-            {
-                statsSummary.text = themeDatabase.GetStatsSummaryByDeltas(m_cardData.Deltas);
-            }
-        }
-        else if (statsSummary != null)
-        {
-            statsSummary.text = string.Empty;
         }
 
         if (hide)
@@ -97,6 +95,7 @@ public class CardUI : MonoBehaviour
             SetFaceVisible(showFront: false);
             transform.localEulerAngles = new Vector3(0f, 180f, 0f);
             transform.localScale = Vector3.zero;
+            SpawnIconAugment(card);
         }
         else
         {
@@ -105,8 +104,6 @@ public class CardUI : MonoBehaviour
             transform.localScale = Vector3.one;
         }
         
-        
-
         SetInteractable(false);
     }
 
@@ -123,9 +120,6 @@ public class CardUI : MonoBehaviour
         }
 
         if (textName != null) textName.text = data.DisplayName;
-
-        if (textDescription != null) textDescription.text = string.Empty;
-        if (statsSummary != null) statsSummary.text = string.Empty;
 
         if (imageCardBackground != null) imageCardBackground.sprite = null;
 
@@ -239,4 +233,43 @@ public class CardUI : MonoBehaviour
     }
 
     private void HandleClick() => OnChosen?.Invoke(this, m_cardData);
+
+    private void SpawnIconAugment(SO_Card data)
+    {
+        List<AugmentDeltas.DeltaType> modifiedAugments = data.Deltas.GetAllDeltaTypeModified();
+
+        foreach (AugmentDeltas.DeltaType deltaType in modifiedAugments)
+        {
+            switch (deltaType)
+            {
+                case AugmentDeltas.DeltaType.DashDistance:
+                    CreateAugmentIcon(dataUI.spriteDashDistanceIcon,m_augmentService.ComputeDelta(data.Deltas.DashMaxDistance).ToString());
+                    break;
+                case AugmentDeltas.DeltaType.DashRange:
+                    CreateAugmentIcon(dataUI.spriteDashRangeIcon,m_augmentService.ComputeDelta(data.Deltas.DashAttackRadius).ToString());
+                    break;
+                case AugmentDeltas.DeltaType.DashSpeed:
+                    CreateAugmentIcon(dataUI.spriteDashSpeedIcon,m_augmentService.ComputeDelta(data.Deltas.DashSpeed).ToString());
+                    break;
+                case AugmentDeltas.DeltaType.PushForce:
+                    CreateAugmentIcon(dataUI.spritePushForceIcon,m_augmentService.ComputeDelta(data.Deltas.PushForce).ToString());
+                    break;
+                case AugmentDeltas.DeltaType.ComboMultiplier:
+                    CreateAugmentIcon(dataUI.spriteComboMultiplierIcon,m_augmentService.ComputeDelta(data.Deltas.ComboMultiplier).ToString());
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+        }
+    }
+    
+    private AugmentIconUI CreateAugmentIcon(Sprite icon, string label)
+    {
+        AugmentIconUI instance = Instantiate(augmentIconPrefab, layoutIconAugments.transform);
+        instance.transform.localPosition = Vector3.zero;
+        instance.transform.localRotation = Quaternion.identity;
+        instance.transform.localScale = Vector3.one;
+        instance.Setup(icon, label);
+        return instance;
+    }
 }

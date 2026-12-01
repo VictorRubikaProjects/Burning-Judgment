@@ -8,6 +8,8 @@ public class AugmentService : IGameService
 {
     private readonly List<SO_Card> m_ownedCards = new();
     private readonly List<SO_Card> m_availableBuffer = new();
+    
+    public Dictionary<AugmentDeltas.DeltaType,int> AugmentsPoints { get; private set; } = new();
 
     private AugmentDeltas m_total;
 
@@ -51,11 +53,13 @@ public class AugmentService : IGameService
 
         m_ownedCards.Add(card);
         RecomputeTotal();
-        
-        bool discoveredCard = ServiceLocator.Get<SaveService>().Game.TryAddDiscoveredCard(card.Id);
-        if (true) ServiceLocator.Get<SaveService>().SaveGame().Forget();
+        RecomputePointsFromOwnedCards();
 
+        var saveService = ServiceLocator.Get<SaveService>();
         
+        bool isNewDiscovery = saveService.Game.TryAddDiscoveredCard(card.Id);
+        
+        if (isNewDiscovery) saveService.SaveGame().Forget();
 
         return true;
     }
@@ -72,7 +76,9 @@ public class AugmentService : IGameService
     public void Reset()
     {
         m_ownedCards.Clear();
+        AugmentsPoints.Clear();
         RecomputeTotal();
+        RecomputePointsFromOwnedCards();
     }
 
     public void FillAvailableCards(IEnumerable<SO_Card> catalog, List<SO_Card> results)
@@ -143,5 +149,58 @@ public class AugmentService : IGameService
 
         m_total = total;
         OnTotalChanged?.Invoke(m_total);
+    }
+
+    private void RecomputePointsFromOwnedCards()
+    {
+        AugmentsPoints.Clear();
+
+        AugmentsPoints[AugmentDeltas.DeltaType.DashDistance] = 0;
+        AugmentsPoints[AugmentDeltas.DeltaType.DashRange] = 0;
+        AugmentsPoints[AugmentDeltas.DeltaType.DashSpeed] = 0;
+        AugmentsPoints[AugmentDeltas.DeltaType.PushForce] = 0;
+        AugmentsPoints[AugmentDeltas.DeltaType.ComboMultiplier] = 0;
+
+        foreach (SO_Card card in m_ownedCards)
+        {
+            if (!card) continue;
+            AccumulateDeltaPoints(card.Deltas);
+        }
+    }
+
+    private void AccumulateDeltaPoints(AugmentDeltas delta)
+    {
+        AugmentsPoints[AugmentDeltas.DeltaType.DashDistance] += ComputeDelta(delta.DashMaxDistance);
+        AugmentsPoints[AugmentDeltas.DeltaType.DashRange] += ComputeDelta(delta.DashAttackRadius);
+        AugmentsPoints[AugmentDeltas.DeltaType.DashSpeed] += ComputeDelta(delta.DashSpeed);
+        AugmentsPoints[AugmentDeltas.DeltaType.PushForce] += ComputeDelta(delta.PushForce);
+        AugmentsPoints[AugmentDeltas.DeltaType.ComboMultiplier] += ComputeDelta(delta.ComboMultiplier, isComboMultiplier: true);
+    }
+
+    public int ComputeDelta(float value, bool isComboMultiplier = false)
+    {
+        if (!isComboMultiplier)
+        {
+            switch (value)
+            {
+                case 0: return 0;
+                case < 0: return -1;
+                case < 13: return 1;
+                case < 25: return 2;
+            }
+        }
+        else
+        {
+            switch (value)
+            {
+                case 0: return 0;
+                case < 0: return -1;
+            }
+
+            if (value >= 25) return 1;
+            if (value >= 50) return 2;
+        }
+        
+        return 0;
     }
 }
