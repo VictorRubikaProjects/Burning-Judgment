@@ -790,7 +790,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 65241b2729e44504bb28457068cdcea6, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 1f52417a660b9aa40a5416cffd65f472, type: 2}
+      objectReference: {fileID: 2100000, guid: ec56fd16b50d15d4fbdac28034a2f20f, type: 2}
     - target: {fileID: -5754084199372789682, guid: 65241b2729e44504bb28457068cdcea6, type: 3}
       propertyPath: m_Mesh
       value: 
@@ -5782,6 +5782,10 @@ PrefabInstance:
     - target: {fileID: 1832325901676441859, guid: 6805aa652c1f8c145a34ad9d63430983, type: 3}
       propertyPath: m_Name
       value: PF_Zone_Glue (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 1832325901676441859, guid: 6805aa652c1f8c145a34ad9d63430983, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5098698058105378706, guid: 6805aa652c1f8c145a34ad9d63430983, type: 3}
       propertyPath: m_LocalScale.x
