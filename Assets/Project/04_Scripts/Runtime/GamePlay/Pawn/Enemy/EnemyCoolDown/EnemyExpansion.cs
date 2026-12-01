@@ -2,36 +2,34 @@ using UnityEngine;
 
 public class EnemyExpansion : EnemyWithCooldown<SO_ConfigEnemyExpansion>
 {
-    [SerializeField] private Material materialChargeAttack;
-    [SerializeField] private Renderer rendererEnemy;
 
-    public Material MaterialChargeAttackInstance { get; private set; }
-
-    private EnemyChaseState m_chaseState;
+    [field:SerializeField] public ParticleSystem VfxAttack {get; private set;}
+    
+    private EnemyExpansionChaseState m_chaseState;
     private EnemyFleeState m_fleeState;
     private EnemyHitState m_hitState;
     private EnemyFallState m_fallState;
     private EnemyExpansionIdleState m_idleState;
     private EnemyExpansionAttackState m_attackState;
     private EnemyRepositionState m_repositionState;
+    
+    public EnemyExpansionChaseState ChaseState => m_chaseState;
+    public EnemyExpansionAttackState AttackState => m_attackState;
+    
 
     protected override void Awake()
     {
         base.Awake();
-        MaterialChargeAttackInstance = new Material(materialChargeAttack);
-        rendererEnemy.material = MaterialChargeAttackInstance;
     }
 
     protected override void OnDestroy()
     {
         base.OnDestroy();
-        Destroy(MaterialChargeAttackInstance);
-        MaterialChargeAttackInstance = null;
     }
 
     protected override IState SetupStates()
     {
-        m_chaseState = new EnemyChaseState(this);
+        m_chaseState = new EnemyExpansionChaseState(this);
         m_fleeState = new EnemyFleeState(this);
         m_hitState = new EnemyHitState(this);
         m_fallState = new EnemyFallState(this);

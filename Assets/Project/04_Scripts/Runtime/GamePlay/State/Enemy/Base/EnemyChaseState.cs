@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class EnemyChaseState : EnemyBaseState
 {
-    public bool IsFinished { get; private set; }
+    public bool IsFinished { get; protected set; }
 
     public EnemyChaseState(EnemyBase owner) : base(owner) { }
 
