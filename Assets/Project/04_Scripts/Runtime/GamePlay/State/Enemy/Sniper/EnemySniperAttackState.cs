@@ -31,7 +31,7 @@ public class EnemySniperAttackState : EnemyBaseState
         m_isLocked = false;
         m_elapsed = 0f;
 
-        m_sniper.AimVisual.Show();
+        m_sniper.AimVisual.Show(m_totalTime);
         UpdateVisual();
         m_sniper.ConsumeShootRequest();
 
@@ -45,7 +45,6 @@ public class EnemySniperAttackState : EnemyBaseState
     public override void OnExit()
     {
         base.OnExit();
-        m_sniper.AimVisual.Hide();
 
         if (Owner.Animator != null)
         {
@@ -69,8 +68,6 @@ public class EnemySniperAttackState : EnemyBaseState
 
     private void UpdateVisual()
     {
-        float progress = Mathf.Clamp01(m_elapsed / m_totalTime);
-
         m_sniper.AimVisual.UpdateAim(
             m_sniper.ShootPoint.position,
             m_sniper.TransformCache.forward);
@@ -92,12 +89,12 @@ public class EnemySniperAttackState : EnemyBaseState
         if (m_isLocked) return;
 
         m_isLocked = true;
-        m_sniper.AimVisual.SetLocked(true);
     }
 
     private void Fire()
     {
         ExecuteShoot();
+        m_sniper.AimVisual.Hide(hard: false);
         m_audioService.PlaySfx(m_audioService.Bank.SniperShootEvent, m_sniper.TransformCache.position);
         IsFinished = true;
 
