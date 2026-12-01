@@ -260,6 +260,7 @@ public abstract class EnemyBase : Actor, IStrikeable, IBounceable
         
         RequestHit();
         DamagePopUp.Show(PendingKnockbackForce, TransformCache.position);
+        EventBus<EnemyPushedConfirmed>.Raise(new EnemyPushedConfirmed(this));
     }
     
     public void OnBounced(Vector3 direction, float distance)

@@ -21,6 +21,19 @@ public class SO_PlayerStats : SO_ActorsStats
         new Keyframe(1f, 1f, 0f, 0f)
     );
 
+    [field: Space, Header("Stamina (Empty Stamina Dash Multipliers)")]
+    [field: SerializeField, Range(0.05f, 2f)]
+    [field: Tooltip("Multiplicateur appliqué à DashSpeed lorsque la stamina est épuisée. 0.5 = moitié moins rapide.")]
+    public float EmptyStaminaDashSpeedMultiplier { get; private set; } = 0.5f;
+
+    [field: SerializeField, Range(0.05f, 2f)]
+    [field: Tooltip("Multiplicateur appliqué à DashMaxDistance lorsque la stamina est épuisée. 0.5 = moitié moins de distance.")]
+    public float EmptyStaminaDashDistanceMultiplier { get; private set; } = 0.5f;
+
+    [field: SerializeField, Range(0.1f, 5f)]
+    [field: Tooltip("Multiplicateur appliqué au délai/cooldown du dash lorsque la stamina est épuisée. 1 = neutre, 1.5 = +50% de délai.")]
+    public float EmptyStaminaDashCooldownMultiplier { get; private set; } = 1.5f;
+
     [field: Space, Header("Combat & Stats")]
     [field: SerializeField, Range(0f, 100f)]
     [field: Tooltip("Chance critique en pourcent.")]
@@ -122,6 +135,15 @@ public class SO_PlayerStats : SO_ActorsStats
     [field: SerializeField, Range(0f, 1f)]
     [field: Tooltip("Bonus de force en pourcentage ajouté par palier de chaîne. 15 = +15% de la force de base par chaîne (3 chaînes = +45%).")]
     public float ChainBonusPercent { get; private set; } = 0.25f;
+
+    public float GetEffectiveDashSpeed(bool hasStamina) =>
+        hasStamina ? DashSpeed : DashSpeed * EmptyStaminaDashSpeedMultiplier;
+
+    public float GetEffectiveDashMaxDistance(bool hasStamina) =>
+        hasStamina ? DashMaxDistance : DashMaxDistance * EmptyStaminaDashDistanceMultiplier;
+
+    public float GetEffectiveDashCooldown(float baseCooldown, bool hasStamina) =>
+        hasStamina ? baseCooldown : baseCooldown * EmptyStaminaDashCooldownMultiplier;
 
     public SO_PlayerStats CreateRuntimeCopy(in AugmentDeltas deltas)
     {

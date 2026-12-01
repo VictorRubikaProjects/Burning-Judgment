@@ -35,6 +35,7 @@ public class PlayerCharacter : Actor, IBounceable
     [SerializeField] private Transform weaponTransform;
     [SerializeField] private SpriteRenderer dashIndicatorSprite;
     [SerializeField] private RectTransform joystickRectT;
+    [field:SerializeField] public PlayerStaminaComponent StaminaComponent {get; private set;}
     [field: SerializeField] public DamagePopUp DamagePopUp { get; protected set; }
 
     [Header("Aspect")]
@@ -237,7 +238,7 @@ public class PlayerCharacter : Actor, IBounceable
     private void HandleJoystickRelease(Vector2 dir, float ratio)
     {
         if (!CanAct()) return;
-
+        
         Vector3 moveDir = ToWorldDirection(in dir);
         
         float distance = ComputeDashDistance(ratio);
@@ -396,6 +397,4 @@ public class PlayerCharacter : Actor, IBounceable
     public bool CanBounce() => m_stateMachine.GetCurrentState() is PlayerHitState;
 
     #endregion
-
-
 }
