@@ -54,7 +54,7 @@ MonoBehaviour:
   <GroundCheckDistance>k__BackingField: 1.5
   <Height>k__BackingField: 2
   <DashSpeed>k__BackingField: 22
-  <DashMaxDistance>k__BackingField: 8
+  <DashMaxDistance>k__BackingField: 9
   <DashCurve>k__BackingField:
     serializedVersion: 2
     m_Curve:
@@ -88,6 +88,9 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  <EmptyStaminaDashSpeedMultiplier>k__BackingField: 0.5
+  <EmptyStaminaDashDistanceMultiplier>k__BackingField: 0.5
+  <EmptyStaminaDashCooldownMultiplier>k__BackingField: 1.5
   <CriticalChance>k__BackingField: 5
   <CriticalDamage>k__BackingField: 1.5
   <ComboMultiplier>k__BackingField: 1
