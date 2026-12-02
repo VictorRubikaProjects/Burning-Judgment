@@ -68,8 +68,9 @@ public class AugmentService : IGameService
     public bool RemoveCard(SO_Card card)
     {
         if (!m_ownedCards.Remove(card)) return false;
-
+        
         RecomputeTotal();
+        RecomputePointsFromOwnedCards();
 
         return true;
     }
@@ -77,7 +78,7 @@ public class AugmentService : IGameService
     public void Reset()
     {
         m_ownedCards.Clear();
-        AugmentsPoints.Clear();
+        
         RecomputeTotal();
         RecomputePointsFromOwnedCards();
     }
@@ -152,7 +153,7 @@ public class AugmentService : IGameService
         OnTotalChanged?.Invoke(m_total);
     }
 
-    private void RecomputePointsFromOwnedCards()
+    public void RecomputePointsFromOwnedCards()
     {
         AugmentsPoints.Clear();
 

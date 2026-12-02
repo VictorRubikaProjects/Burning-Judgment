@@ -27,41 +27,31 @@ public class LayoutStatsRewardUI : MonoBehaviour
 
     public void Setup()
     {
-        PlayerCharacter player = ServiceLocator.Get<GameService>()?.Player;
-
-        if (player == null)
-        {
-            Debug.LogError("No player found", this);
-            return;
-        }
-
-        SO_PlayerStats data = player.ActiveStats;
-        
         m_augmentService = ServiceLocator.Get<AugmentService>();
 
         m_augmentIconDashDistanceMax = CreateAugmentIcon(
             dataAugmentsUI.spriteDashDistanceIcon,
-            m_augmentService.ComputeDelta(m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.DashDistance]).ToString()
+            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.DashDistance].ToString()
         );
 
         m_augmentIconDashAttackRadius = CreateAugmentIcon(
             dataAugmentsUI.spriteDashRangeIcon,
-            m_augmentService.ComputeDelta(m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.DashRange]).ToString()
+            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.DashRange].ToString()
         );
 
         m_augmentIconDashSpeed = CreateAugmentIcon(
             dataAugmentsUI.spriteDashSpeedIcon,
-            m_augmentService.ComputeDelta(m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.DashSpeed]).ToString()
+            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.DashSpeed].ToString()
         );
 
         m_augmentIconPushForce = CreateAugmentIcon(
             dataAugmentsUI.spritePushForceIcon,
-            m_augmentService.ComputeDelta(m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.PushForce]).ToString()
+            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.PushForce].ToString()
         );
 
         m_augmentIconComboMultiplier = CreateAugmentIcon(
             dataAugmentsUI.spriteComboMultiplierIcon,
-            m_augmentService.ComputeDelta(m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.ComboMultiplier], true).ToString()
+            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.ComboMultiplier].ToString()
         );
 
         float angleStep = 360f / AugmentsCount;

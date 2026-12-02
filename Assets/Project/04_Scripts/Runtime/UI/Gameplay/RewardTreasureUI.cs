@@ -185,12 +185,6 @@ public class RewardTreasureUI : MonoBehaviour
 
             m_augmentService.AddCard(card);
 
-            if (layoutStatsRewardUI != null)
-            {
-                layoutStatsRewardUI.Setup();
-                layoutStatsRewardUI.gameObject.SetActive(false);
-            }
-
             if (rewardPartCanvasGroup != null)
             {
                 rewardPartCanvasGroup.interactable = false;
