@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Cysharp.Threading.Tasks;
+using UnityEngine;
 
 
 public class AugmentService : IGameService
@@ -183,7 +184,8 @@ public class AugmentService : IGameService
         {
             switch (value)
             {
-                case 0: return 0;
+                case 0:
+                    break;
                 case < 0: return -1;
                 case < 13: return 1;
                 case < 25: return 2;
@@ -197,8 +199,8 @@ public class AugmentService : IGameService
                 case < 0: return -1;
             }
 
-            if (value >= 25) return 1;
-            if (value >= 50) return 2;
+            if (Mathf.Approximately(value,25)) return 1;
+            if (Mathf.Approximately(value,50)) return 2;
         }
         
         return 0;

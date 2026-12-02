@@ -255,7 +255,7 @@ public class CardUI : MonoBehaviour
                     CreateAugmentIcon(dataUI.spritePushForceIcon,m_augmentService.ComputeDelta(data.Deltas.PushForce).ToString());
                     break;
                 case AugmentDeltas.DeltaType.ComboMultiplier:
-                    CreateAugmentIcon(dataUI.spriteComboMultiplierIcon,m_augmentService.ComputeDelta(data.Deltas.ComboMultiplier).ToString());
+                    CreateAugmentIcon(dataUI.spriteComboMultiplierIcon,m_augmentService.ComputeDelta(data.Deltas.ComboMultiplier,true).ToString());
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
