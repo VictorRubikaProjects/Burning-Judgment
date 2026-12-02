@@ -14,4 +14,9 @@ public class AugmentIconUI : MonoBehaviour
         iconImage.sprite = sprite;
         augmentCount.text = count;
     }
+    
+    public void UpdateCount(int count)
+    {
+        augmentCount.text = count.ToString();
+    }
 }

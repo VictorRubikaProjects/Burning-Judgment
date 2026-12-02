@@ -4,20 +4,20 @@ using System.Linq;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-
 public class AugmentService : IGameService
 {
     private readonly List<SO_Card> m_ownedCards = new();
     private readonly List<SO_Card> m_availableBuffer = new();
-    
-    public Dictionary<AugmentDeltas.DeltaType,int> AugmentsPoints { get; private set; } = new();
+
+    public Dictionary<AugmentDeltas.DeltaType, int> AugmentsPoints { get; private set; } = new();
+    public Dictionary<AugmentDeltas.DeltaType, int> AugmentsPointsPrevious { get; private set; } = new();
 
     private AugmentDeltas m_total;
 
     public event Action<AugmentDeltas> OnTotalChanged;
 
     public AugmentDeltas Total => m_total;
-    
+
     public IReadOnlyList<SO_Card> OwnedCards => m_ownedCards;
 
     #region IGameService region
@@ -53,13 +53,14 @@ public class AugmentService : IGameService
         if (!card.IsStackable && m_ownedCards.Contains(card)) return false;
 
         m_ownedCards.Add(card);
+
         RecomputeTotal();
         RecomputePointsFromOwnedCards();
 
         var saveService = ServiceLocator.Get<SaveService>();
-        
+
         bool isNewDiscovery = saveService.Game.TryAddDiscoveredCard(card.Id);
-        
+
         if (isNewDiscovery) saveService.SaveGame().Forget();
 
         return true;
@@ -68,7 +69,7 @@ public class AugmentService : IGameService
     public bool RemoveCard(SO_Card card)
     {
         if (!m_ownedCards.Remove(card)) return false;
-        
+
         RecomputeTotal();
         RecomputePointsFromOwnedCards();
 
@@ -78,7 +79,7 @@ public class AugmentService : IGameService
     public void Reset()
     {
         m_ownedCards.Clear();
-        
+
         RecomputeTotal();
         RecomputePointsFromOwnedCards();
     }
@@ -146,6 +147,7 @@ public class AugmentService : IGameService
 
         foreach (SO_Card card in m_ownedCards)
         {
+            if (!card) continue;
             total += card.Deltas;
         }
 
@@ -155,6 +157,8 @@ public class AugmentService : IGameService
 
     public void RecomputePointsFromOwnedCards()
     {
+        AugmentsPointsPrevious = new Dictionary<AugmentDeltas.DeltaType, int>(AugmentsPoints);
+
         AugmentsPoints.Clear();
 
         AugmentsPoints[AugmentDeltas.DeltaType.DashDistance] = 0;
@@ -179,6 +183,7 @@ public class AugmentService : IGameService
         AugmentsPoints[AugmentDeltas.DeltaType.ComboMultiplier] += ComputeDelta(delta.ComboMultiplier, isComboMultiplier: true);
     }
 
+    //ugly hard coded
     public int ComputeDelta(float value, bool isComboMultiplier = false)
     {
         if (!isComboMultiplier)
@@ -186,24 +191,44 @@ public class AugmentService : IGameService
             switch (value)
             {
                 case 0:
-                    break;
-                case < 0: return -1;
-                case < 13: return 1;
-                case < 25: return 2;
+                    return 0;
+                case < 0:
+                    return -1;
+                case < 13:
+                    return 1;
+                case < 25:
+                    return 2;
+                default:
+                    return 2;
             }
         }
         else
         {
             switch (value)
             {
-                case 0: return 0;
-                case < 0: return -1;
+                case 0:
+                    return 0;
+                case < 0:
+                    return -1;
             }
 
-            if (Mathf.Approximately(value,25)) return 1;
-            if (Mathf.Approximately(value,50)) return 2;
+            if (Mathf.Approximately(value, 25)) return 1;
+            if (Mathf.Approximately(value, 50)) return 2;
+        }
+
+        return 0;
+    }
+
+    public bool IsModificationOnAugmentsValueSinceRecompute(AugmentDeltas.DeltaType deltaType)
+    {
+        if (AugmentsPoints.ContainsKey(deltaType) && AugmentsPointsPrevious.ContainsKey(deltaType))
+        {
+            return AugmentsPoints[deltaType] != AugmentsPointsPrevious[deltaType];
         }
         
-        return 0;
+        Debug.LogError("No delta correspond to this type in Augments Table");
+        
+        return false;
+
     }
 }

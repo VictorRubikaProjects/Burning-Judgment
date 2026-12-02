@@ -66,6 +66,7 @@ public class AugmentSummaryUI : MonoBehaviour
         }
     }
 
+    //TODO SETUP NEED TO BE ON FIRST AUGMENTS POINTS BEFORE MODIFICATION THEN WITH IT
     public void Setup(SO_Card data)
     {
         m_augmentService = ServiceLocator.Get<AugmentService>();
@@ -73,19 +74,19 @@ public class AugmentSummaryUI : MonoBehaviour
         StopTweens();
 
         m_augmentIconDashDistanceMax = Instantiate(augmentIconUIPrefab, augmentsContainer);
-        m_augmentIconDashDistanceMax.Setup(dataAugmentsUI.spriteDashDistanceIcon,m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.DashDistance].ToString());
+        m_augmentIconDashDistanceMax.Setup(dataAugmentsUI.spriteDashDistanceIcon,m_augmentService.AugmentsPointsPrevious[AugmentDeltas.DeltaType.DashDistance].ToString());
         
         m_augmentIconDashAttackRadius = Instantiate(augmentIconUIPrefab, augmentsContainer);
-        m_augmentIconDashAttackRadius.Setup(dataAugmentsUI.spriteDashRangeIcon,m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.DashRange].ToString());
+        m_augmentIconDashAttackRadius.Setup(dataAugmentsUI.spriteDashRangeIcon,m_augmentService.AugmentsPointsPrevious[AugmentDeltas.DeltaType.DashRange].ToString());
         
         m_augmentIconDashSpeed = Instantiate(augmentIconUIPrefab, augmentsContainer);
-        m_augmentIconDashSpeed.Setup(dataAugmentsUI.spriteDashSpeedIcon,m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.DashSpeed].ToString());
+        m_augmentIconDashSpeed.Setup(dataAugmentsUI.spriteDashSpeedIcon,m_augmentService.AugmentsPointsPrevious[AugmentDeltas.DeltaType.DashSpeed].ToString());
         
         m_augmentIconPushForce = Instantiate(augmentIconUIPrefab, augmentsContainer);
-        m_augmentIconPushForce.Setup(dataAugmentsUI.spritePushForceIcon,m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.PushForce].ToString());
+        m_augmentIconPushForce.Setup(dataAugmentsUI.spritePushForceIcon,m_augmentService.AugmentsPointsPrevious[AugmentDeltas.DeltaType.PushForce].ToString());
         
         m_augmentIconComboMultiplier = Instantiate(augmentIconUIPrefab, augmentsContainer);
-        m_augmentIconComboMultiplier.Setup(dataAugmentsUI.spriteComboMultiplierIcon,m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.ComboMultiplier].ToString());
+        m_augmentIconComboMultiplier.Setup(dataAugmentsUI.spriteComboMultiplierIcon,m_augmentService.AugmentsPointsPrevious[AugmentDeltas.DeltaType.ComboMultiplier].ToString());
 
         if (augmentsSummaryCanvasGroup != null)
         {
@@ -218,9 +219,11 @@ public class AugmentSummaryUI : MonoBehaviour
     {
         List<AugmentDeltas.DeltaType> deltaTypes = data.Deltas.GetAllDeltaTypeModified();
         const float durationIcon = 3f;
-
+        
         List<UniTask> iconTasks = new(deltaTypes.Count);
 
+        await AnimateGainPointsAugments();
+        
         foreach (AugmentDeltas.DeltaType deltaType in deltaTypes)
         {
             switch (deltaType)
@@ -256,6 +259,42 @@ public class AugmentSummaryUI : MonoBehaviour
         }
 
         await UniTask.Delay(TimeSpan.FromSeconds(1f), cancellationToken: cancellationToken);
+    }
+
+    private async UniTask AnimateGainPointsAugments()
+    {
+        foreach (var delta in m_augmentService.AugmentsPoints.Keys) await AnimateGainPointsAugment(delta);
+    }
+    
+    private async UniTask AnimateGainPointsAugment(AugmentDeltas.DeltaType deltaType)
+    {
+        AugmentIconUI iconUI = GetAugmentIconByDeltaType(deltaType);
+        
+        if (m_augmentService.IsModificationOnAugmentsValueSinceRecompute(deltaType))
+        {
+            await Tween.Scale(iconUI.transform, Vector3.one * 1.5f, 0.4f,ease: Ease.InOutCirc);
+            iconUI.UpdateCount(m_augmentService.AugmentsPoints[deltaType]);
+            await Tween.Scale(iconUI.transform, Vector3.one * 1f, 0.4f,ease: Ease.InOutCirc);
+        }
+    }
+
+    private AugmentIconUI GetAugmentIconByDeltaType(AugmentDeltas.DeltaType deltaType)
+    {
+        switch (deltaType)
+        {
+            case AugmentDeltas.DeltaType.DashDistance:
+                return m_augmentIconDashDistanceMax;
+            case AugmentDeltas.DeltaType.DashRange:
+                return m_augmentIconDashAttackRadius;
+            case AugmentDeltas.DeltaType.DashSpeed:
+                return m_augmentIconDashSpeed;
+            case AugmentDeltas.DeltaType.PushForce:
+                return m_augmentIconPushForce;
+            case AugmentDeltas.DeltaType.ComboMultiplier:
+                return m_augmentIconComboMultiplier;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(deltaType), deltaType, null);
+        }
     }
 
     private async UniTask AnimateIconAugment(Image augmentIcon, float duration, bool positive, CancellationToken cancellationToken)
