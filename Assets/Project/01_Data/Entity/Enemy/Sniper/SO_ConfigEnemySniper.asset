@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0cb78cf1f66ff24e9f3286626bb74f4, type: 3}
   m_Name: SO_ConfigEnemySniper
   m_EditorClassIdentifier: Project.Runtime::SO_ConfigEnemySniper
-  <Weight>k__BackingField: 50
+  <Weight>k__BackingField: 60
   <PushForce>k__BackingField: 90
   <DefaultScaling>k__BackingField: 1
   <BadScaling>k__BackingField: 2
   <Stability>k__BackingField: 1
-  <Destabilization>k__BackingField: 0.12
+  <Destabilization>k__BackingField: 0.16
   <ObstacleLayer>k__BackingField:
     serializedVersion: 2
     m_Bits: 832
@@ -63,11 +63,11 @@ MonoBehaviour:
     m_Bits: 64
   <SightHeight>k__BackingField: 0.5
   <ComboPlayerDecrease>k__BackingField: 0.5
-  <ShotCooldown>k__BackingField: 3.5
+  <ShotCooldown>k__BackingField: 2.5
   <ShotRange>k__BackingField: 16
   <TargetLayer>k__BackingField:
     serializedVersion: 2
     m_Bits: 128
-  <AimTrackingTime>k__BackingField: 1.5
-  <AimFrozenTime>k__BackingField: 1.5
+  <AimTrackingTime>k__BackingField: 0.5
+  <AimFrozenTime>k__BackingField: 0.5
   <ConeAngle>k__BackingField: 30
