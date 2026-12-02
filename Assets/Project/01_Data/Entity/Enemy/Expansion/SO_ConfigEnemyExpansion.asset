@@ -17,7 +17,7 @@ MonoBehaviour:
   <DefaultScaling>k__BackingField: 1
   <BadScaling>k__BackingField: 2
   <Stability>k__BackingField: 1
-  <Destabilization>k__BackingField: 0.32
+  <Destabilization>k__BackingField: 0.36
   <ObstacleLayer>k__BackingField:
     serializedVersion: 2
     m_Bits: 768
@@ -57,14 +57,14 @@ MonoBehaviour:
   <RotationSpeed>k__BackingField: 800
   <DistanceMin>k__BackingField: 0
   <DistanceMax>k__BackingField: 6
-  <HitRadius>k__BackingField: 1
+  <HitRadius>k__BackingField: 1.5
   <EnemyLayer>k__BackingField:
     serializedVersion: 2
     m_Bits: 64
   <SightHeight>k__BackingField: 0.5
   <ComboPlayerDecrease>k__BackingField: 0.5
-  <ChargeDuration>k__BackingField: 2
-  <AttackCooldown>k__BackingField: 4
+  <ChargeDuration>k__BackingField: 1.75
+  <AttackCooldown>k__BackingField: 5
   <AttackRadius>k__BackingField: 6.75
   <PlayerLayer>k__BackingField:
     serializedVersion: 2
