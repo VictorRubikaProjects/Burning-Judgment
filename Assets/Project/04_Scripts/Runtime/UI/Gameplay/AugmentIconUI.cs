@@ -7,7 +7,8 @@ public class AugmentIconUI : MonoBehaviour
     [Header("References")]
     [SerializeField] private TMP_Text augmentCount;
     [SerializeField] private Image iconImage;
-    [field:SerializeField] public Image MainImage {get; private set;}
+    [SerializeField] private Image circleImage;
+    [field:SerializeField] public RectTransform MainRectTransform {get; private set;}
 
     public void Setup(Sprite sprite, string count)
     {
@@ -15,8 +16,9 @@ public class AugmentIconUI : MonoBehaviour
         augmentCount.text = count;
     }
     
-    public void UpdateCount(int count)
-    {
-        augmentCount.text = count.ToString();
-    }
+    public void UpdateCount(int count) => augmentCount.text = count.ToString();
+    
+    public void UpdateColor(Color color) => iconImage.color = color;
+    
+    public Image GetMainImage() => circleImage;
 }

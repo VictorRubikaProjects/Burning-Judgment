@@ -66,7 +66,6 @@ public class AugmentSummaryUI : MonoBehaviour
         }
     }
 
-    //TODO SETUP NEED TO BE ON FIRST AUGMENTS POINTS BEFORE MODIFICATION THEN WITH IT
     public void Setup(SO_Card data)
     {
         m_augmentService = ServiceLocator.Get<AugmentService>();
@@ -221,8 +220,6 @@ public class AugmentSummaryUI : MonoBehaviour
         const float durationIcon = 3f;
         
         List<UniTask> iconTasks = new(deltaTypes.Count);
-
-        await AnimateGainPointsAugments();
         
         foreach (AugmentDeltas.DeltaType deltaType in deltaTypes)
         {
@@ -230,23 +227,23 @@ public class AugmentSummaryUI : MonoBehaviour
             {
                 case AugmentDeltas.DeltaType.DashDistance:
                     if (m_augmentIconDashDistanceMax != null)
-                        iconTasks.Add(AnimateIconAugment(m_augmentIconDashDistanceMax.MainImage, durationIcon, data.Deltas.DashMaxDistance > 0, cancellationToken));
+                        iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.DashMaxDistance > 0, cancellationToken));
                     break;
                 case AugmentDeltas.DeltaType.DashRange:
                     if (m_augmentIconDashAttackRadius != null)
-                        iconTasks.Add(AnimateIconAugment(m_augmentIconDashAttackRadius.MainImage, durationIcon, data.Deltas.DashAttackRadius > 0, cancellationToken));
+                        iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.DashAttackRadius > 0, cancellationToken));
                     break;
                 case AugmentDeltas.DeltaType.DashSpeed:
                     if (m_augmentIconDashSpeed != null)
-                        iconTasks.Add(AnimateIconAugment(m_augmentIconDashSpeed.MainImage, durationIcon, data.Deltas.DashSpeed > 0, cancellationToken));
+                        iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.DashSpeed > 0, cancellationToken));
                     break;
                 case AugmentDeltas.DeltaType.PushForce:
                     if (m_augmentIconPushForce != null)
-                        iconTasks.Add(AnimateIconAugment(m_augmentIconPushForce.MainImage, durationIcon, data.Deltas.PushForce > 0, cancellationToken));
+                        iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.PushForce > 0, cancellationToken));
                     break;
                 case AugmentDeltas.DeltaType.ComboMultiplier:
                     if (m_augmentIconComboMultiplier != null)
-                        iconTasks.Add(AnimateIconAugment(m_augmentIconComboMultiplier.MainImage, durationIcon, data.Deltas.ComboMultiplier > 0, cancellationToken));
+                        iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.ComboMultiplier > 0, cancellationToken));
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(deltaType), deltaType, null);
@@ -259,23 +256,6 @@ public class AugmentSummaryUI : MonoBehaviour
         }
 
         await UniTask.Delay(TimeSpan.FromSeconds(1f), cancellationToken: cancellationToken);
-    }
-
-    private async UniTask AnimateGainPointsAugments()
-    {
-        foreach (var delta in m_augmentService.AugmentsPoints.Keys) await AnimateGainPointsAugment(delta);
-    }
-    
-    private async UniTask AnimateGainPointsAugment(AugmentDeltas.DeltaType deltaType)
-    {
-        AugmentIconUI iconUI = GetAugmentIconByDeltaType(deltaType);
-        
-        if (m_augmentService.IsModificationOnAugmentsValueSinceRecompute(deltaType))
-        {
-            await Tween.Scale(iconUI.transform, Vector3.one * 1.5f, 0.4f,ease: Ease.InOutCirc);
-            iconUI.UpdateCount(m_augmentService.AugmentsPoints[deltaType]);
-            await Tween.Scale(iconUI.transform, Vector3.one * 1f, 0.4f,ease: Ease.InOutCirc);
-        }
     }
 
     private AugmentIconUI GetAugmentIconByDeltaType(AugmentDeltas.DeltaType deltaType)
@@ -297,26 +277,37 @@ public class AugmentSummaryUI : MonoBehaviour
         }
     }
 
-    private async UniTask AnimateIconAugment(Image augmentIcon, float duration, bool positive, CancellationToken cancellationToken)
+    private async UniTask AnimateIconAugment(AugmentDeltas.DeltaType deltaType, float duration, bool positive, CancellationToken cancellationToken)
     {
-        RectTransform target = augmentIcon.rectTransform;
+        AugmentIconUI iconUI = GetAugmentIconByDeltaType(deltaType);
+        
+        RectTransform targetRect = iconUI.MainRectTransform;
+        
+        Image targetImage = iconUI.GetMainImage();
+        
         float targetScale = positive ? 1.5f : 0.7f;
         Color targetColor = positive ? Color.green : Color.red;
 
         const int pulses = 5;
         float halfPulseDuration = (duration / pulses) * 0.5f;
 
-        target.localScale = Vector3.one;
-        augmentIcon.color = Color.white;
-
+        targetRect.localScale = Vector3.one;
+        iconUI.UpdateColor(Color.white);
+        
         try
         {
+            await Tween.Scale(iconUI.transform, Vector3.one * 1.5f, 0.4f,ease: Ease.InOutCirc);
+            
+            iconUI.UpdateCount(m_augmentService.AugmentsPoints[deltaType]);
+            
+            await Tween.Scale(iconUI.transform, Vector3.one * 1f, 0.4f,ease: Ease.InOutCirc);
+            
             for (int i = 0; i < pulses; i++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
                 UniTask scaleUp = Tween.Scale(
-                    target,
+                    targetRect,
                     startValue: Vector3.one,
                     endValue: Vector3.one * targetScale,
                     duration: halfPulseDuration,
@@ -324,7 +315,7 @@ public class AugmentSummaryUI : MonoBehaviour
                 ).ToUniTask(cancellationToken: cancellationToken);
 
                 UniTask colorToTarget = Tween.Color(
-                    augmentIcon,
+                    targetImage,
                     startValue: Color.white,
                     endValue: targetColor,
                     duration: halfPulseDuration,
@@ -336,7 +327,7 @@ public class AugmentSummaryUI : MonoBehaviour
                 cancellationToken.ThrowIfCancellationRequested();
 
                 UniTask scaleDown = Tween.Scale(
-                    target,
+                    targetRect,
                     startValue: Vector3.one * targetScale,
                     endValue: Vector3.one,
                     duration: halfPulseDuration,
@@ -344,7 +335,7 @@ public class AugmentSummaryUI : MonoBehaviour
                 ).ToUniTask(cancellationToken: cancellationToken);
 
                 UniTask colorToWhite = Tween.Color(
-                    augmentIcon,
+                    targetImage,
                     startValue: targetColor,
                     endValue: Color.white,
                     duration: halfPulseDuration,
@@ -356,16 +347,16 @@ public class AugmentSummaryUI : MonoBehaviour
         }
         finally
         {
-            if (target != null)
+            if (targetRect != null)
             {
-                Tween.StopAll(target);
-                target.localScale = Vector3.one;
+                Tween.StopAll(targetRect);
+                targetRect.localScale = Vector3.one;
             }
 
-            if (augmentIcon != null)
+            if (targetImage != null)
             {
-                Tween.StopAll(augmentIcon);
-                augmentIcon.color = Color.white;
+                Tween.StopAll(targetImage);
+                targetImage.color = Color.white;
             }
         }
     }
