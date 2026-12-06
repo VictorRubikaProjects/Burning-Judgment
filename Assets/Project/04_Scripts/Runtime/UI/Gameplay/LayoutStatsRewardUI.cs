@@ -21,9 +21,9 @@ public class LayoutStatsRewardUI : MonoBehaviour
     private AugmentService m_augmentService;
 
     private const int AugmentsCount = 5;
-    private const float AugmentsIconRadius = 350f;
+    private const float AugmentsIconRadius = 300f;
 
-    private float m_orbitAngle;
+    [SerializeField] private float orbitAngle;
 
     public void Setup()
     {
@@ -53,7 +53,14 @@ public class LayoutStatsRewardUI : MonoBehaviour
             dataAugmentsUI.spriteComboMultiplierIcon,
             m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.ComboMultiplier].ToString()
         );
+        
+        RotateIcons();  
+    }
+    
 
+    [ContextMenu("Setup Icon")]
+    private void RotateIcons()
+    {
         float angleStep = 360f / AugmentsCount;
 
         for (int i = 0; i < AugmentsCount; i++)
@@ -63,7 +70,7 @@ public class LayoutStatsRewardUI : MonoBehaviour
             Transform child = augmentsContainer.GetChild(i);
             if (child == null) continue;
 
-            float angle = m_orbitAngle - i * angleStep;
+            float angle = orbitAngle - i * angleStep;
             float rad = angle * Mathf.Deg2Rad;
 
             child.localPosition = new Vector3(
@@ -73,6 +80,7 @@ public class LayoutStatsRewardUI : MonoBehaviour
             );
         }
     }
+    
 
     private AugmentIconUI CreateAugmentIcon(Sprite icon, string label)
     {
