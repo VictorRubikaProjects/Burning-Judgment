@@ -26,6 +26,9 @@ public class AugmentSummaryUI : MonoBehaviour
     private AugmentIconUI m_augmentIconDashSpeed;
     private AugmentIconUI m_augmentIconPushForce;
     private AugmentIconUI m_augmentIconComboMultiplier;
+    private AugmentIconUI m_augmentIconMaxStamina;
+    private AugmentIconUI m_augmentIconRefillStaminaByTime;
+    private AugmentIconUI m_augmentIconRefillStaminaByEnemyPushed;
 
     [Header("Text")]
     [SerializeField] private TMP_Text descriptionText;
@@ -42,7 +45,7 @@ public class AugmentSummaryUI : MonoBehaviour
     [SerializeField, Min(0f)] private float appearDuration = 1f;
     [SerializeField, Min(0f)] private float disappearDuration = 1f;
 
-    private const int AugmentsCount = 5;
+    private const int AugmentsCount = 8;
     private const float AugmentsIconRadius = 350f;
 
     private float m_orbitAngle;
@@ -87,6 +90,15 @@ public class AugmentSummaryUI : MonoBehaviour
         m_augmentIconComboMultiplier = Instantiate(augmentIconUIPrefab, augmentsContainer);
         m_augmentIconComboMultiplier.Setup(dataAugmentsUI.spriteComboMultiplierIcon,m_augmentService.AugmentsPointsPrevious[AugmentDeltas.DeltaType.ComboMultiplier].ToString());
 
+        m_augmentIconMaxStamina = Instantiate(augmentIconUIPrefab, augmentsContainer);
+        m_augmentIconMaxStamina.Setup(dataAugmentsUI.spriteMaxStaminaIcon, m_augmentService.AugmentsPointsPrevious[AugmentDeltas.DeltaType.MaxStamina].ToString());
+
+        m_augmentIconRefillStaminaByTime = Instantiate(augmentIconUIPrefab, augmentsContainer);
+        m_augmentIconRefillStaminaByTime.Setup(dataAugmentsUI.spriteRefillStaminaByTimeIcon, m_augmentService.AugmentsPointsPrevious[AugmentDeltas.DeltaType.RefillStaminaByTime].ToString());
+
+        m_augmentIconRefillStaminaByEnemyPushed = Instantiate(augmentIconUIPrefab, augmentsContainer);
+        m_augmentIconRefillStaminaByEnemyPushed.Setup(dataAugmentsUI.spriteRefillStaminaByEnemyPushedIcon, m_augmentService.AugmentsPointsPrevious[AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed].ToString());
+        
         if (augmentsSummaryCanvasGroup != null)
         {
             augmentsSummaryCanvasGroup.alpha = 0f;
@@ -245,6 +257,18 @@ public class AugmentSummaryUI : MonoBehaviour
                     if (m_augmentIconComboMultiplier != null)
                         iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.ComboMultiplier > 0, cancellationToken));
                     break;
+                case AugmentDeltas.DeltaType.MaxStamina:
+                    if (m_augmentIconMaxStamina != null)
+                        iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.MaxStamina > 0, cancellationToken));
+                    break;
+                case AugmentDeltas.DeltaType.RefillStaminaByTime:
+                    if (m_augmentIconRefillStaminaByTime != null)
+                        iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.RefillStaminaAmountByTime > 0, cancellationToken));
+                    break;
+                case AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed:
+                    if (m_augmentIconRefillStaminaByEnemyPushed != null)
+                        iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.RefillStaminaAmountByEnemyPushed > 0, cancellationToken));
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(deltaType), deltaType, null);
             }
@@ -272,6 +296,12 @@ public class AugmentSummaryUI : MonoBehaviour
                 return m_augmentIconPushForce;
             case AugmentDeltas.DeltaType.ComboMultiplier:
                 return m_augmentIconComboMultiplier;
+            case AugmentDeltas.DeltaType.MaxStamina:
+                return m_augmentIconMaxStamina;
+            case AugmentDeltas.DeltaType.RefillStaminaByTime:
+                return m_augmentIconRefillStaminaByTime;
+            case AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed:
+                return m_augmentIconRefillStaminaByEnemyPushed;
             default:
                 throw new ArgumentOutOfRangeException(nameof(deltaType), deltaType, null);
         }

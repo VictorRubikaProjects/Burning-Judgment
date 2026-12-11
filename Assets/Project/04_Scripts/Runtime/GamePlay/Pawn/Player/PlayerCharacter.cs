@@ -183,6 +183,8 @@ public class PlayerCharacter : Actor, IBounceable
         m_runtimeStats = baseStats.CreateRuntimeCopy(deltas);
         
         SetStability(m_runtimeStats.Stability);
+        
+        StaminaComponent.Initialize(ActiveStats);
     }
 
     private void InitializeComponents()

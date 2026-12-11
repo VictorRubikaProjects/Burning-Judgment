@@ -8,4 +8,7 @@ public class SO_AugmentsUI : ScriptableObject
     [field: SerializeField] public Sprite spriteDashSpeedIcon;
     [field: SerializeField] public Sprite spritePushForceIcon;
     [field: SerializeField] public Sprite spriteComboMultiplierIcon;
+    [field: SerializeField] public Sprite spriteMaxStaminaIcon;
+    [field: SerializeField] public Sprite spriteRefillStaminaByTimeIcon;
+    [field: SerializeField] public Sprite spriteRefillStaminaByEnemyPushedIcon;
 }

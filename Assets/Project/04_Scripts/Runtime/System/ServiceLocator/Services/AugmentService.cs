@@ -166,6 +166,9 @@ public class AugmentService : IGameService
         AugmentsPoints[AugmentDeltas.DeltaType.DashSpeed] = 0;
         AugmentsPoints[AugmentDeltas.DeltaType.PushForce] = 0;
         AugmentsPoints[AugmentDeltas.DeltaType.ComboMultiplier] = 0;
+        AugmentsPoints[AugmentDeltas.DeltaType.MaxStamina] = 0;
+        AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed] = 0;
+        AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByTime] = 0;
 
         foreach (SO_Card card in m_ownedCards)
         {
@@ -180,6 +183,9 @@ public class AugmentService : IGameService
         AugmentsPoints[AugmentDeltas.DeltaType.DashRange] += ComputeDelta(delta.DashAttackRadius);
         AugmentsPoints[AugmentDeltas.DeltaType.DashSpeed] += ComputeDelta(delta.DashSpeed);
         AugmentsPoints[AugmentDeltas.DeltaType.PushForce] += ComputeDelta(delta.PushForce);
+        AugmentsPoints[AugmentDeltas.DeltaType.MaxStamina] += ComputeDelta(delta.MaxStamina);
+        AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed] += ComputeDelta(delta.RefillStaminaAmountByEnemyPushed);
+        AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByTime] += ComputeDelta(delta.RefillStaminaAmountByTime);
         AugmentsPoints[AugmentDeltas.DeltaType.ComboMultiplier] += ComputeDelta(delta.ComboMultiplier, isComboMultiplier: true);
     }
 

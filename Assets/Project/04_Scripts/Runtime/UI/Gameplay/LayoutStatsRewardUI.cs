@@ -17,10 +17,13 @@ public class LayoutStatsRewardUI : MonoBehaviour
     private AugmentIconUI m_augmentIconDashSpeed;
     private AugmentIconUI m_augmentIconPushForce;
     private AugmentIconUI m_augmentIconComboMultiplier;
-
+    private AugmentIconUI m_augmentIconMaxStamina;
+    private AugmentIconUI m_augmentIconRefillStaminaByTime;
+    private AugmentIconUI m_augmentIconRefillStaminaByEnemyPushed;
+    
     private AugmentService m_augmentService;
 
-    private const int AugmentsCount = 5;
+    private const int AugmentsCount = 8;
     private const float AugmentsIconRadius = 300f;
 
     [SerializeField] private float orbitAngle;
@@ -52,6 +55,21 @@ public class LayoutStatsRewardUI : MonoBehaviour
         m_augmentIconComboMultiplier = CreateAugmentIcon(
             dataAugmentsUI.spriteComboMultiplierIcon,
             m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.ComboMultiplier].ToString()
+        );
+        
+        m_augmentIconMaxStamina = CreateAugmentIcon(
+            dataAugmentsUI.spriteMaxStaminaIcon,
+            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.MaxStamina].ToString()
+        );
+
+        m_augmentIconRefillStaminaByTime = CreateAugmentIcon(
+            dataAugmentsUI.spriteRefillStaminaByTimeIcon,
+            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByTime].ToString()
+        );
+
+        m_augmentIconRefillStaminaByEnemyPushed = CreateAugmentIcon(
+            dataAugmentsUI.spriteRefillStaminaByEnemyPushedIcon,
+            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed].ToString()
         );
         
         RotateIcons();  

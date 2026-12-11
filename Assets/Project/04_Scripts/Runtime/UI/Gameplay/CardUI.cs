@@ -235,33 +235,45 @@ public class CardUI : MonoBehaviour
     private void HandleClick() => OnChosen?.Invoke(this, m_cardData);
 
     private void SpawnIconAugment(SO_Card data)
-    {
-        List<AugmentDeltas.DeltaType> modifiedAugments = data.Deltas.GetAllDeltaTypeModified();
+{
+    List<AugmentDeltas.DeltaType> modifiedAugments = data.Deltas.GetAllDeltaTypeModified();
 
-        foreach (AugmentDeltas.DeltaType deltaType in modifiedAugments)
+    foreach (AugmentDeltas.DeltaType deltaType in modifiedAugments)
+    {
+        switch (deltaType)
         {
-            switch (deltaType)
-            {
-                case AugmentDeltas.DeltaType.DashDistance:
-                    CreateAugmentIcon(dataUI.spriteDashDistanceIcon,m_augmentService.ComputeDelta(data.Deltas.DashMaxDistance).ToString());
-                    break;
-                case AugmentDeltas.DeltaType.DashRange:
-                    CreateAugmentIcon(dataUI.spriteDashRangeIcon,m_augmentService.ComputeDelta(data.Deltas.DashAttackRadius).ToString());
-                    break;
-                case AugmentDeltas.DeltaType.DashSpeed:
-                    CreateAugmentIcon(dataUI.spriteDashSpeedIcon,m_augmentService.ComputeDelta(data.Deltas.DashSpeed).ToString());
-                    break;
-                case AugmentDeltas.DeltaType.PushForce:
-                    CreateAugmentIcon(dataUI.spritePushForceIcon,m_augmentService.ComputeDelta(data.Deltas.PushForce).ToString());
-                    break;
-                case AugmentDeltas.DeltaType.ComboMultiplier:
-                    CreateAugmentIcon(dataUI.spriteComboMultiplierIcon,m_augmentService.ComputeDelta(data.Deltas.ComboMultiplier,true).ToString());
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException();
-            }
+            case AugmentDeltas.DeltaType.DashDistance:
+                CreateAugmentIcon(dataUI.spriteDashDistanceIcon, m_augmentService.ComputeDelta(data.Deltas.DashMaxDistance).ToString());
+                break;
+            case AugmentDeltas.DeltaType.DashRange:
+                CreateAugmentIcon(dataUI.spriteDashRangeIcon, m_augmentService.ComputeDelta(data.Deltas.DashAttackRadius).ToString());
+                break;
+            case AugmentDeltas.DeltaType.DashSpeed:
+                CreateAugmentIcon(dataUI.spriteDashSpeedIcon, m_augmentService.ComputeDelta(data.Deltas.DashSpeed).ToString());
+                break;
+            case AugmentDeltas.DeltaType.MaxStamina:
+                CreateAugmentIcon(dataUI.spriteMaxStaminaIcon, m_augmentService.ComputeDelta(data.Deltas.MaxStamina).ToString());
+                break;
+            case AugmentDeltas.DeltaType.RefillStaminaByTime:
+                CreateAugmentIcon(dataUI.spriteRefillStaminaByTimeIcon, m_augmentService.ComputeDelta(data.Deltas.RefillStaminaAmountByTime).ToString());
+                break;
+            case AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed:
+                CreateAugmentIcon(dataUI.spriteRefillStaminaByEnemyPushedIcon, m_augmentService.ComputeDelta(data.Deltas.RefillStaminaAmountByEnemyPushed).ToString());
+                break;
+            case AugmentDeltas.DeltaType.PushForce:
+                CreateAugmentIcon(dataUI.spritePushForceIcon, m_augmentService.ComputeDelta(data.Deltas.PushForce).ToString());
+                break;
+            case AugmentDeltas.DeltaType.ComboMultiplier:
+                CreateAugmentIcon(dataUI.spriteComboMultiplierIcon, m_augmentService.ComputeDelta(data.Deltas.ComboMultiplier, true).ToString());
+                break;
+            default:
+                throw new ArgumentOutOfRangeException();
         }
     }
+}
+    
+    
+    
     
     private AugmentIconUI CreateAugmentIcon(Sprite icon, string label)
     {
