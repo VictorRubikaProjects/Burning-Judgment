@@ -1,65 +1,5 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &4037212670001094190
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 807948564726297882}
-  - component: {fileID: 5822441798249540375}
-  m_Layer: 7
-  m_Name: Layout
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &807948564726297882
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4037212670001094190}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2287973546633985996}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -100, y: -100}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &5822441798249540375
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4037212670001094190}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8a8695521f0d02e499659fee002a26c2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GridLayoutGroup
-  m_Padding:
-    m_Left: 0
-    m_Right: 0
-    m_Top: 0
-    m_Bottom: 0
-  m_ChildAlignment: 0
-  m_StartCorner: 0
-  m_StartAxis: 0
-  m_CellSize: {x: 150, y: 150}
-  m_Spacing: {x: 100, y: 100}
-  m_Constraint: 0
-  m_ConstraintCount: 2
 --- !u!1 &7114445281052799099
 GameObject:
   m_ObjectHideFlags: 0
@@ -92,7 +32,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2375921176757055119}
-  - {fileID: 2287973546633985996}
+  - {fileID: 8900890396035183656}
   m_Father: {fileID: 4455163777241542802}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -208,6 +148,7 @@ GameObject:
   - component: {fileID: 1563943224991897210}
   - component: {fileID: 8638680600792434940}
   - component: {fileID: 5043811014391476471}
+  - component: {fileID: 719374431052060689}
   - component: {fileID: 4374285692015904546}
   - component: {fileID: 6773298274157356297}
   m_Layer: 7
@@ -254,7 +195,7 @@ MonoBehaviour:
   weaponTransform: {fileID: 8583992080029603871}
   dashIndicatorSprite: {fileID: 4591166551207185708}
   joystickRectT: {fileID: 2375921176757055119}
-  <StaminaComponent>k__BackingField: {fileID: 2515689388342397474}
+  <StaminaComponent>k__BackingField: {fileID: 719374431052060689}
   <DamagePopUp>k__BackingField: {fileID: 8638680600792434940}
   playerMaterial: {fileID: 2100000, guid: 21e9f20c3ec701341b5e8685f7c8850d, type: 2}
   playerRenderer: {fileID: 6754152752323898257}
@@ -290,6 +231,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Project.Runtime::StabilityVisuals
   stopEmittingOnly: 1
+--- !u!114 &719374431052060689
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7976233887079919446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e41461297c0f19246af59a4e73a70de5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Project.Runtime::PlayerStaminaComponent
+  staminaUI: {fileID: 2610333128787795618}
+  pc: {fileID: 1563943224991897210}
 --- !u!136 &4374285692015904546
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -340,58 +295,6 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 112
   m_CollisionDetection: 2
---- !u!1 &8653667255073358701
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2287973546633985996}
-  - component: {fileID: 2515689388342397474}
-  m_Layer: 7
-  m_Name: Stamina
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &2287973546633985996
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8653667255073358701}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 807948564726297882}
-  m_Father: {fileID: 4603752934244844598}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &2515689388342397474
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8653667255073358701}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e41461297c0f19246af59a4e73a70de5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Project.Runtime::PlayerStaminaComponent
-  staminaPointPrefab: {fileID: 8462595811774753203, guid: 2b00ded6a34936346a7e626ac06dbb34, type: 3}
-  container: {fileID: 807948564726297882}
-  pc: {fileID: 1563943224991897210}
 --- !u!1001 &425293728977266258
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -686,6 +589,119 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 8545007670412024650, guid: 29db9650b3b4888408d70515b9619e77, type: 3}
   m_PrefabInstance: {fileID: 8169148795281791997}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &8477478615633714134
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4603752934244844598}
+    m_Modifications:
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 400
+      objectReference: {fileID: 0}
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 400
+      objectReference: {fileID: 0}
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 711
+      objectReference: {fileID: 0}
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5472562305674831499, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_Name
+      value: PF_Stamina_UI
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+--- !u!114 &2610333128787795618 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5881641482641065332, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+  m_PrefabInstance: {fileID: 8477478615633714134}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675f23ba40f5bbb48b6e8e8c25d4528e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Project.Runtime::StaminaUI
+--- !u!224 &8900890396035183656 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 1017916090938667006, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+  m_PrefabInstance: {fileID: 8477478615633714134}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8854421181386675061
 PrefabInstance:

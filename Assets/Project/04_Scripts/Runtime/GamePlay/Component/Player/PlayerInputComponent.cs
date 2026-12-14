@@ -59,7 +59,7 @@ public class PlayerInputComponent : ActorComponent
             m_pc.OnControlContextChanged += OnControlContextChanged;
         }
         
-        m_eventBindingStateUpdate = new EventBinding<OnGameStateUpdate>(OnStateChanged);
+        m_eventBindingStateUpdate = new EventBinding<OnGameStateUpdate>(OnGameStateUpdated);
         EventBus<OnGameStateUpdate>.Register(m_eventBindingStateUpdate);
         
         m_saveService = ServiceLocator.Get<SaveService>();
@@ -274,9 +274,11 @@ public class PlayerInputComponent : ActorComponent
         SetInputEnabled(PlayerActionPermissions.FromContext(context).InputAvailable);
     }
     
-    private void OnStateChanged(OnGameStateUpdate e)
+    private void OnGameStateUpdated(OnGameStateUpdate e)
     {
-        if (e.NewState == GameService.GameState.Pause)
+        SetJoystickVisible(!GameService.ShouldHideUIGameplay(e.NewState));
+
+        if (e.NewState is GameService.GameState.Pause)
         {
             SetJoystickVisible(false);
         }

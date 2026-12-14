@@ -211,8 +211,13 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Canvas_BootStrap
       objectReference: {fileID: 0}
+    - target: {fileID: 4793940856116819336, guid: 0c5984e2a7b06af4d8054147acb41c33, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 4793940856116819336, guid: 0c5984e2a7b06af4d8054147acb41c33, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0c5984e2a7b06af4d8054147acb41c33, type: 3}

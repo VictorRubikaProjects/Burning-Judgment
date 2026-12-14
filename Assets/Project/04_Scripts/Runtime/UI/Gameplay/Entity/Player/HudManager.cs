@@ -77,7 +77,7 @@ public class HudManager : MonoBehaviour
         rectTransform.localScale = Vector3.one;
         rectTransform.localEulerAngles = Vector3.zero;
 
-        m_sbCombo.Clear().Append("Combo ").Append(e.Combo);
+        m_sbCombo.Clear().Append("x").Append(e.Combo);
         comboText.text = m_sbCombo.ToString();
         comboText.color = GetComboColor(e.Combo);
 
@@ -119,12 +119,39 @@ public class HudManager : MonoBehaviour
     
     private void OnStateChanged(OnGameStateUpdate e)
     {
-        if (e.NewState != GameService.GameState.Pause) return;
-        
-        m_comboSequence.Stop();
+        if (GameService.ShouldHideUIGameplay(e.NewState))
+        {
+            m_comboSequence.Stop();
 
-        var rectTransform = comboText.rectTransform;
-        rectTransform.localScale = Vector3.zero;
-        rectTransform.localEulerAngles = Vector3.zero;
+            var rectTransform = comboText.rectTransform;
+            rectTransform.localScale = Vector3.zero;
+            rectTransform.localEulerAngles = Vector3.zero;
+
+            foreach (Button button in optionButtons)
+            {
+                button.interactable = false;
+            }
+        }
+        else
+        {
+            foreach (Button button in optionButtons)
+            {
+                button.interactable = true;
+            }
+        }
+
+        if (e.NewState is GameService.GameState.Pause)
+        {
+            foreach (Button button in optionButtons)
+            {
+                button.interactable = true;
+            }
+            
+            m_comboSequence.Stop();
+
+            var rectTransform = comboText.rectTransform;
+            rectTransform.localScale = Vector3.zero;
+            rectTransform.localEulerAngles = Vector3.zero;
+        }
     }
 }

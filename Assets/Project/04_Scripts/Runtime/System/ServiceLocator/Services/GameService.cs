@@ -85,6 +85,8 @@ public class GameService : IGameService
 
         if (cardSpawned)
         {
+            ChangeState(GameState.RoundEndWonCard);
+            
             Player.SetControlContext(PlayerControlContext.RoundWon);
 
             RewardTreasureUI reward = Object.Instantiate(m_rewardCard);
@@ -96,6 +98,7 @@ public class GameService : IGameService
         }
         else
         {
+            ChangeState(GameState.RoundEndWonNoCard);
             m_pity = Mathf.Clamp01(m_pity + PityStep);
         }
 
@@ -136,7 +139,7 @@ public class GameService : IGameService
         m_pity = 0f;
         m_augmentService.Reset();
 
-        ChangeState(GameState.Gameplay);
+        ChangeState(GameState.GameplayNotStarted);
         EventBus<RunStartedEvent>.Raise(new RunStartedEvent());
 
         await m_transitionService.CircleTransitionFadeIn();
@@ -178,6 +181,8 @@ public class GameService : IGameService
         await UniTask.Delay(TimeSpan.FromSeconds(RoundAnnouncementDuration));
 
         EventBus<FloorStartedEvent>.Raise(new FloorStartedEvent(CurrentFloor));
+        
+        ChangeState(GameState.GameplayStarted);
     }
 
     public void OnPortalTaken()
@@ -199,6 +204,7 @@ public class GameService : IGameService
     public void EndRun()
     {
         EventBus<RunEndedEvent>.Raise(new RunEndedEvent(CurrentFloor));
+        ChangeState(GameState.RoundEndLoose);
     }
     
 
@@ -270,9 +276,18 @@ public class GameService : IGameService
     {
         BootStrap,
         Menu,
-        Gameplay,
+        GameplayNotStarted,
+        GameplayStarted,
+        RoundEndWonCard,
+        RoundEndWonNoCard,
+        RoundEndLoose,
         Pause
     }
     
     public bool IsPlayerDead() => Player == null || Player.GetPlayerState() is (PlayerFallState or PlayerDeathState);
+
+    public static bool ShouldHideUIGameplay(GameState state)
+    {
+        return state is (GameState.RoundEndLoose or GameState.GameplayNotStarted or GameState.RoundEndWonCard);
+    }
 }
