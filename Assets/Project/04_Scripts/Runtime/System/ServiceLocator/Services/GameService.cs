@@ -238,7 +238,7 @@ public class GameService : IGameService
 
     private async UniTask SpawnActors(List<Actor> actors)
     {
-        float duration = 0.3f;
+        float duration = 1f;
         
         foreach (var actor in actors)
         {
