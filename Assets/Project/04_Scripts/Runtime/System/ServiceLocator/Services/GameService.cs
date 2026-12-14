@@ -42,6 +42,8 @@ public class GameService : IGameService
     
     private GameState m_currentGameState = GameState.BootStrap;
     private GameState m_previousGameState = GameState.BootStrap;
+    
+    public GameState CurrentGameState => m_currentGameState;
 
     public GameService(SO_EntityPooling entityConfig, AugmentService augmentService, AudioService audioService, RewardTreasureUI rewardCard, FxService fxService)
     {
@@ -204,6 +206,7 @@ public class GameService : IGameService
     public void EndRun()
     {
         EventBus<RunEndedEvent>.Raise(new RunEndedEvent(CurrentFloor));
+        m_enemySystem.Reset();
         ChangeState(GameState.RoundEndLoose);
     }
     

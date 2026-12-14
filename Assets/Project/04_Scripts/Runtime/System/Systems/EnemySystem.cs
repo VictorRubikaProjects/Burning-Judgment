@@ -25,6 +25,12 @@ public class EnemySystem
         m_audioService = ServiceLocator.Get<AudioService>();
     }
 
+    public void Reset()
+    {
+        m_aliveEnemies.Clear();
+        m_aliveSpawner.Clear();
+    }
+
     public void Initialize()
     {
         m_eventBindingEnemyDied = new EventBinding<EnemyDiedEvent>(OnEnemyDied);
@@ -122,7 +128,9 @@ public class EnemySystem
         m_aliveEnemies.RemoveAll(enemy => enemy == null);
         m_aliveSpawner.RemoveAll(spawner => spawner == null);
 
-        bool canSendEventFloorCleared = !ServiceLocator.Get<GameService>().IsPlayerDead();
+        GameService gameService = ServiceLocator.Get<GameService>();
+        
+        bool canSendEventFloorCleared = gameService.CurrentGameState is (GameService.GameState.RoundEndLoose);
         
         if (m_aliveEnemies.Count == 0 && m_aliveSpawner.Count == 0 && canSendEventFloorCleared)
         {
