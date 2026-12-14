@@ -22,9 +22,9 @@ public class StaminaUI : MonoBehaviour
     {
         if (maxPoints <= 0) return;
 
-        float scaled = stamina * maxPoints;
-        int points = Mathf.Min(maxPoints, Mathf.FloorToInt(scaled + 0.0001f));
-        float progress = points >= maxPoints ? 1f : Mathf.Clamp01(scaled - points);
+        float clamped = Mathf.Clamp(stamina, 0f, maxPoints);
+        int points = Mathf.Min(maxPoints, Mathf.FloorToInt(clamped + 0.0001f));
+        float progress = points >= maxPoints ? 1f : Mathf.Clamp01(clamped - points);
 
         if (m_radialFill != null)
         {

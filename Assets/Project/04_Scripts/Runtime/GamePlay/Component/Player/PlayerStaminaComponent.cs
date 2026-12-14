@@ -14,12 +14,13 @@ public class PlayerStaminaComponent : MonoBehaviour
     private EventBinding<EnemyDiedEvent> m_bindEnemyDiedEvent;
     private EventBinding<OnGameStateUpdate> m_eventBindingGameState;
 
-    public float Stamina { get; private set; } = 1f;
+    public float Stamina { get; private set; }
     public bool CanDash => m_stats != null && Stamina >= m_stats.DashStaminaCost;
 
     public void Initialize(SO_PlayerStats stats)
     {
         m_stats = stats;
+        Stamina = m_stats.MaxStamina;
         m_isInitialized = true;
         RefreshUI(animateGain: false);
     }
@@ -47,7 +48,7 @@ public class PlayerStaminaComponent : MonoBehaviour
     {
         if (!m_isInitialized || m_stats == null) return;
 
-        if (Stamina < 1f)
+        if (Stamina < m_stats.MaxStamina)
         {
             UpdateStaminaAmount(m_stats.RefillStaminaAmountByTime * Time.deltaTime);
         }
@@ -58,7 +59,7 @@ public class PlayerStaminaComponent : MonoBehaviour
         if (!m_isInitialized || m_stats == null || Mathf.Approximately(amount, 0f)) return;
 
         float previousStamina = Stamina;
-        Stamina = Mathf.Clamp01(Stamina + amount);
+        Stamina = Mathf.Clamp(Stamina + amount, 0f, m_stats.MaxStamina);
 
         if (!Mathf.Approximately(Stamina, previousStamina))
         {

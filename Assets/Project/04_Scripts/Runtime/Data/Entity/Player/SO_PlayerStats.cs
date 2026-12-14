@@ -140,17 +140,21 @@ public class SO_PlayerStats : SO_ActorsStats
     [field: SerializeField, Min(1)]
     public int MaxStamina { get; private set; } = 4;
 
-    [field: SerializeField, Range(0.01f, 1f)]
-    public float DashStaminaCost { get; private set; } = 0.25f;
+    [field: SerializeField, Min(0.01f)]
+    [field: Tooltip("Coût d'un dash, en points de stamina.")]
+    public float DashStaminaCost { get; private set; } = 1f;
 
     [field: SerializeField, Min(0f)]
-    public float RefillStaminaAmountByTime { get; private set; } = 0.25f;
+    [field: Tooltip("Points de stamina rechargés par seconde.")]
+    public float RefillStaminaAmountByTime { get; private set; } = 1f;
 
     [field: SerializeField, Min(0f)]
-    public float RefillStaminaAmountByKill { get; private set; } = 0.375f;
+    [field: Tooltip("Points de stamina rechargés par kill.")]
+    public float RefillStaminaAmountByKill { get; private set; } = 1.5f;
 
     [field: SerializeField, Min(0f)]
-    public float RefillStaminaAmountByEnemyPushed { get; private set; } = 0.09375f;
+    [field: Tooltip("Points de stamina rechargés par ennemi poussé.")]
+    public float RefillStaminaAmountByEnemyPushed { get; private set; } = 0.375f;
     
     [field: SerializeField, Range(0f, 1f)]
     [field: Tooltip("Bonus de force en pourcentage ajouté par palier de chaîne. 15 = +15% de la force de base par chaîne (3 chaînes = +45%).")]
