@@ -71,6 +71,8 @@ public class PlayerCharacter : Actor, IBounceable
     
     public string CurrentStateName => m_stateMachine?.GetCurrentState()?.ToString() ?? "None";
 
+    public IState GetPlayerState() => m_stateMachine.GetCurrentState();
+
     private StateMachine m_stateMachine;
     private DashContext m_currentDashContext;
 

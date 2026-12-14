@@ -151,6 +151,10 @@ public class SO_PlayerStats : SO_ActorsStats
 
     [field: SerializeField, Min(0f)]
     public float RefillStaminaAmountByEnemyPushed { get; private set; } = 0.09375f;
+    
+    [field: SerializeField, Range(0f, 1f)]
+    [field: Tooltip("Bonus de force en pourcentage ajouté par palier de chaîne. 15 = +15% de la force de base par chaîne (3 chaînes = +45%).")]
+    public float ChainBonusPercentStamina { get; private set; } = 0.25f;
 
     public float GetEffectiveDashSpeed(bool hasStamina) =>
         hasStamina ? DashSpeed : DashSpeed * EmptyStaminaDashSpeedMultiplier;

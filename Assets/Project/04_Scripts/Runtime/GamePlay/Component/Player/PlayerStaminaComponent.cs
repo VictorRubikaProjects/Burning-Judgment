@@ -6,6 +6,7 @@ public class PlayerStaminaComponent : MonoBehaviour
     [Header("References")]
     [SerializeField] private StaminaPointUI staminaPointPrefab;
     [SerializeField] private RectTransform container;
+    [SerializeField] private PlayerCharacter pc;
 
     private SO_PlayerStats m_stats;
     private StaminaPointUI[] m_staminaPoints;
@@ -104,7 +105,7 @@ public class PlayerStaminaComponent : MonoBehaviour
     {
         if (m_stats != null)
         {
-            UpdateStaminaAmount(m_stats.RefillStaminaAmountByEnemyPushed);
+            UpdateStaminaAmount(m_stats.RefillStaminaAmountByEnemyPushed * pc.Chain.GetStaminaMultiplier);
         }
     }
 

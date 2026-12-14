@@ -35,8 +35,8 @@ public class GameService : IGameService
     
     private const float RoundAnnouncementDuration = 2f;
     
-    private const float BaseRewardChance = 1f;
-    private const float PityStep = 1f;
+    private const float BaseRewardChance = 0.3f;
+    private const float PityStep = 0.25f;
 
     private float m_pity = 0;
     
@@ -273,4 +273,6 @@ public class GameService : IGameService
         Gameplay,
         Pause
     }
+    
+    public bool IsPlayerDead() => Player == null || Player.GetPlayerState() is (PlayerFallState or PlayerDeathState);
 }

@@ -11,6 +11,12 @@ public class LayoutStatsRewardUI : MonoBehaviour
 
     [Header("References")]
     [SerializeField] private RectTransform augmentsContainer;
+    
+    [Header("Settings")]
+    [SerializeField] private float augmentsIconRadius = 300f;
+    [SerializeField] private float yOffset = 0;
+    [SerializeField] private float xOffset = 0;
+    [SerializeField] private float orbitAngle;
 
     private AugmentIconUI m_augmentIconDashDistanceMax;
     private AugmentIconUI m_augmentIconDashAttackRadius;
@@ -24,9 +30,7 @@ public class LayoutStatsRewardUI : MonoBehaviour
     private AugmentService m_augmentService;
 
     private const int AugmentsCount = 8;
-    private const float AugmentsIconRadius = 300f;
-
-    [SerializeField] private float orbitAngle;
+    
 
     public void Setup()
     {
@@ -34,45 +38,58 @@ public class LayoutStatsRewardUI : MonoBehaviour
 
         m_augmentIconDashDistanceMax = CreateAugmentIcon(
             dataAugmentsUI.spriteDashDistanceIcon,
-            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.DashDistance].ToString()
+            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.DashDistance].ToString(),
+            AugmentDeltas.DeltaType.DashDistance
         );
 
         m_augmentIconDashAttackRadius = CreateAugmentIcon(
             dataAugmentsUI.spriteDashRangeIcon,
-            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.DashRange].ToString()
+            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.DashRange].ToString(),
+            AugmentDeltas.DeltaType.DashRange
         );
 
         m_augmentIconDashSpeed = CreateAugmentIcon(
             dataAugmentsUI.spriteDashSpeedIcon,
-            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.DashSpeed].ToString()
+            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.DashSpeed].ToString(),
+            AugmentDeltas.DeltaType.DashSpeed
         );
 
         m_augmentIconPushForce = CreateAugmentIcon(
             dataAugmentsUI.spritePushForceIcon,
-            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.PushForce].ToString()
+            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.PushForce].ToString(),
+            AugmentDeltas.DeltaType.PushForce
         );
 
         m_augmentIconComboMultiplier = CreateAugmentIcon(
             dataAugmentsUI.spriteComboMultiplierIcon,
-            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.ComboMultiplier].ToString()
+            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.ComboMultiplier].ToString(),
+            AugmentDeltas.DeltaType.ComboMultiplier
         );
         
         m_augmentIconMaxStamina = CreateAugmentIcon(
             dataAugmentsUI.spriteMaxStaminaIcon,
-            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.MaxStamina].ToString()
+            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.MaxStamina].ToString(),
+            AugmentDeltas.DeltaType.MaxStamina
         );
 
         m_augmentIconRefillStaminaByTime = CreateAugmentIcon(
             dataAugmentsUI.spriteRefillStaminaByTimeIcon,
-            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByTime].ToString()
+            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByTime].ToString(),
+            AugmentDeltas.DeltaType.RefillStaminaByTime
         );
 
         m_augmentIconRefillStaminaByEnemyPushed = CreateAugmentIcon(
             dataAugmentsUI.spriteRefillStaminaByEnemyPushedIcon,
-            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed].ToString()
+            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed].ToString(),
+            AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed
         );
         
-        RotateIcons();  
+        RotateIcons();
+
+        foreach (RectTransform augment  in augmentsContainer)
+        {
+            augment.localPosition += new Vector3(xOffset,yOffset, 0);
+        }
     }
     
 
@@ -92,21 +109,26 @@ public class LayoutStatsRewardUI : MonoBehaviour
             float rad = angle * Mathf.Deg2Rad;
 
             child.localPosition = new Vector3(
-                Mathf.Cos(rad) * AugmentsIconRadius,
-                Mathf.Sin(rad) * AugmentsIconRadius,
+                Mathf.Cos(rad) * augmentsIconRadius,
+                Mathf.Sin(rad) * augmentsIconRadius,
                 0f
             );
+        }
+        
+        foreach (RectTransform augment  in augmentsContainer)
+        {
+            augment.localPosition += new Vector3(xOffset,yOffset, 0);
         }
     }
     
 
-    private AugmentIconUI CreateAugmentIcon(Sprite icon, string label)
+    private AugmentIconUI CreateAugmentIcon(Sprite icon, string label, AugmentDeltas.DeltaType type)
     {
         AugmentIconUI instance = Instantiate(augmentIconPrefab, augmentsContainer);
         instance.transform.localPosition = Vector3.zero;
         instance.transform.localRotation = Quaternion.identity;
         instance.transform.localScale = Vector3.one;
-        instance.Setup(icon, label);
+        instance.Setup(icon, label,type);
         return instance;
     }
 }

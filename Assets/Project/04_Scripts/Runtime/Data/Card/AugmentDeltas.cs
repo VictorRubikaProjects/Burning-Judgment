@@ -137,6 +137,22 @@ public struct AugmentDeltas
 
         return deltaTypes;
     }
+    
+    public static string GetDeltaNameByType(DeltaType deltaType)
+    {
+        return deltaType switch
+        {
+            DeltaType.DashDistance => DashDistanceName,
+            DeltaType.DashRange => DashAttackRadiusName,
+            DeltaType.DashSpeed => DashSpeedName,
+            DeltaType.MaxStamina => MaxStaminaName,
+            DeltaType.RefillStaminaByTime => RefillTimeName,
+            DeltaType.RefillStaminaByEnemyPushed => RefillPushName,
+            DeltaType.PushForce => PushForceName,
+            DeltaType.ComboMultiplier => ComboMultiplierName,
+            _ => throw new ArgumentOutOfRangeException(nameof(deltaType), deltaType, null)
+        };
+    }
 
     public enum DeltaType
     {

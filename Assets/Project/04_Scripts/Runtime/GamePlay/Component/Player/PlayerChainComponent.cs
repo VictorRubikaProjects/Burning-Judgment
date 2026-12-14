@@ -14,6 +14,7 @@ public class PlayerChainComponent : ActorComponent
     public int ChainCount { get; private set; }
 
     public float GetForceMultiplier => 1f + (ChainCount * m_stats.ChainBonusPercent);
+    public float GetStaminaMultiplier => 1f + (ChainCount * m_stats.ChainBonusPercentStamina);
 
     public PlayerChainComponent(Actor owner, SO_PlayerStats stats) : base(owner)
     {

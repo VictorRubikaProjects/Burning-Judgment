@@ -122,7 +122,9 @@ public class EnemySystem
         m_aliveEnemies.RemoveAll(enemy => enemy == null);
         m_aliveSpawner.RemoveAll(spawner => spawner == null);
 
-        if (m_aliveEnemies.Count == 0 && m_aliveSpawner.Count == 0)
+        bool canSendEventFloorCleared = !ServiceLocator.Get<GameService>().IsPlayerDead();
+        
+        if (m_aliveEnemies.Count == 0 && m_aliveSpawner.Count == 0 && canSendEventFloorCleared)
         {
             EventBus<FloorClearedEvent>.Raise(new FloorClearedEvent());
             m_audioService.PlaySfx(m_audioService.Bank.RoundWonEvent);
