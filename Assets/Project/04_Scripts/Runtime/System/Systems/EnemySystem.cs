@@ -130,7 +130,7 @@ public class EnemySystem
 
         GameService gameService = ServiceLocator.Get<GameService>();
         
-        bool canSendEventFloorCleared = gameService.CurrentGameState is (GameService.GameState.RoundEndLoose);
+        bool canSendEventFloorCleared = gameService.CurrentGameState is (GameService.GameState.GameplayStarted);
         
         if (m_aliveEnemies.Count == 0 && m_aliveSpawner.Count == 0 && canSendEventFloorCleared)
         {
