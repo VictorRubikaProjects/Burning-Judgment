@@ -206,8 +206,8 @@ public class GameService : IGameService
     public void EndRun()
     {
         EventBus<RunEndedEvent>.Raise(new RunEndedEvent(CurrentFloor));
-        m_enemySystem.Reset();
         ChangeState(GameState.RoundEndLoose);
+        m_enemySystem.Reset();
     }
     
 
