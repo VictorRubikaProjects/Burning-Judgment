@@ -145,21 +145,30 @@ public class CardUI : MonoBehaviour
 
         using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(token, this.GetCancellationTokenOnDestroy());
         CancellationToken ct = linkedCts.Token;
-        
-        if (rarity is (CardRarity.Epic or CardRarity.Legendary))
+
+        bool isHighRarity = rarity is CardRarity.Epic or CardRarity.Legendary;
+
+        if (isHighRarity)
         {
             float durationShake = rarity is CardRarity.Legendary ? 1.5f : 0.75f;
-            Vector3 strength = rarity is CardRarity.Legendary ? new Vector3(0,0,12) : new Vector3(0,0,6);
+            Vector3 strength = rarity is CardRarity.Legendary ? new Vector3(0f, 0f, 12f) : new Vector3(0f, 0f, 6f);
             float frequency = rarity is CardRarity.Legendary ? 23f : 16f;
-            
+
+            float anticipationScale = rarity is CardRarity.Legendary ? 1.12f : 1.06f;
+
             if (m_activeSequence.isAlive) m_activeSequence.Stop();
 
             transform.localScale = Vector3.one;
             transform.localRotation = Quaternion.identity;
 
             m_activeSequence = Sequence.Create()
-                .Group(Tween.ShakeLocalRotation(transform, strength, durationShake, frequency));
-            
+                .Group(Tween.ShakeLocalRotation(transform, strength, durationShake, frequency))
+                .Group(
+                    Sequence.Create()
+                        .Chain(Tween.Scale(transform, Vector3.one * anticipationScale, durationShake * 0.65f, ease: Ease.OutQuad))
+                        .Chain(Tween.Scale(transform, Vector3.one, durationShake * 0.35f, ease: Ease.InBack))
+                );
+
             try
             {
                 await m_activeSequence.ToUniTask(cancellationToken: ct);
@@ -177,7 +186,7 @@ public class CardUI : MonoBehaviour
         bool swapped = false;
         float halfFlipDuration = Mathf.Max(0.05f, duration * 0.5f);
 
-        m_activeSequence = Sequence.Create()
+        Sequence flipSeq = Sequence.Create()
             .Group(Tween.Scale(transform, Vector3.one, duration, ease: Ease.OutBack))
             .Chain(Tween.Custom(180f, 0f, halfFlipDuration, ease: Ease.InOutQuad, onValueChange: angle =>
             {
@@ -191,9 +200,24 @@ public class CardUI : MonoBehaviour
                 }
             }));
 
+        if (isHighRarity)
+        {
+            float punchDuration = rarity is CardRarity.Legendary ? 0.28f : 0.2f;
+            Vector3 punchStrength = rarity is CardRarity.Legendary
+                ? new Vector3(0.22f, 0.22f, 0f)
+                : new Vector3(0.14f, 0.14f, 0f);
+            float punchFrequency = rarity is CardRarity.Legendary ? 10f : 8f;
+
+            flipSeq = flipSeq.Chain(
+                Tween.PunchScale(transform, punchStrength, punchDuration, punchFrequency, easeBetweenShakes: Ease.OutQuad)
+            );
+        }
+
+        m_activeSequence = flipSeq;
+
         try
         {
-            await m_activeSequence.ToUniTask(cancellationToken: token);
+            await m_activeSequence.ToUniTask(cancellationToken: ct);
         }
         catch (OperationCanceledException)
         {
@@ -208,6 +232,7 @@ public class CardUI : MonoBehaviour
         SetFaceVisible(showFront: true);
         SetInteractable(true);
     }
+
 
     public async UniTask PlaySelectAnimationAsync(float duration = 0.4f)
     {
