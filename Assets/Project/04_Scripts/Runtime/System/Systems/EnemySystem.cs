@@ -18,11 +18,13 @@ public class EnemySystem
     private EventBinding<SpawnerDiedEvent> m_eventBindingSpawnerDied;
 
     private readonly AudioService m_audioService;
+    private readonly GameService m_gameService;
 
-    public EnemySystem(SO_EntityPooling entityPoolingData)
+    public EnemySystem(SO_EntityPooling entityPoolingData, GameService service)
     {
         m_entityPooling = entityPoolingData;
         m_audioService = ServiceLocator.Get<AudioService>();
+        m_gameService = service;
     }
 
     public void Reset()
@@ -127,10 +129,8 @@ public class EnemySystem
     {
         m_aliveEnemies.RemoveAll(enemy => enemy == null);
         m_aliveSpawner.RemoveAll(spawner => spawner == null);
-
-        GameService gameService = ServiceLocator.Get<GameService>();
         
-        bool canSendEventFloorCleared = gameService.CurrentGameState is (GameService.GameState.GameplayStarted);
+        bool canSendEventFloorCleared = m_gameService.CurrentGameState is (GameService.GameState.GameplayStarted);
         
         if (m_aliveEnemies.Count == 0 && m_aliveSpawner.Count == 0 && canSendEventFloorCleared)
         {
@@ -139,5 +139,5 @@ public class EnemySystem
         }
     }
 
-    public void SetupRound() => m_configCurrentRound = m_entityPooling.GetRandomRound();
+    public void SetupRound() => m_configCurrentRound = m_entityPooling.GetRandomRound(m_gameService.CurrentFloor);
 }

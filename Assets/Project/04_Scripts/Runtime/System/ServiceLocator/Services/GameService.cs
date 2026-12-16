@@ -66,7 +66,7 @@ public class GameService : IGameService
         m_transitionService = ServiceLocator.Get<TransitionService>();
         m_cameraService = ServiceLocator.Get<CameraService>();
 
-        m_enemySystem = new EnemySystem(m_entityConfig); 
+        m_enemySystem = new EnemySystem(m_entityConfig, this); 
         m_enemySystem.Initialize();
 
         m_eventBindingFloorCleared = new EventBinding<FloorClearedEvent>(OnFloorCleared);
