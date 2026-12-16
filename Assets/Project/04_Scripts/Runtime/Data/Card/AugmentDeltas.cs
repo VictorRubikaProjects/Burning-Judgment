@@ -30,6 +30,9 @@ public struct AugmentDeltas
     [field: SerializeField, Range(-90f, 100f)]
     [field: Tooltip("Variation en % du gain de stamina par ennemi poussé.")]
     public float RefillStaminaAmountByEnemyPushed { get; private set; }
+    [field: SerializeField, Range(-90f, 100f)]
+    [field: Tooltip("Variation en % du gain de stamina par ennemi tué.")]
+    public float RefillStaminaAmountByEnemyKilled { get; private set; }
 
     [field: Space, Header("Combat & Stats")]
     [field: SerializeField, Range(-90f, 100f)]
@@ -48,18 +51,14 @@ public struct AugmentDeltas
     [field: Tooltip("Variation des dégâts critiques.")]
     public float CriticalDamage { get; private set; }
 
-    [field: SerializeField, Range(-90f, 100f)]
-    [field: Tooltip("Variation du multiplicateur du combo.")]
-    public float ComboMultiplier { get; private set; }
-
     private const string DashDistanceName = "Dash Distance";
     private const string DashAttackRadiusName = "Attack Range";
     private const string DashSpeedName = "Speed";
     private const string MaxStaminaName = "Max Stamina";
     private const string RefillTimeName = "Stamina Regen";
     private const string RefillPushName = "Push Stamina";
+    private const string RefillKillName = "Kill Stamina";
     private const string PushForceName = "Strenght";
-    private const string ComboMultiplierName = "Combo Multiplier";
 
     public List<Tuple<string, float>> GetAllAugmentFromDelta()
     {
@@ -71,11 +70,11 @@ public struct AugmentDeltas
             new(MaxStaminaName, MaxStamina),
             new(RefillTimeName, RefillStaminaAmountByTime),
             new(RefillPushName, RefillStaminaAmountByEnemyPushed),
+            new(RefillKillName, RefillStaminaAmountByEnemyKilled),
             new(PushForceName, PushForce),
             new("Weight", Weight),
             new("Crit Chance", CriticalChance),
             new("Crit Damage", CriticalDamage),
-            new(ComboMultiplierName, ComboMultiplier)
         };
     }
 
@@ -89,11 +88,11 @@ public struct AugmentDeltas
             MaxStamina = a.MaxStamina + b.MaxStamina,
             RefillStaminaAmountByTime = a.RefillStaminaAmountByTime + b.RefillStaminaAmountByTime,
             RefillStaminaAmountByEnemyPushed = a.RefillStaminaAmountByEnemyPushed + b.RefillStaminaAmountByEnemyPushed,
+            RefillStaminaAmountByEnemyKilled = a.RefillStaminaAmountByEnemyKilled + b.RefillStaminaAmountByEnemyKilled,
             PushForce = a.PushForce + b.PushForce,
             Weight = a.Weight + b.Weight,
             CriticalChance = a.CriticalChance + b.CriticalChance,
             CriticalDamage = a.CriticalDamage + b.CriticalDamage,
-            ComboMultiplier = a.ComboMultiplier + b.ComboMultiplier
         };
     }
 
@@ -126,11 +125,11 @@ public struct AugmentDeltas
                 case RefillPushName:
                     deltaTypes.Add(DeltaType.RefillStaminaByEnemyPushed);
                     break;
+                case RefillKillName:
+                    deltaTypes.Add(DeltaType.RefillStaminaByEnemyKilled);
+                    break;
                 case PushForceName:
                     deltaTypes.Add(DeltaType.PushForce);
-                    break;
-                case ComboMultiplierName:
-                    deltaTypes.Add(DeltaType.ComboMultiplier);
                     break;
             }
         }
@@ -148,8 +147,8 @@ public struct AugmentDeltas
             DeltaType.MaxStamina => MaxStaminaName,
             DeltaType.RefillStaminaByTime => RefillTimeName,
             DeltaType.RefillStaminaByEnemyPushed => RefillPushName,
+            DeltaType.RefillStaminaByEnemyKilled => RefillKillName,
             DeltaType.PushForce => PushForceName,
-            DeltaType.ComboMultiplier => ComboMultiplierName,
             _ => throw new ArgumentOutOfRangeException(nameof(deltaType), deltaType, null)
         };
     }
@@ -162,7 +161,7 @@ public struct AugmentDeltas
         MaxStamina,
         RefillStaminaByTime,
         RefillStaminaByEnemyPushed,
+        RefillStaminaByEnemyKilled,
         PushForce,
-        ComboMultiplier
     }
 }

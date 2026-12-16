@@ -244,8 +244,11 @@ public class RewardTreasureUI : MonoBehaviour
 
                 CardUI card = m_spawned[i];
                 if (card == null) continue;
-
-                card.FlipAndRevealAsync(spawnDuration, token).Forget();
+                
+                SO_Card cardData = card.CardData;
+                if (cardData == null) continue;
+                
+                card.FlipAndRevealAsync(spawnDuration, cardData.Rarity, token).Forget();
 
                 if (staggerDelay > 0f && i < m_spawned.Count - 1)
                 {

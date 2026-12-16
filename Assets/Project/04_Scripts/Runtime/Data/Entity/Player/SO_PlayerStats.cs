@@ -188,9 +188,9 @@ public class SO_PlayerStats : SO_ActorsStats
 
         RefillStaminaAmountByTime = ApplyScaledClamp(RefillStaminaAmountByTime, deltas.RefillStaminaAmountByTime, 0.5f, 4f);
         RefillStaminaAmountByEnemyPushed = ApplyScaledClamp(RefillStaminaAmountByEnemyPushed, deltas.RefillStaminaAmountByEnemyPushed, 0.5f, 4f);
-
+        RefillStaminaAmountByKill = ApplyScaledClamp(RefillStaminaAmountByKill, deltas.RefillStaminaAmountByEnemyKilled, 0.5f, 4f);
+        
         PushForce = ApplyScaledClamp(PushForce, deltas.PushForce, 0.8f, 3f);
-        ComboMultiplier = ApplyScaledClamp(ComboMultiplier, deltas.ComboMultiplier, 1f, 4f);
     }
 
     private static float ApplyScaledClamp(float baseValue, float deltaPercent, float minFactor, float maxFactor)

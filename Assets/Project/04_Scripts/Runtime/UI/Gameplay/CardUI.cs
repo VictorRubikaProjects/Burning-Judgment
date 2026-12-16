@@ -31,6 +31,8 @@ public class CardUI : MonoBehaviour
     private SO_Card m_cardData;
     private Sequence m_activeSequence;
     private AugmentService m_augmentService;
+    
+    public SO_Card CardData => m_cardData;
 
     public event Action<CardUI, SO_Card> OnChosen;
 
@@ -137,12 +139,40 @@ public class CardUI : MonoBehaviour
         SetInteractable(false);
     }
 
-    public async UniTask FlipAndRevealAsync(float duration, CancellationToken token)
+    public async UniTask FlipAndRevealAsync(float duration, CardRarity rarity, CancellationToken token)
     {
-        if (m_activeSequence.isAlive)
+        if (this == null) return;
+
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(token, this.GetCancellationTokenOnDestroy());
+        CancellationToken ct = linkedCts.Token;
+        
+        if (rarity is (CardRarity.Epic or CardRarity.Legendary))
         {
-            m_activeSequence.Stop();
+            float durationShake = rarity is CardRarity.Legendary ? 1.5f : 0.75f;
+            Vector3 strength = rarity is CardRarity.Legendary ? new Vector3(0,0,12) : new Vector3(0,0,6);
+            float frequency = rarity is CardRarity.Legendary ? 23f : 16f;
+            
+            if (m_activeSequence.isAlive) m_activeSequence.Stop();
+
+            transform.localScale = Vector3.one;
+            transform.localRotation = Quaternion.identity;
+
+            m_activeSequence = Sequence.Create()
+                .Group(Tween.ShakeLocalRotation(transform, strength, durationShake, frequency));
+            
+            try
+            {
+                await m_activeSequence.ToUniTask(cancellationToken: ct);
+            }
+            catch (OperationCanceledException)
+            {
+                if (m_activeSequence.isAlive) m_activeSequence.Stop();
+                return;
+            }
         }
+
+        if (this == null) return;
+        if (m_activeSequence.isAlive) m_activeSequence.Stop();
 
         bool swapped = false;
         float halfFlipDuration = Mathf.Max(0.05f, duration * 0.5f);
@@ -235,45 +265,42 @@ public class CardUI : MonoBehaviour
     private void HandleClick() => OnChosen?.Invoke(this, m_cardData);
 
     private void SpawnIconAugment(SO_Card data)
-{
-    List<AugmentDeltas.DeltaType> modifiedAugments = data.Deltas.GetAllDeltaTypeModified();
-
-    foreach (AugmentDeltas.DeltaType deltaType in modifiedAugments)
     {
-        switch (deltaType)
+        List<AugmentDeltas.DeltaType> modifiedAugments = data.Deltas.GetAllDeltaTypeModified();
+
+        foreach (AugmentDeltas.DeltaType deltaType in modifiedAugments)
         {
-            case AugmentDeltas.DeltaType.DashDistance:
-                CreateAugmentIcon(dataUI.spriteDashDistanceIcon, m_augmentService.ComputeDelta(data.Deltas.DashMaxDistance).ToString());
-                break;
-            case AugmentDeltas.DeltaType.DashRange:
-                CreateAugmentIcon(dataUI.spriteDashRangeIcon, m_augmentService.ComputeDelta(data.Deltas.DashAttackRadius).ToString());
-                break;
-            case AugmentDeltas.DeltaType.DashSpeed:
-                CreateAugmentIcon(dataUI.spriteDashSpeedIcon, m_augmentService.ComputeDelta(data.Deltas.DashSpeed).ToString());
-                break;
-            case AugmentDeltas.DeltaType.MaxStamina:
-                CreateAugmentIcon(dataUI.spriteMaxStaminaIcon, m_augmentService.ComputeDelta(data.Deltas.MaxStamina).ToString());
-                break;
-            case AugmentDeltas.DeltaType.RefillStaminaByTime:
-                CreateAugmentIcon(dataUI.spriteRefillStaminaByTimeIcon, m_augmentService.ComputeDelta(data.Deltas.RefillStaminaAmountByTime).ToString());
-                break;
-            case AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed:
-                CreateAugmentIcon(dataUI.spriteRefillStaminaByEnemyPushedIcon, m_augmentService.ComputeDelta(data.Deltas.RefillStaminaAmountByEnemyPushed).ToString());
-                break;
-            case AugmentDeltas.DeltaType.PushForce:
-                CreateAugmentIcon(dataUI.spritePushForceIcon, m_augmentService.ComputeDelta(data.Deltas.PushForce).ToString());
-                break;
-            case AugmentDeltas.DeltaType.ComboMultiplier:
-                CreateAugmentIcon(dataUI.spriteComboMultiplierIcon, m_augmentService.ComputeDelta(data.Deltas.ComboMultiplier, true).ToString());
-                break;
-            default:
-                throw new ArgumentOutOfRangeException();
+            switch (deltaType)
+            {
+                case AugmentDeltas.DeltaType.DashDistance:
+                    CreateAugmentIcon(dataUI.spriteDashDistanceIcon, m_augmentService.ComputeDelta(data.Deltas.DashMaxDistance).ToString());
+                    break;
+                case AugmentDeltas.DeltaType.DashRange:
+                    CreateAugmentIcon(dataUI.spriteDashRangeIcon, m_augmentService.ComputeDelta(data.Deltas.DashAttackRadius).ToString());
+                    break;
+                case AugmentDeltas.DeltaType.DashSpeed:
+                    CreateAugmentIcon(dataUI.spriteDashSpeedIcon, m_augmentService.ComputeDelta(data.Deltas.DashSpeed).ToString());
+                    break;
+                case AugmentDeltas.DeltaType.MaxStamina:
+                    CreateAugmentIcon(dataUI.spriteMaxStaminaIcon, m_augmentService.ComputeDelta(data.Deltas.MaxStamina).ToString());
+                    break;
+                case AugmentDeltas.DeltaType.RefillStaminaByTime:
+                    CreateAugmentIcon(dataUI.spriteRefillStaminaByTimeIcon, m_augmentService.ComputeDelta(data.Deltas.RefillStaminaAmountByTime).ToString());
+                    break;
+                case AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed:
+                    CreateAugmentIcon(dataUI.spriteRefillStaminaByEnemyPushedIcon, m_augmentService.ComputeDelta(data.Deltas.RefillStaminaAmountByEnemyPushed).ToString());
+                    break;
+                case AugmentDeltas.DeltaType.PushForce:
+                    CreateAugmentIcon(dataUI.spritePushForceIcon, m_augmentService.ComputeDelta(data.Deltas.PushForce).ToString());
+                    break;
+                case AugmentDeltas.DeltaType.RefillStaminaByEnemyKilled:
+                    CreateAugmentIcon(dataUI.spriteRefillStaminaByEnemyKilledIcon, m_augmentService.ComputeDelta(data.Deltas.RefillStaminaAmountByEnemyKilled).ToString());
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
         }
     }
-}
-    
-    
-    
     
     private AugmentIconUI CreateAugmentIcon(Sprite icon, string label)
     {

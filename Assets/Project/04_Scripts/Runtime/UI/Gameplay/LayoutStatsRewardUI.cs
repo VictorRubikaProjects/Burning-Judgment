@@ -22,10 +22,10 @@ public class LayoutStatsRewardUI : MonoBehaviour
     private AugmentIconUI m_augmentIconDashAttackRadius;
     private AugmentIconUI m_augmentIconDashSpeed;
     private AugmentIconUI m_augmentIconPushForce;
-    private AugmentIconUI m_augmentIconComboMultiplier;
     private AugmentIconUI m_augmentIconMaxStamina;
     private AugmentIconUI m_augmentIconRefillStaminaByTime;
     private AugmentIconUI m_augmentIconRefillStaminaByEnemyPushed;
+    private AugmentIconUI m_augmentIconRefillStaminaByEnemyKilled;
     
     private AugmentService m_augmentService;
 
@@ -59,12 +59,6 @@ public class LayoutStatsRewardUI : MonoBehaviour
             m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.PushForce].ToString(),
             AugmentDeltas.DeltaType.PushForce
         );
-
-        m_augmentIconComboMultiplier = CreateAugmentIcon(
-            dataAugmentsUI.spriteComboMultiplierIcon,
-            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.ComboMultiplier].ToString(),
-            AugmentDeltas.DeltaType.ComboMultiplier
-        );
         
         m_augmentIconMaxStamina = CreateAugmentIcon(
             dataAugmentsUI.spriteMaxStaminaIcon,
@@ -82,6 +76,12 @@ public class LayoutStatsRewardUI : MonoBehaviour
             dataAugmentsUI.spriteRefillStaminaByEnemyPushedIcon,
             m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed].ToString(),
             AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed
+        );
+        
+        m_augmentIconRefillStaminaByEnemyKilled = CreateAugmentIcon(
+            dataAugmentsUI.spriteRefillStaminaByEnemyKilledIcon,
+            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByEnemyKilled].ToString(),
+            AugmentDeltas.DeltaType.RefillStaminaByEnemyKilled
         );
         
         RotateIcons();

@@ -25,10 +25,10 @@ public class AugmentSummaryUI : MonoBehaviour
     private AugmentIconUI m_augmentIconDashAttackRadius;
     private AugmentIconUI m_augmentIconDashSpeed;
     private AugmentIconUI m_augmentIconPushForce;
-    private AugmentIconUI m_augmentIconComboMultiplier;
     private AugmentIconUI m_augmentIconMaxStamina;
     private AugmentIconUI m_augmentIconRefillStaminaByTime;
     private AugmentIconUI m_augmentIconRefillStaminaByEnemyPushed;
+    private AugmentIconUI m_augmentIconRefillStaminaByEnemyKilled;
 
     [Header("Text")]
     [SerializeField] private TMP_Text descriptionText;
@@ -87,9 +87,6 @@ public class AugmentSummaryUI : MonoBehaviour
         m_augmentIconPushForce = Instantiate(augmentIconUIPrefab, augmentsContainer);
         m_augmentIconPushForce.Setup(dataAugmentsUI.spritePushForceIcon,m_augmentService.AugmentsPointsPrevious[AugmentDeltas.DeltaType.PushForce].ToString());
         
-        m_augmentIconComboMultiplier = Instantiate(augmentIconUIPrefab, augmentsContainer);
-        m_augmentIconComboMultiplier.Setup(dataAugmentsUI.spriteComboMultiplierIcon,m_augmentService.AugmentsPointsPrevious[AugmentDeltas.DeltaType.ComboMultiplier].ToString());
-
         m_augmentIconMaxStamina = Instantiate(augmentIconUIPrefab, augmentsContainer);
         m_augmentIconMaxStamina.Setup(dataAugmentsUI.spriteMaxStaminaIcon, m_augmentService.AugmentsPointsPrevious[AugmentDeltas.DeltaType.MaxStamina].ToString());
 
@@ -98,6 +95,9 @@ public class AugmentSummaryUI : MonoBehaviour
 
         m_augmentIconRefillStaminaByEnemyPushed = Instantiate(augmentIconUIPrefab, augmentsContainer);
         m_augmentIconRefillStaminaByEnemyPushed.Setup(dataAugmentsUI.spriteRefillStaminaByEnemyPushedIcon, m_augmentService.AugmentsPointsPrevious[AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed].ToString());
+        
+        m_augmentIconRefillStaminaByEnemyKilled = Instantiate(augmentIconUIPrefab, augmentsContainer);
+        m_augmentIconRefillStaminaByEnemyKilled.Setup(dataAugmentsUI.spriteRefillStaminaByEnemyKilledIcon, m_augmentService.AugmentsPointsPrevious[AugmentDeltas.DeltaType.RefillStaminaByEnemyKilled].ToString());
         
         if (augmentsSummaryCanvasGroup != null)
         {
@@ -253,10 +253,6 @@ public class AugmentSummaryUI : MonoBehaviour
                     if (m_augmentIconPushForce != null)
                         iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.PushForce > 0, cancellationToken));
                     break;
-                case AugmentDeltas.DeltaType.ComboMultiplier:
-                    if (m_augmentIconComboMultiplier != null)
-                        iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.ComboMultiplier > 0, cancellationToken));
-                    break;
                 case AugmentDeltas.DeltaType.MaxStamina:
                     if (m_augmentIconMaxStamina != null)
                         iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.MaxStamina > 0, cancellationToken));
@@ -268,6 +264,10 @@ public class AugmentSummaryUI : MonoBehaviour
                 case AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed:
                     if (m_augmentIconRefillStaminaByEnemyPushed != null)
                         iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.RefillStaminaAmountByEnemyPushed > 0, cancellationToken));
+                    break;
+                case AugmentDeltas.DeltaType.RefillStaminaByEnemyKilled:
+                    if (m_augmentIconRefillStaminaByEnemyKilled != null)
+                        iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.RefillStaminaAmountByEnemyKilled > 0, cancellationToken));
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(deltaType), deltaType, null);
@@ -294,14 +294,14 @@ public class AugmentSummaryUI : MonoBehaviour
                 return m_augmentIconDashSpeed;
             case AugmentDeltas.DeltaType.PushForce:
                 return m_augmentIconPushForce;
-            case AugmentDeltas.DeltaType.ComboMultiplier:
-                return m_augmentIconComboMultiplier;
             case AugmentDeltas.DeltaType.MaxStamina:
                 return m_augmentIconMaxStamina;
             case AugmentDeltas.DeltaType.RefillStaminaByTime:
                 return m_augmentIconRefillStaminaByTime;
             case AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed:
                 return m_augmentIconRefillStaminaByEnemyPushed;
+            case AugmentDeltas.DeltaType.RefillStaminaByEnemyKilled:
+                return m_augmentIconRefillStaminaByEnemyKilled;
             default:
                 throw new ArgumentOutOfRangeException(nameof(deltaType), deltaType, null);
         }
