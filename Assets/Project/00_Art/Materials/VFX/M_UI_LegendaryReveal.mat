@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: M_UI_VFX
+  m_Name: M_UI_LegendaryReveal
   m_Shader: {fileID: -6465566751694194690, guid: 95cbf868364d46c4e8ff3aa2436eb6ac, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -47,8 +47,10 @@ Material:
     m_Floats:
     - _AlphaClip: 0.5
     - _ColorMask: 15
-    - _DitherSize: 1
-    - _Edge: 2
+    - _DitherSize: 1.88
+    - _Edge: 0
+    - _EffectOpacity: 0.667
+    - _RevealAmount: 1
     - _Stencil: 0
     - _StencilComp: 8
     - _StencilOp: 0
@@ -59,7 +61,9 @@ Material:
     - _UIMaskSoftnessY: 1
     m_Colors:
     - _ClipRect: {r: 0, g: 0, b: 0, a: 0}
-    - _Color: {r: 1, g: 0.6055646, b: 0, a: 1}
-    - _Color_1: {r: 1, g: 0.9050231, b: 0.5707547, a: 1}
+    - _Color: {r: 1, g: 0.46728808, b: 0, a: 1}
+    - _Color_1: {r: 5.0566034, g: 2.8632236, b: 1.0733358, a: 1}
+    - _Color_Highlight: {r: 4, g: 2.254462, b: 0.92452836, a: 1}
+    - _Color_Trail: {r: 8, g: 0.6756222, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
