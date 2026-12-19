@@ -9,7 +9,18 @@ using UnityEngine.UI;
 
 public class CardUI : MonoBehaviour
 {
-    
+    [Serializable]
+    public class HighRaritySettings
+    {
+        public float ShakeDuration;
+        public Vector3 ShakeStrength;
+        public float ShakeFrequency;
+        public float AnticipationScale;
+        public float PunchDuration;
+        public Vector3 PunchStrength;
+        public float PunchFrequency;
+    }
+
     [Header("References")]
     [SerializeField] private CanvasGroup alphaCard;
     [SerializeField] private Image imageIcon;
@@ -23,12 +34,72 @@ public class CardUI : MonoBehaviour
 
     [Header("Prefabs")]
     [SerializeField] private AugmentIconUI augmentIconPrefab;
-    
+
     [Header("Theming / Rarity Elements")]
     [SerializeField] private Image imageCardBackground;
     [SerializeField] private Image imageForeGround;
 
-    [Header("Data")] [SerializeField] private SO_AugmentsUI dataUI;
+    [Header("Data")]
+    [SerializeField] private SO_AugmentsUI dataUI;
+
+    [Header("Setup")]
+    [SerializeField] private float defaultAlpha = 1f;
+    [SerializeField] private Vector3 hiddenEulerAngles = new Vector3(0f, 180f, 0f);
+    [SerializeField] private Vector3 shownEulerAngles = Vector3.zero;
+    [SerializeField] private Vector3 hiddenScale = Vector3.zero;
+    [SerializeField] private Vector3 shownScale = Vector3.one;
+
+    [Header("High Rarity - Epic")]
+    [SerializeField]
+    private HighRaritySettings epicSettings = new HighRaritySettings
+    {
+        ShakeDuration = 0.75f,
+        ShakeStrength = new Vector3(0f, 0f, 6f),
+        ShakeFrequency = 16f,
+        AnticipationScale = 1.06f,
+        PunchDuration = 0.2f,
+        PunchStrength = new Vector3(0.14f, 0.14f, 0f),
+        PunchFrequency = 8f
+    };
+
+    [Header("High Rarity - Legendary")]
+    [SerializeField]
+    private HighRaritySettings legendarySettings = new HighRaritySettings
+    {
+        ShakeDuration = 1.5f,
+        ShakeStrength = new Vector3(0f, 0f, 12f),
+        ShakeFrequency = 23f,
+        AnticipationScale = 1.12f,
+        PunchDuration = 0.28f,
+        PunchStrength = new Vector3(0.22f, 0.22f, 0f),
+        PunchFrequency = 10f
+    };
+
+    [Header("High Rarity - Anticipation")]
+    [SerializeField, Range(0f, 1f)] private float anticipationScaleUpRatio = 0.65f;
+    [SerializeField, Range(0f, 1f)] private float anticipationScaleDownRatio = 0.35f;
+
+    [Header("Flip")]
+    [SerializeField] private float flipStartAngle = 180f;
+    [SerializeField] private float flipEndAngle = 0f;
+    [SerializeField] private float flipFaceSwapAngle = 90f;
+    [SerializeField, Range(0f, 1f)] private float halfFlipDurationRatio = 0.5f;
+    [SerializeField] private float minHalfFlipDuration = 0.05f;
+
+    [Header("Rarity Effect")]
+    [SerializeField] private float rarityRevealDuration = 1f;
+    [SerializeField] private float rarityRevealStartAmount = 0f;
+    [SerializeField] private float rarityRevealEndAmount = 1f;
+
+    [Header("Select Animation")]
+    [SerializeField] private float selectDefaultDuration = 0.4f;
+    [SerializeField] private float selectPeakScale = 1.15f;
+    [SerializeField] private float selectPeakDurationRatio = 0.3f;
+    [SerializeField] private float selectShrinkDurationRatio = 0.7f;
+
+    [Header("Non Select Animation")]
+    [SerializeField] private float nonSelectDefaultDuration = 0.4f;
+    [SerializeField] private float nonSelectTargetAlpha = 0f;
 
     private SO_Card m_cardData;
     private Sequence m_activeSequence;
@@ -38,7 +109,6 @@ public class CardUI : MonoBehaviour
     private static readonly int RevealAmountId = Shader.PropertyToID("_RevealAmount");
     private static readonly int ColorHighLightId = Shader.PropertyToID("_Color_Highlight");
     private static readonly int ColorTrailId = Shader.PropertyToID("_Color_Trail");
-
 
     public SO_Card CardData => m_cardData;
 
@@ -50,13 +120,13 @@ public class CardUI : MonoBehaviour
         {
             buttonAction.onClick.AddListener(HandleClick);
         }
-        
+
         m_augmentService = ServiceLocator.Get<AugmentService>();
 
         m_materialRarityEffectInstance = new Material(rarityEffectMaterial);
         rarityEffectImage.material = m_materialRarityEffectInstance;
 
-        m_materialRarityEffectInstance.SetFloat(RevealAmountId, 0);
+        m_materialRarityEffectInstance.SetFloat(RevealAmountId, rarityRevealStartAmount);
     }
 
     private void OnDestroy()
@@ -79,7 +149,7 @@ public class CardUI : MonoBehaviour
     {
         m_cardData = card;
 
-        if (alphaCard != null) alphaCard.alpha = 1f;
+        if (alphaCard != null) alphaCard.alpha = defaultAlpha;
 
         if (imageIcon != null)
         {
@@ -114,17 +184,17 @@ public class CardUI : MonoBehaviour
         if (hide)
         {
             SetFaceVisible(showFront: false);
-            transform.localEulerAngles = new Vector3(0f, 180f, 0f);
-            transform.localScale = Vector3.zero;
+            transform.localEulerAngles = hiddenEulerAngles;
+            transform.localScale = hiddenScale;
             SpawnIconAugment(card);
         }
         else
         {
             SetFaceVisible(showFront: true);
-            transform.localEulerAngles = new Vector3(0f,0, 0f);
-            transform.localScale = Vector3.one;
+            transform.localEulerAngles = shownEulerAngles;
+            transform.localScale = shownScale;
         }
-        
+
         SetInteractable(false);
     }
 
@@ -132,7 +202,7 @@ public class CardUI : MonoBehaviour
     {
         m_cardData = null;
 
-        if (alphaCard != null) alphaCard.alpha = 1f;
+        if (alphaCard != null) alphaCard.alpha = defaultAlpha;
 
         if (imageIcon != null)
         {
@@ -152,8 +222,8 @@ public class CardUI : MonoBehaviour
         }
 
         SetFaceVisible(showFront: true);
-        transform.localEulerAngles = Vector3.zero;
-        transform.localScale = Vector3.one;
+        transform.localEulerAngles = shownEulerAngles;
+        transform.localScale = shownScale;
 
         SetInteractable(false);
     }
@@ -166,26 +236,21 @@ public class CardUI : MonoBehaviour
         CancellationToken ct = linkedCts.Token;
 
         bool isHighRarity = rarity is CardRarity.Epic or CardRarity.Legendary;
+        HighRaritySettings settings = rarity is CardRarity.Legendary ? legendarySettings : epicSettings;
 
         if (isHighRarity)
         {
-            float durationShake = rarity is CardRarity.Legendary ? 1.5f : 0.75f;
-            Vector3 strength = rarity is CardRarity.Legendary ? new Vector3(0f, 0f, 12f) : new Vector3(0f, 0f, 6f);
-            float frequency = rarity is CardRarity.Legendary ? 23f : 16f;
-
-            float anticipationScale = rarity is CardRarity.Legendary ? 1.12f : 1.06f;
-
             if (m_activeSequence.isAlive) m_activeSequence.Stop();
 
-            transform.localScale = Vector3.one;
+            transform.localScale = shownScale;
             transform.localRotation = Quaternion.identity;
 
             m_activeSequence = Sequence.Create()
-                .Group(Tween.ShakeLocalRotation(transform, strength, durationShake, frequency))
+                .Group(Tween.ShakeLocalRotation(transform, settings.ShakeStrength, settings.ShakeDuration, settings.ShakeFrequency))
                 .Group(
                     Sequence.Create()
-                        .Chain(Tween.Scale(transform, Vector3.one * anticipationScale, durationShake * 0.65f, ease: Ease.OutQuad))
-                        .Chain(Tween.Scale(transform, Vector3.one, durationShake * 0.35f, ease: Ease.InBack))
+                        .Chain(Tween.Scale(transform, shownScale * settings.AnticipationScale, settings.ShakeDuration * anticipationScaleUpRatio, ease: Ease.OutQuad))
+                        .Chain(Tween.Scale(transform, shownScale, settings.ShakeDuration * anticipationScaleDownRatio, ease: Ease.InBack))
                 );
 
             try
@@ -203,16 +268,16 @@ public class CardUI : MonoBehaviour
         if (m_activeSequence.isAlive) m_activeSequence.Stop();
 
         bool swapped = false;
-        float halfFlipDuration = Mathf.Max(0.05f, duration * 0.5f);
+        float halfFlipDuration = Mathf.Max(minHalfFlipDuration, duration * halfFlipDurationRatio);
 
         Sequence flipSeq = Sequence.Create()
-            .Group(Tween.Scale(transform, Vector3.one, duration, ease: Ease.OutBack))
-            .Chain(Tween.Custom(180f, 0f, halfFlipDuration, ease: Ease.InOutQuad, onValueChange: angle =>
+            .Group(Tween.Scale(transform, shownScale, duration, ease: Ease.OutBack))
+            .Chain(Tween.Custom(flipStartAngle, flipEndAngle, halfFlipDuration, ease: Ease.InOutQuad, onValueChange: angle =>
             {
                 if (this == null) return;
                 transform.localEulerAngles = new Vector3(0f, angle, 0f);
 
-                if (!swapped && angle <= 90f)
+                if (!swapped && angle <= flipFaceSwapAngle)
                 {
                     swapped = true;
                     SetFaceVisible(showFront: true);
@@ -221,14 +286,8 @@ public class CardUI : MonoBehaviour
 
         if (isHighRarity)
         {
-            float punchDuration = rarity is CardRarity.Legendary ? 0.28f : 0.2f;
-            Vector3 punchStrength = rarity is CardRarity.Legendary
-                ? new Vector3(0.22f, 0.22f, 0f)
-                : new Vector3(0.14f, 0.14f, 0f);
-            float punchFrequency = rarity is CardRarity.Legendary ? 10f : 8f;
-
             flipSeq = flipSeq.Chain(
-                Tween.PunchScale(transform, punchStrength, punchDuration, punchFrequency, easeBetweenShakes: Ease.OutQuad)
+                Tween.PunchScale(transform, settings.PunchStrength, settings.PunchDuration, settings.PunchFrequency, easeBetweenShakes: Ease.OutQuad)
             );
         }
 
@@ -244,20 +303,20 @@ public class CardUI : MonoBehaviour
             return;
         }
 
-     
         if (this == null) return;
 
-        transform.localEulerAngles = Vector3.zero;
-        transform.localScale = Vector3.one;
+        transform.localEulerAngles = shownEulerAngles;
+        transform.localScale = shownScale;
         SetFaceVisible(showFront: true);
         SetInteractable(true);
 
-        await CardRarityEffectAnimation(1f, ct);
+        await CardRarityEffectAnimation(rarityRevealDuration, ct);
     }
 
-
-    public async UniTask PlaySelectAnimationAsync(float duration = 0.4f)
+    public async UniTask PlaySelectAnimationAsync(float? duration = null)
     {
+        float resolvedDuration = duration ?? selectDefaultDuration;
+
         SetInteractable(false);
 
         if (m_activeSequence.isAlive)
@@ -266,8 +325,8 @@ public class CardUI : MonoBehaviour
         }
 
         m_activeSequence = Sequence.Create()
-            .Chain(Tween.Scale(transform, Vector3.one * 1.15f, duration * 0.3f, ease: Ease.OutQuad))
-            .Chain(Tween.Scale(transform, Vector3.zero, duration * 0.7f, ease: Ease.InQuad));
+            .Chain(Tween.Scale(transform, shownScale * selectPeakScale, resolvedDuration * selectPeakDurationRatio, ease: Ease.OutQuad))
+            .Chain(Tween.Scale(transform, hiddenScale, resolvedDuration * selectShrinkDurationRatio, ease: Ease.InQuad));
 
         try
         {
@@ -279,15 +338,17 @@ public class CardUI : MonoBehaviour
         }
     }
 
-    public async UniTask PlayNonSelectAnimationAsync(float duration = 0.4f)
+    public async UniTask PlayNonSelectAnimationAsync(float? duration = null)
     {
+        float resolvedDuration = duration ?? nonSelectDefaultDuration;
+
         SetInteractable(false);
 
         if (alphaCard == null) return;
 
         try
         {
-            await Tween.Alpha(alphaCard, 0f, duration, Ease.OutCirc)
+            await Tween.Alpha(alphaCard, nonSelectTargetAlpha, resolvedDuration, Ease.OutCirc)
                 .ToUniTask(cancellationToken: this.GetCancellationTokenOnDestroy());
         }
         catch (OperationCanceledException)
@@ -348,7 +409,7 @@ public class CardUI : MonoBehaviour
             }
         }
     }
-    
+
     private AugmentIconUI CreateAugmentIcon(Sprite icon, string label)
     {
         AugmentIconUI instance = Instantiate(augmentIconPrefab, layoutIconAugments.transform);
@@ -368,16 +429,15 @@ public class CardUI : MonoBehaviour
             elapsedTime += Time.deltaTime;
             float ratio = Mathf.Clamp01(elapsedTime / duration);
 
-            if (m_materialRarityEffectInstance){
-                m_materialRarityEffectInstance.SetFloat(RevealAmountId, ratio);
+            if (m_materialRarityEffectInstance)
+            {
+                m_materialRarityEffectInstance.SetFloat(RevealAmountId, Mathf.Lerp(rarityRevealStartAmount, rarityRevealEndAmount, ratio));
                 rarityEffectImage.SetMaterialDirty();
             }
 
             await UniTask.Yield(PlayerLoopTiming.Update, cancellationToken: cts);
         }
 
-        m_materialRarityEffectInstance.SetFloat(RevealAmountId, 1);
-
-
+        m_materialRarityEffectInstance.SetFloat(RevealAmountId, rarityRevealEndAmount);
     }
 }

@@ -41,9 +41,10 @@ public class AugmentSummaryUI : MonoBehaviour
     [SerializeField] private float orbitSpeedDegPerSec = 22.5f;
     [SerializeField] private bool clockwise = true;
 
-    [Header("Fade Settings")]
+    [Header("Duration Settings")]
     [SerializeField, Min(0f)] private float appearDuration = 1f;
     [SerializeField, Min(0f)] private float disappearDuration = 1f;
+    [SerializeField, Min(0f)] private float iconDuration = 1f;
 
     private const int AugmentsCount = 8;
     private const float AugmentsIconRadius = 350f;
@@ -229,7 +230,7 @@ public class AugmentSummaryUI : MonoBehaviour
     public async UniTask HandleAugmentsIconAnimationAsync(SO_Card data, CancellationToken cancellationToken = default)
     {
         List<AugmentDeltas.DeltaType> deltaTypes = data.Deltas.GetAllDeltaTypeModified();
-        const float durationIcon = 3f;
+       
         
         List<UniTask> iconTasks = new(deltaTypes.Count);
         
@@ -239,35 +240,35 @@ public class AugmentSummaryUI : MonoBehaviour
             {
                 case AugmentDeltas.DeltaType.DashDistance:
                     if (m_augmentIconDashDistanceMax != null)
-                        iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.DashMaxDistance > 0, cancellationToken));
+                        iconTasks.Add(AnimateIconAugment(deltaType, iconDuration, data.Deltas.DashMaxDistance > 0, cancellationToken));
                     break;
                 case AugmentDeltas.DeltaType.DashRange:
                     if (m_augmentIconDashAttackRadius != null)
-                        iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.DashAttackRadius > 0, cancellationToken));
+                        iconTasks.Add(AnimateIconAugment(deltaType, iconDuration, data.Deltas.DashAttackRadius > 0, cancellationToken));
                     break;
                 case AugmentDeltas.DeltaType.DashSpeed:
                     if (m_augmentIconDashSpeed != null)
-                        iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.DashSpeed > 0, cancellationToken));
+                        iconTasks.Add(AnimateIconAugment(deltaType, iconDuration, data.Deltas.DashSpeed > 0, cancellationToken));
                     break;
                 case AugmentDeltas.DeltaType.PushForce:
                     if (m_augmentIconPushForce != null)
-                        iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.PushForce > 0, cancellationToken));
+                        iconTasks.Add(AnimateIconAugment(deltaType, iconDuration, data.Deltas.PushForce > 0, cancellationToken));
                     break;
                 case AugmentDeltas.DeltaType.MaxStamina:
                     if (m_augmentIconMaxStamina != null)
-                        iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.MaxStamina > 0, cancellationToken));
+                        iconTasks.Add(AnimateIconAugment(deltaType, iconDuration, data.Deltas.MaxStamina > 0, cancellationToken));
                     break;
                 case AugmentDeltas.DeltaType.RefillStaminaByTime:
                     if (m_augmentIconRefillStaminaByTime != null)
-                        iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.RefillStaminaAmountByTime > 0, cancellationToken));
+                        iconTasks.Add(AnimateIconAugment(deltaType, iconDuration, data.Deltas.RefillStaminaAmountByTime > 0, cancellationToken));
                     break;
                 case AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed:
                     if (m_augmentIconRefillStaminaByEnemyPushed != null)
-                        iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.RefillStaminaAmountByEnemyPushed > 0, cancellationToken));
+                        iconTasks.Add(AnimateIconAugment(deltaType, iconDuration, data.Deltas.RefillStaminaAmountByEnemyPushed > 0, cancellationToken));
                     break;
                 case AugmentDeltas.DeltaType.RefillStaminaByEnemyKilled:
                     if (m_augmentIconRefillStaminaByEnemyKilled != null)
-                        iconTasks.Add(AnimateIconAugment(deltaType, durationIcon, data.Deltas.RefillStaminaAmountByEnemyKilled > 0, cancellationToken));
+                        iconTasks.Add(AnimateIconAugment(deltaType, iconDuration, data.Deltas.RefillStaminaAmountByEnemyKilled > 0, cancellationToken));
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(deltaType), deltaType, null);
@@ -318,7 +319,7 @@ public class AugmentSummaryUI : MonoBehaviour
         float targetScale = positive ? 1.5f : 0.7f;
         Color targetColor = positive ? Color.green : Color.red;
 
-        const int pulses = 5;
+        const int pulses = 2;
         float halfPulseDuration = (duration / pulses) * 0.5f;
 
         targetRect.localScale = Vector3.one;
