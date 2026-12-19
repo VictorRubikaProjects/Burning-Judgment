@@ -18,6 +18,8 @@ public class CardUI : MonoBehaviour
     [SerializeField] private GameObject foreground;
     [SerializeField] private GameObject background;
     [SerializeField] private HorizontalLayoutGroup layoutIconAugments;
+    [SerializeField] private Material rarityEffectMaterial;
+    [SerializeField] private Image rarityEffectImage;
 
     [Header("Prefabs")]
     [SerializeField] private AugmentIconUI augmentIconPrefab;
@@ -31,7 +33,13 @@ public class CardUI : MonoBehaviour
     private SO_Card m_cardData;
     private Sequence m_activeSequence;
     private AugmentService m_augmentService;
-    
+
+    private Material m_materialRarityEffectInstance;
+    private static readonly int RevealAmountId = Shader.PropertyToID("_RevealAmount");
+    private static readonly int ColorHighLightId = Shader.PropertyToID("_Color_Highlight");
+    private static readonly int ColorTrailId = Shader.PropertyToID("_Color_Trail");
+
+
     public SO_Card CardData => m_cardData;
 
     public event Action<CardUI, SO_Card> OnChosen;
@@ -44,6 +52,11 @@ public class CardUI : MonoBehaviour
         }
         
         m_augmentService = ServiceLocator.Get<AugmentService>();
+
+        m_materialRarityEffectInstance = new Material(rarityEffectMaterial);
+        rarityEffectImage.material = m_materialRarityEffectInstance;
+
+        m_materialRarityEffectInstance.SetFloat(RevealAmountId, 0);
     }
 
     private void OnDestroy()
@@ -57,6 +70,9 @@ public class CardUI : MonoBehaviour
         {
             buttonAction.onClick.RemoveListener(HandleClick);
         }
+
+        Destroy(m_materialRarityEffectInstance);
+        m_materialRarityEffectInstance = null;
     }
 
     public void Setup(SO_Card card, SO_CardThemeDatabase themeDatabase, bool hide = true)
@@ -89,6 +105,9 @@ public class CardUI : MonoBehaviour
                 {
                     imageForeGround.sprite = theme.ForegroundSprite;
                 }
+
+                m_materialRarityEffectInstance.SetColor(ColorHighLightId, theme.HighlightColor);
+                m_materialRarityEffectInstance.SetColor(ColorTrailId, theme.TrailColor);
             }
         }
 
@@ -225,12 +244,15 @@ public class CardUI : MonoBehaviour
             return;
         }
 
+     
         if (this == null) return;
 
         transform.localEulerAngles = Vector3.zero;
         transform.localScale = Vector3.one;
         SetFaceVisible(showFront: true);
         SetInteractable(true);
+
+        await CardRarityEffectAnimation(1f, ct);
     }
 
 
@@ -335,5 +357,27 @@ public class CardUI : MonoBehaviour
         instance.transform.localScale = Vector3.one;
         instance.Setup(icon, label);
         return instance;
+    }
+
+    private async UniTask CardRarityEffectAnimation(float duration, CancellationToken cts)
+    {
+        float elapsedTime = 0;
+
+        while (elapsedTime < duration)
+        {
+            elapsedTime += Time.deltaTime;
+            float ratio = Mathf.Clamp01(elapsedTime / duration);
+
+            if (m_materialRarityEffectInstance){
+                m_materialRarityEffectInstance.SetFloat(RevealAmountId, ratio);
+                rarityEffectImage.SetMaterialDirty();
+            }
+
+            await UniTask.Yield(PlayerLoopTiming.Update, cancellationToken: cts);
+        }
+
+        m_materialRarityEffectInstance.SetFloat(RevealAmountId, 1);
+
+
     }
 }
