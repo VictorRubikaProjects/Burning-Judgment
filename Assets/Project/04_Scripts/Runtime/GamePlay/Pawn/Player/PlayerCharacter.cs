@@ -1,7 +1,9 @@
 using System;
+using System.Threading;
 using Cysharp.Threading.Tasks;
 using Event_Bus;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class PlayerCharacter : Actor, IBounceable
 {
@@ -41,6 +43,7 @@ public class PlayerCharacter : Actor, IBounceable
     [Header("Aspect")]
     [SerializeField] private Material playerMaterial;
     [SerializeField] private SkinnedMeshRenderer playerRenderer;
+    [SerializeField] private Image damageImage;
 
     [Header("Config")]
     [SerializeField] private SO_PlayerStats baseStats;
@@ -122,6 +125,7 @@ public class PlayerCharacter : Actor, IBounceable
         base.Start();
         RegisterActorComponents();
         ServiceLocator.Get<CameraService>().AddTarget(transform, 1f);
+        damageImage.gameObject.SetActive(false);
     }
 
     private void OnEnable()
@@ -401,4 +405,19 @@ public class PlayerCharacter : Actor, IBounceable
     public bool CanBounce() => m_stateMachine.GetCurrentState() is PlayerHitState;
 
     #endregion
+
+    public async UniTask DoDamageImageAsync(float duration, CancellationToken cts)
+    {
+        damageImage.gameObject.SetActive(true);
+
+        try
+        {
+            await UniTask.Delay(TimeSpan.FromSeconds(duration),cancellationToken : cts);
+            damageImage.gameObject.SetActive(false);
+        }
+        catch(OperationCanceledException)
+        {
+            damageImage.gameObject.SetActive(false);
+        }
+    }
 }
