@@ -22,18 +22,17 @@ public class PlayerStaminaComponent : MonoBehaviour
         m_stats = stats;
         Stamina = m_stats.MaxStamina;
         m_isInitialized = true;
-        RefreshUI(animateGain: false);
+        RefreshUI();
     }
 
     private void OnEnable()
     {
         m_bindActorPushedEvent = new EventBinding<EnemyPushedConfirmed>(OnEnemyPush);
         m_bindEnemyDiedEvent = new EventBinding<EnemyDiedEvent>(OnEnemyDied);
+        m_eventBindingGameState = new EventBinding<OnGameStateUpdate>(OnGameStateUpdated);
 
         EventBus<EnemyPushedConfirmed>.Register(m_bindActorPushedEvent);
         EventBus<EnemyDiedEvent>.Register(m_bindEnemyDiedEvent);
-        
-        m_eventBindingGameState = new EventBinding<OnGameStateUpdate>(OnGameStateUpdated);
         EventBus<OnGameStateUpdate>.Register(m_eventBindingGameState);
     }
 
@@ -46,63 +45,60 @@ public class PlayerStaminaComponent : MonoBehaviour
 
     private void Update()
     {
-        if (!m_isInitialized || m_stats == null) return;
+        if (!m_isInitialized || Stamina >= m_stats.MaxStamina) return;
 
-        if (Stamina < m_stats.MaxStamina)
-        {
-            UpdateStaminaAmount(m_stats.RefillStaminaAmountByTime * Time.deltaTime);
-        }
+        UpdateStaminaAmount(m_stats.RefillStaminaAmountByTime * Time.deltaTime);
     }
 
     public void UpdateStaminaAmount(float amount)
     {
-        if (!m_isInitialized || m_stats == null || Mathf.Approximately(amount, 0f)) return;
+        if (!m_isInitialized || Mathf.Approximately(amount, 0f)) return;
 
         float previousStamina = Stamina;
         Stamina = Mathf.Clamp(Stamina + amount, 0f, m_stats.MaxStamina);
 
         if (!Mathf.Approximately(Stamina, previousStamina))
         {
-            RefreshUI(animateGain: true);
+            RefreshUI();
         }
     }
 
     public bool TryDash()
     {
         if (!CanDash) return false;
+
         UpdateStaminaAmount(-m_stats.DashStaminaCost);
         return true;
     }
 
     private void OnEnemyPush(EnemyPushedConfirmed e)
     {
-        if (m_stats != null)
-        {
-            UpdateStaminaAmount(m_stats.RefillStaminaAmountByEnemyPushed * pc.Chain.GetStaminaMultiplier);
-        }
+        if (!m_isInitialized) return;
+
+        UpdateStaminaAmount(m_stats.RefillStaminaAmountByEnemyPushed * pc.Chain.GetStaminaMultiplier);
     }
 
     private void OnEnemyDied(EnemyDiedEvent e)
     {
-        if (m_stats != null)
-        {
-            UpdateStaminaAmount(m_stats.RefillStaminaAmountByKill);
-        }
+        if (!m_isInitialized) return;
+
+        UpdateStaminaAmount(m_stats.RefillStaminaAmountByKill);
     }
 
-    private void RefreshUI(bool animateGain)
+    private void RefreshUI()
     {
-        if (staminaUI == null || m_stats == null) return;
-        staminaUI.Refresh(Stamina, Mathf.Max(0, m_stats.MaxStamina), animateGain);
+        if (staminaUI == null) return;
+
+        staminaUI.Refresh(Stamina, m_stats.MaxStamina);
     }
-    
+
     private void OnGameStateUpdated(OnGameStateUpdate e)
     {
-        staminaUI.gameObject.SetActive(!GameService.ShouldHideUIGameplay(e.NewState));
+        if (staminaUI == null) return;
 
-        if (e.NewState is GameService.GameState.Pause)
-        {
-            staminaUI.gameObject.SetActive(false);
-        }
+        bool shouldHide = GameService.ShouldHideUIGameplay(e.NewState)
+                          || e.NewState is GameService.GameState.Pause;
+
+        staminaUI.gameObject.SetActive(!shouldHide);
     }
 }
