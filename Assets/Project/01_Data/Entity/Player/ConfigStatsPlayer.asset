@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8401e282e98f5524a827435e8b640da9, type: 3}
   m_Name: ConfigStatsPlayer
   m_EditorClassIdentifier: Project.Data::ConfigStatsPlayer
-  <Weight>k__BackingField: 60
+  <Weight>k__BackingField: 65
   <PushForce>k__BackingField: 100
-  <DefaultScaling>k__BackingField: 1
-  <BadScaling>k__BackingField: 2
+  <DefaultScaling>k__BackingField: 0.8
+  <BadScaling>k__BackingField: 1.6
   <Stability>k__BackingField: 1
-  <Destabilization>k__BackingField: 0.12
+  <Destabilization>k__BackingField: 0.15
   <ObstacleLayer>k__BackingField:
     serializedVersion: 2
     m_Bits: 512
@@ -131,7 +131,7 @@ MonoBehaviour:
   <ChainBonusPercent>k__BackingField: 0.1
   <MaxStamina>k__BackingField: 6
   <DashStaminaCost>k__BackingField: 1
-  <RefillStaminaAmountByTime>k__BackingField: 0.75
+  <RefillStaminaAmountByTime>k__BackingField: 0.4
   <RefillStaminaAmountByKill>k__BackingField: 2
-  <RefillStaminaAmountByEnemyPushed>k__BackingField: 0.35
-  <ChainBonusPercentStamina>k__BackingField: 0.25
+  <RefillStaminaAmountByEnemyPushed>k__BackingField: 0.25
+  <ChainBonusPercentStamina>k__BackingField: 0.5
