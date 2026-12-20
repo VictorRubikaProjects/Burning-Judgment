@@ -14,19 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Project.Runtime::SO_Card
   <Id>k__BackingField: 4
   <DisplayName>k__BackingField: "Serre de r\xE9cipiscence"
-  <Description>k__BackingField: 'Croiyez vous vraiment que vous pouvez changer ?  '
+  <Description>k__BackingField: 'Croyez vous vraiment que vous pouvez changer ?  '
   <Icon>k__BackingField: {fileID: 21300000, guid: a30e939f6f3aad049b5a64a23555703b, type: 3}
   <IsStackable>k__BackingField: 1
   <Deltas>k__BackingField:
-    <DashMaxDistance>k__BackingField: 24
+    <DashMaxDistance>k__BackingField: 0
     <DashAttackRadius>k__BackingField: 0
     <DashSpeed>k__BackingField: 0
     <MaxStamina>k__BackingField: 0
     <RefillStaminaAmountByTime>k__BackingField: 0
     <RefillStaminaAmountByEnemyPushed>k__BackingField: 0
-    <PushForce>k__BackingField: -5
+    <RefillStaminaAmountByEnemyKilled>k__BackingField: 10
+    <PushForce>k__BackingField: 0
     <Weight>k__BackingField: 0
     <CriticalChance>k__BackingField: 0
     <CriticalDamage>k__BackingField: 0
-    <ComboMultiplier>k__BackingField: 0
   <Rarity>k__BackingField: 0

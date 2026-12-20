@@ -180,15 +180,15 @@ public class SO_PlayerStats : SO_ActorsStats
     private void Apply(in AugmentDeltas deltas)
     {
         DashMaxDistance = ApplyScaledClamp(DashMaxDistance, deltas.DashMaxDistance, 0.7f, 2.1f);
-        DashAttackRadius = ApplyScaledClamp(DashAttackRadius, deltas.DashAttackRadius, 0.6f, 1.7f);
+        DashAttackRadius = ApplyScaledClamp(DashAttackRadius, deltas.DashAttackRadius, 0.6f, 1.8f);
         DashSpeed = ApplyScaledClamp(DashSpeed, deltas.DashSpeed, 0.7f, 2.1f);
 
-        float scaledMaxStamina = ApplyScaledClamp(MaxStamina, deltas.MaxStamina, 0.5f, 3f);
+        float scaledMaxStamina = ApplyScaledClamp(MaxStamina, deltas.MaxStamina, 0.5f, 2f);
         MaxStamina = Mathf.Max(1, Mathf.RoundToInt(scaledMaxStamina));
 
-        RefillStaminaAmountByTime = ApplyScaledClamp(RefillStaminaAmountByTime, deltas.RefillStaminaAmountByTime, 0.5f, 4f);
-        RefillStaminaAmountByEnemyPushed = ApplyScaledClamp(RefillStaminaAmountByEnemyPushed, deltas.RefillStaminaAmountByEnemyPushed, 0.5f, 4f);
-        RefillStaminaAmountByKill = ApplyScaledClamp(RefillStaminaAmountByKill, deltas.RefillStaminaAmountByEnemyKilled, 0.5f, 4f);
+        RefillStaminaAmountByTime = ApplyScaledClamp(RefillStaminaAmountByTime, deltas.RefillStaminaAmountByTime, 0.5f, 1.8f);
+        RefillStaminaAmountByEnemyPushed = ApplyScaledClamp(RefillStaminaAmountByEnemyPushed, deltas.RefillStaminaAmountByEnemyPushed, 0.5f, 1.8f);
+        RefillStaminaAmountByKill = ApplyScaledClamp(RefillStaminaAmountByKill, deltas.RefillStaminaAmountByEnemyKilled, 0.5f, 1.9f);
         
         PushForce = ApplyScaledClamp(PushForce, deltas.PushForce, 0.8f, 3f);
     }
