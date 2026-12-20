@@ -24,6 +24,8 @@ public class PlayerInputComponent : ActorComponent
     private bool m_isStickEngaged;
     private bool m_isCharging;
 
+    private bool m_isUIHidden;
+
     public event DirectionRatioHandler OnJoystickRelease;
     public event DirectionRatioHandler OnChargeUpdate;
     public event DirectionRatioHandler OnSwipe;
@@ -188,6 +190,7 @@ public class PlayerInputComponent : ActorComponent
 
     private void ShowJoystickAfterHold()
     {
+        if (m_isUIHidden) return;
         if (!m_isTouching || m_isJoystickVisible) return;
         if (touchElapsed < m_stats.MaxSwipeDuration) return;
 
@@ -273,14 +276,16 @@ public class PlayerInputComponent : ActorComponent
     {
         SetInputEnabled(PlayerActionPermissions.FromContext(context).InputAvailable);
     }
-    
+
     private void OnGameStateUpdated(OnGameStateUpdate e)
     {
-        SetJoystickVisible(!GameService.ShouldHideUIGameplay(e.NewState));
+        m_isUIHidden = GameService.ShouldHideUIGameplay(e.NewState)
+                       || e.NewState is GameService.GameState.Pause;
 
-        if (e.NewState is GameService.GameState.Pause)
+        if (m_isUIHidden)
         {
             SetJoystickVisible(false);
         }
     }
+
 }
