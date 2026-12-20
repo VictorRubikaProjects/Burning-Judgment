@@ -1,5 +1,8 @@
 using Event_Bus;
 using UnityEngine;
+using System;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 
 public abstract class EnemyBase : Actor, IStrikeable, IBounceable
 {
@@ -9,6 +12,9 @@ public abstract class EnemyBase : Actor, IStrikeable, IBounceable
     [field: SerializeField] public DamagePopUp DamagePopUp { get; protected set; }
     [field: SerializeField] public Collider ColliderEnemy { get; protected set; }
     [field: SerializeField] public Animator Animator { get; protected set; }
+    [field: SerializeField] public SkinnedMeshRenderer EnemyRenderer { get; protected set; }
+    [field: SerializeField] public Material BaseMaterial { get; protected set; }
+    [field: SerializeField] public Material DamagedMaterial { get; protected set; }
 
     public enum PositionNeed { None, Approach, Retreat, Reposition }
     
@@ -288,4 +294,25 @@ public abstract class EnemyBase : Actor, IStrikeable, IBounceable
     }
     
     private void OnFloorStarted(FloorStartedEvent obj) => SetControlContext(EnemyControlContext.RoundGameplay);
+
+    public async UniTask SwitchToDamagedMaterial(float duration, CancellationToken token)
+    {
+        SetAllMaterials(DamagedMaterial);
+
+        try
+        {
+            await UniTask.Delay(TimeSpan.FromSeconds(duration), cancellationToken: token);
+        }
+        finally
+        {
+            SetAllMaterials(BaseMaterial);
+        }
+    }
+
+    private void SetAllMaterials(Material material)
+    {
+        Material[] materials = EnemyRenderer.sharedMaterials;
+        for (int i = 0; i < materials.Length; i++) materials[i] = material;
+        EnemyRenderer.sharedMaterials = materials;
+    }
 }

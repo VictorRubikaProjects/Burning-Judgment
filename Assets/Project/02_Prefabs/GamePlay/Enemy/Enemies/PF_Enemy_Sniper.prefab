@@ -700,6 +700,11 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!137 &3696456395358567218 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 3793626896552406668, guid: 845b66911efc19d4881aaca1356b6d46, type: 3}
+  m_PrefabInstance: {fileID: 570224399094830526}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1987268410259300354
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1047,6 +1052,9 @@ MonoBehaviour:
   <DamagePopUp>k__BackingField: {fileID: 6583472306031191047}
   <ColliderEnemy>k__BackingField: {fileID: 6700043459764791808}
   <Animator>k__BackingField: {fileID: 1097243061248937259}
+  <EnemyRenderer>k__BackingField: {fileID: 3696456395358567218}
+  <BaseMaterial>k__BackingField: {fileID: 2100000, guid: 21e9f20c3ec701341b5e8685f7c8850d, type: 2}
+  <DamagedMaterial>k__BackingField: {fileID: 2100000, guid: 78a43bdbc1618da43b105d72efb10e04, type: 2}
   stats: {fileID: 11400000, guid: 72752c4124e23b74fb67a1585a920db6, type: 2}
   <ShootPoint>k__BackingField: {fileID: 2580230676802955762}
   <AimVisual>k__BackingField: {fileID: 450814197618700882}

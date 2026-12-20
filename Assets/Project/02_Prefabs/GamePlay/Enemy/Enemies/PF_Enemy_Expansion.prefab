@@ -121,6 +121,9 @@ MonoBehaviour:
   <DamagePopUp>k__BackingField: {fileID: 3951912321538186619}
   <ColliderEnemy>k__BackingField: {fileID: 3566398422551106428}
   <Animator>k__BackingField: {fileID: 4396702404934884579}
+  <EnemyRenderer>k__BackingField: {fileID: 8794010366539119555}
+  <BaseMaterial>k__BackingField: {fileID: 2100000, guid: 21e9f20c3ec701341b5e8685f7c8850d, type: 2}
+  <DamagedMaterial>k__BackingField: {fileID: 2100000, guid: 78a43bdbc1618da43b105d72efb10e04, type: 2}
   stats: {fileID: 11400000, guid: 75dc8c98f59bb2b4c88a6b4e6a7c499a, type: 2}
   <VfxAttack>k__BackingField: {fileID: 2399121129539457044, guid: c3ce56d847e3c3d4892bea619992aaab, type: 3}
 --- !u!54 &3270621082815049600 stripped
@@ -1326,5 +1329,10 @@ Animator:
 --- !u!4 &3390059500028015573 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7771414df53df154fa10ba65df4ea29f, type: 3}
+  m_PrefabInstance: {fileID: 2918702381328159806}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &8794010366539119555 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -3275302684129988611, guid: 7771414df53df154fa10ba65df4ea29f, type: 3}
   m_PrefabInstance: {fileID: 2918702381328159806}
   m_PrefabAsset: {fileID: 0}
