@@ -8,8 +8,6 @@ using UnityEngine.UI;
 public class TransitionService : IGameService
 {
     #region Variables
-
-    private GameObject m_loadingScreenGo;
     private GameObject m_transitionCircle;
     private GameObject m_floorLabelGo;
 
@@ -17,10 +15,10 @@ public class TransitionService : IGameService
 
     private Material m_transitionMaterialInstance;
 
-    private const float m_transitionCircleFadeInValue = 0;
-    private const float m_transitionCircleFadeOutValue = 1;
+    private const float m_transitionCircleFadeInValue = 1;
+    private const float m_transitionCircleFadeOutValue = 0;
 
-    private int m_transitionShaderParam = Shader.PropertyToID("_Progress");
+    private int m_transitionShaderParam = Shader.PropertyToID("_PowerSlider");
 
     private const float m_circleDuration = 0.5f;
     private const float m_floorHoldDuration = 1.5f;
@@ -46,14 +44,9 @@ public class TransitionService : IGameService
 
     public UniTask InitializeService()
     {
-        m_loadingScreenGo = GameObject.Find("PF_LoadingScreen");
         m_transitionCircle = GameObject.Find("PF_Transition_Circle");
         m_floorLabelGo = GameObject.Find("PF_FloorLabel");
 
-        if (m_loadingScreenGo == null)
-        {
-            Debug.LogError("[TransitionService] LoadingScreen object not found.");
-        }
 
         if (m_transitionCircle == null)
         {
@@ -85,17 +78,6 @@ public class TransitionService : IGameService
     public void ShutDownService() { }
 
     public void Tick() { }
-
-    #endregion
-
-    #region Loading Screen
-
-    public void ToggleLoadingScreen(bool on)
-    {
-        if (!m_loadingScreenGo) throw new ArgumentNullException(nameof(on), "[TransitionService.ToggleLoadingScreen] LoadingScreen object not found.");
-        
-        m_loadingScreenGo.SetActive(on);
-    }
 
     #endregion
 

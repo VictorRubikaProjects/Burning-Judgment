@@ -43,8 +43,6 @@ public class GameInitializer
             await RegisterServices();
 
             await m_sceneService.LoadSceneAsync(m_gameConfig.MenuScene.Name, setAsActiveScene: true);
-        
-            m_transitionService.ToggleLoadingScreen(on : false);
             
             IsInitialized = true;
         }
