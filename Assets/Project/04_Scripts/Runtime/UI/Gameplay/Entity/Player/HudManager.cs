@@ -88,7 +88,7 @@ public class HudManager : MonoBehaviour
 
         ClearCombo();
 
-        floorText.text = $"FLOOR {ServiceLocator.Get<GameService>().CurrentFloor}";
+        floorText.text = $"{ServiceLocator.Get<GameService>().CurrentFloor}";
         floorIndicatorCanvasGroup.alpha = 0;
 
         m_eventBindingCombo = new EventBinding<PlayerComboEvent>(OnShowCombo);
@@ -124,7 +124,7 @@ public class HudManager : MonoBehaviour
     {
         m_sbCombo.Clear().Append(e.Combo);
         comboText.text = m_sbCombo.ToString();
-        comboText.color = GetComboColor(e.Combo);
+        comboText.color = Color.white;//GetComboColor(e.Combo);
 
         if (comboGroup.alpha < 1f)
         {

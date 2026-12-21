@@ -20,7 +20,7 @@ public class TransitionService : IGameService
 
     private int m_transitionShaderParam = Shader.PropertyToID("_PowerSlider");
 
-    private const float m_circleDuration = 0.5f;
+    private const float m_circleDuration = 1f;
     private const float m_floorHoldDuration = 1.5f;
     private const float m_floorFadeDuration = 0.3f;
 
@@ -93,9 +93,9 @@ public class TransitionService : IGameService
             m_transitionShaderParam,
             target,
             m_circleDuration,
-            Ease.InOutQuad);
+            Ease.Linear);
 
-        await UniTask.Delay(TimeSpan.FromSeconds(0.1f));
+        await UniTask.Delay(TimeSpan.FromSeconds(0.2f));
     }
 
     #endregion
