@@ -261,7 +261,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -64.442, y: 0.00009918213}
+  m_AnchoredPosition: {x: -64.441986, y: 0.00012207031}
   m_SizeDelta: {x: -175.4411, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3189292145147919165
@@ -626,20 +626,8 @@ MonoBehaviour:
   floorIndicatorCanvasGroup: {fileID: 6241743188134747068}
   sfxSlider: {fileID: 7703699322853832762}
   musicSlider: {fileID: 3427639115273419389}
-  floorText: {fileID: 281461516821768192}
-  comboGroup: {fileID: 6556975138044422245}
   comboText: {fileID: 3593402984289678633}
-  damagePanels:
-  - Rect: {fileID: 5452152898176312949}
-    Group: {fileID: 276245163379746085}
-    Text: {fileID: 1185434380958022517}
-  - Rect: {fileID: 8156980199327078846}
-    Group: {fileID: 5270824820432738951}
-    Text: {fileID: 8074370290784913076}
-  - Rect: {fileID: 7963018157460133418}
-    Group: {fileID: 3392741663548783131}
-    Text: {fileID: 4647459294042246496}
-  hideDelay: 2
+  floorText: {fileID: 281461516821768192}
 --- !u!223 &234158369408530662
 Canvas:
   m_ObjectHideFlags: 0
@@ -1404,7 +1392,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -64.3887, y: -0.00009918213}
+  m_AnchoredPosition: {x: -64.3887, y: -0.00012207031}
   m_SizeDelta: {x: -175.4411, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8204182558351310422
@@ -2042,7 +2030,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 44.772705, y: -0.00009918213}
+  m_AnchoredPosition: {x: 44.772705, y: -0.00012207031}
   m_SizeDelta: {x: -218.3119, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8182084607669437325
