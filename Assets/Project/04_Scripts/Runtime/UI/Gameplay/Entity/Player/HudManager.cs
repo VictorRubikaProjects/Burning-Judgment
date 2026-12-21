@@ -15,6 +15,9 @@ public class HudManager : MonoBehaviour
         public RectTransform Rect;
         public CanvasGroup Group;
         public TMP_Text Text;
+
+        [NonSerialized] public Tween Fade;
+        [NonSerialized] public Tween Move;
     }
 
     [Header("Configuration Asset")]
@@ -38,6 +41,15 @@ public class HudManager : MonoBehaviour
     [SerializeField] private DamagePanel[] damagePanels = new DamagePanel[3];
     [SerializeField, Min(0f)] private float hideDelay = 2f;
 
+    [Header("Combo Animation")]
+    [SerializeField, Min(0f)] private float appearDuration = 0.2f;
+    [SerializeField, Min(0f)] private float moveDuration = 0.2f;
+    [SerializeField, Min(0f)] private float disappearDuration = 0.1f;
+    [SerializeField, Min(0f)] private float hideDuration = 0.25f;
+    [SerializeField] private Vector2 appearOffset = new(0f, -30f);
+    [SerializeField] private Ease appearEase = Ease.OutCubic;
+    [SerializeField] private Ease moveEase = Ease.OutCubic;
+
     private OptionController m_optionController;
 
     private EventBinding<PlayerComboEvent> m_eventBindingCombo;
@@ -49,6 +61,7 @@ public class HudManager : MonoBehaviour
 
     private Vector2[] m_slotPositions;
     private DamagePanel[] m_ordered;
+    private Tween m_comboFade;
     private int m_damageCount;
     private float m_hideTimer;
     private bool m_isVisible;
@@ -94,11 +107,12 @@ public class HudManager : MonoBehaviour
         if (!m_isVisible) return;
 
         m_hideTimer -= Time.deltaTime;
-        if (m_hideTimer <= 0f) ClearCombo();
+        if (m_hideTimer <= 0f) HideCombo();
     }
 
     private void OnDestroy()
     {
+        StopComboTweens();
         m_optionController.Clean();
         EventBus<PlayerComboEvent>.Unregister(m_eventBindingCombo);
         EventBus<EnemyPushedConfirmed>.Unregister(m_eventBindingEnemyPushed);
@@ -111,7 +125,12 @@ public class HudManager : MonoBehaviour
         m_sbCombo.Clear().Append(e.Combo);
         comboText.text = m_sbCombo.ToString();
         comboText.color = GetComboColor(e.Combo);
-        comboGroup.alpha = 1f;
+
+        if (comboGroup.alpha < 1f)
+        {
+            m_comboFade.Stop();
+            m_comboFade = Tween.Alpha(comboGroup, endValue: 1f, duration: appearDuration, ease: appearEase);
+        }
 
         m_isVisible = true;
         m_hideTimer = hideDelay;
@@ -119,30 +138,30 @@ public class HudManager : MonoBehaviour
 
     private void OnEnemyPushed(EnemyPushedConfirmed e)
     {
-        DamagePanel panel;
+        int damage = (int)(e.Damage * 10);
+        string label = damage.ToString();
+        int last = m_ordered.Length - 1;
 
         if (m_damageCount < m_ordered.Length)
         {
-            panel = m_ordered[m_damageCount];
+            DamagePanel panel = m_ordered[m_damageCount];
+            panel.Text.text = label;
+            PlayAppear(panel, m_slotPositions[m_damageCount]);
             m_damageCount++;
         }
         else
         {
-            panel = m_ordered[0];
+            DamagePanel panel = m_ordered[0];
 
-            for (int i = 0; i < m_ordered.Length - 1; i++)
+            for (int i = 0; i < last; i++)
             {
                 m_ordered[i] = m_ordered[i + 1];
+                MoveToSlot(m_ordered[i], m_slotPositions[i]);
             }
 
-            m_ordered[m_ordered.Length - 1] = panel;
+            m_ordered[last] = panel;
+            PlayRecycle(panel, label, m_slotPositions[last]);
         }
-
-        int damage = (int)(e.Damage * 10);
-        panel.Text.text = Mathf.RoundToInt(damage).ToString();
-        panel.Group.alpha = 1f;
-
-        ApplyPositions();
 
         if (!m_isVisible)
         {
@@ -151,25 +170,77 @@ public class HudManager : MonoBehaviour
         }
     }
 
-    private void ApplyPositions()
+    private void PlayAppear(DamagePanel panel, Vector2 slotPosition)
     {
-        for (int i = 0; i < m_ordered.Length; i++)
+        panel.Fade.Stop();
+        panel.Move.Stop();
+
+        panel.Group.alpha = 0f;
+        panel.Rect.anchoredPosition = slotPosition + appearOffset;
+
+        panel.Fade = Tween.Alpha(panel.Group, endValue: 1f, duration: appearDuration, ease: appearEase);
+        panel.Move = Tween.UIAnchoredPosition(panel.Rect, slotPosition, appearDuration, appearEase);
+    }
+
+    private void MoveToSlot(DamagePanel panel, Vector2 slotPosition)
+    {
+        panel.Move.Stop();
+        panel.Move = Tween.UIAnchoredPosition(panel.Rect, slotPosition, moveDuration, moveEase);
+    }
+
+    private void PlayRecycle(DamagePanel panel, string label, Vector2 slotPosition)
+    {
+        panel.Fade.Stop();
+        panel.Move.Stop();
+
+        panel.Fade = Tween.Alpha(panel.Group, endValue: 0f, duration: disappearDuration, ease: Ease.Linear)
+            .OnComplete(() =>
+            {
+                panel.Text.text = label;
+                PlayAppear(panel, slotPosition);
+            });
+    }
+
+    private void HideCombo()
+    {
+        m_isVisible = false;
+        m_damageCount = 0;
+
+        m_comboFade.Stop();
+        m_comboFade = Tween.Alpha(comboGroup, endValue: 0f, duration: hideDuration, ease: appearEase);
+
+        foreach (DamagePanel panel in damagePanels)
         {
-            m_ordered[i].Rect.anchoredPosition = m_slotPositions[i];
+            panel.Fade.Stop();
+            panel.Fade = Tween.Alpha(panel.Group, endValue: 0f, duration: hideDuration, ease: appearEase);
         }
     }
 
     private void ClearCombo()
     {
+        StopComboTweens();
+
         comboGroup.alpha = 0f;
 
-        foreach (DamagePanel panel in damagePanels)
+        for (int i = 0; i < m_ordered.Length; i++)
         {
-            panel.Group.alpha = 0f;
+            m_ordered[i].Group.alpha = 0f;
+            m_ordered[i].Rect.anchoredPosition = m_slotPositions[i];
         }
 
         m_damageCount = 0;
         m_isVisible = false;
+    }
+
+    private void StopComboTweens()
+    {
+        m_comboFade.Stop();
+
+        foreach (DamagePanel panel in damagePanels)
+        {
+            panel.Fade.Stop();
+            panel.Move.Stop();
+        }
     }
 
     private Color GetComboColor(int comboCount)
