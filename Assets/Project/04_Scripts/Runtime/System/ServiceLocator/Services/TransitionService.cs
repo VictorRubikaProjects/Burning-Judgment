@@ -25,7 +25,9 @@ public class TransitionService : IGameService
     private const float m_floorFadeDuration = 0.3f;
 
     private readonly AudioService m_audioService;
-    
+
+    private TransitionSystem m_transitionSystem;
+
     #endregion
 
     #region IGameService Core
@@ -68,9 +70,7 @@ public class TransitionService : IGameService
         
         m_transitionMaterialInstance.SetFloat(m_transitionShaderParam, m_transitionCircleFadeOutValue);
 
-        m_floorLabelText = m_floorLabelGo.GetComponentInChildren<TMP_Text>();
-        
-        m_floorLabelGo.SetActive(false);
+        m_transitionSystem = m_floorLabelGo.GetComponent<TransitionSystem>();
 
         return UniTask.CompletedTask;
     }
@@ -104,31 +104,9 @@ public class TransitionService : IGameService
 
     public async UniTask ShowFloorAsync(int floor)
     {
-        int oldFloor = floor - 1;
-        
-        m_floorLabelText.text = oldFloor.ToString();
-        
-        m_floorLabelGo.SetActive(true);
-
-        CanvasGroup canvasGroup = m_floorLabelGo.GetComponent<CanvasGroup>();
-
-        await Tween.Custom(0f, 1f, m_floorFadeDuration, v => canvasGroup.alpha = v, Ease.InOutQuad);
-        
-        await UniTask.Delay(TimeSpan.FromSeconds(1f));
-        
-        await Tween.LocalRotation(m_floorLabelText.rectTransform, new TweenSettings<Vector3>(new Vector3(0,180,0),0.2f));
-        
-        m_audioService.PlaySfx(m_audioService.Bank.RoundStartEvent);
-        
-        m_floorLabelText.text = floor.ToString();
-        
-        await Tween.LocalRotation(m_floorLabelText.rectTransform, new TweenSettings<Vector3>(new Vector3(0,360,0),0.2f));
-        
-        await UniTask.Delay(TimeSpan.FromSeconds(m_floorHoldDuration));
-        
-        await Tween.Custom(1f, 0f, m_floorFadeDuration, v => canvasGroup.alpha = v, Ease.InOutQuad);
-
-        m_floorLabelGo.SetActive(false);
+        await m_transitionSystem.FadeInAsync();
+        await m_transitionSystem.FakeLoadingAsync();
+        await m_transitionSystem.FadeOutAsync();
     }
 
     #endregion
