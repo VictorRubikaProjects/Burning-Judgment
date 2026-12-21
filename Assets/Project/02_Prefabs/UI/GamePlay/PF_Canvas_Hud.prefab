@@ -261,7 +261,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -64.442, y: 0.00009918213}
+  m_AnchoredPosition: {x: -64.441986, y: 0.00012207031}
   m_SizeDelta: {x: -175.4411, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3189292145147919165
@@ -640,6 +640,13 @@ MonoBehaviour:
     Group: {fileID: 3392741663548783131}
     Text: {fileID: 4647459294042246496}
   hideDelay: 2
+  appearDuration: 0.2
+  moveDuration: 0.2
+  disappearDuration: 0.1
+  hideDuration: 0.25
+  appearOffset: {x: 0, y: -30}
+  appearEase: 9
+  moveEase: 9
 --- !u!223 &234158369408530662
 Canvas:
   m_ObjectHideFlags: 0
@@ -1404,7 +1411,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -64.3887, y: -0.00009918213}
+  m_AnchoredPosition: {x: -64.3887, y: -0.00012207031}
   m_SizeDelta: {x: -175.4411, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8204182558351310422
@@ -2042,7 +2049,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 44.772705, y: -0.00009918213}
+  m_AnchoredPosition: {x: 44.772705, y: -0.00012207031}
   m_SizeDelta: {x: -218.3119, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8182084607669437325
