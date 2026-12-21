@@ -65,7 +65,11 @@ public class PlayerStaminaComponent : MonoBehaviour
 
     public bool TryDash()
     {
-        if (!CanDash) return false;
+        if (!CanDash) 
+        {
+            staminaUI.FailStamina();
+            return false; 
+        }
 
         UpdateStaminaAmount(-m_stats.DashStaminaCost);
         return true;
