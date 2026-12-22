@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using Event_Bus;
+using PrimeTween;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -44,6 +45,7 @@ public class PlayerCharacter : Actor, IBounceable
     [SerializeField] private Material playerMaterial;
     [SerializeField] private SkinnedMeshRenderer playerRenderer;
     [SerializeField] private Image damageImage;
+    [SerializeField] private CanvasGroup glueAlpha;
 
     [Header("Config")]
     [SerializeField] private SO_PlayerStats baseStats;
@@ -101,6 +103,8 @@ public class PlayerCharacter : Actor, IBounceable
     public SO_PlayerStats ActiveStats => m_runtimeStats ? m_runtimeStats : baseStats;
     
     public int BounceCount { get; private set; }
+
+    private Tween m_tweenGlue;
 
     protected override void SetStability(float stability)
     {
@@ -170,6 +174,7 @@ public class PlayerCharacter : Actor, IBounceable
     {
         base.OnDestroy();
         if (m_runtimeStats) Destroy(m_runtimeStats);
+        if (m_tweenGlue.isAlive) m_tweenGlue.Stop();
     }
 
     #endregion
@@ -419,5 +424,13 @@ public class PlayerCharacter : Actor, IBounceable
         {
             damageImage.gameObject.SetActive(false);
         }
+    }
+
+    public void GlueUiEffect(bool enter)
+    {
+        if (m_tweenGlue.isAlive) m_tweenGlue.Stop();
+        float targetAlpha = enter ? 1 : 0;
+        float duration = 0.15f;
+        m_tweenGlue = Tween.Alpha(glueAlpha, targetAlpha, duration,Ease.OutExpo);
     }
 }
