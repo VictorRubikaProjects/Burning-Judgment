@@ -1,4 +1,5 @@
 using Cysharp.Threading.Tasks;
+using Event_Bus;
 using Unity.Cinemachine;
 using UnityEngine;
 
@@ -13,6 +14,16 @@ public class CameraService : IGameService
 
     public Camera MainCamera => m_camera;
     public CinemachineCamera CinemachineCamera => m_cameraRig.CinemachineCamera;
+    private CinemachineFollow m_cinemachineFollow;
+
+    private EventBinding<OnGameStateUpdate> m_bindingEvent;
+
+    private CinemachineConfiner3D m_confiner;
+    private Vector3 m_basePosition;
+    private Quaternion m_baseRotation;
+
+    private const int GameplayLivePriority = 20;
+    private const int GameplayIdlePriority = 0;
 
     public CameraService(CameraConfig config)
     {
@@ -30,8 +41,20 @@ public class CameraService : IGameService
         }
 
         m_camera = m_cinemachineBrain.GetComponent<Camera>();
+
         m_cameraRig = Object.Instantiate(m_config.CameraRigPrefab);
         m_cameraShake = new CameraShake(CinemachineCamera, m_config);
+
+        m_cinemachineFollow = CinemachineCamera.GetComponent<CinemachineFollow>();
+
+        m_confiner = m_cameraRig.GetComponentInChildren<CinemachineConfiner3D>();
+        m_basePosition = CinemachineCamera.transform.position;
+        m_baseRotation = CinemachineCamera.transform.rotation;
+
+        CinemachineCamera.Priority.Value = GameplayIdlePriority;
+
+        m_bindingEvent = new EventBinding<OnGameStateUpdate>(OnGameStateUpdate);
+        EventBus<OnGameStateUpdate>.Register(m_bindingEvent);
 
         IsInitialized = true;
         return UniTask.CompletedTask;
@@ -63,9 +86,7 @@ public class CameraService : IGameService
             m_activeConfinerInstance = null;
         }
 
-        var confiner = m_cameraRig.GetComponentInChildren<CinemachineConfiner3D>();
-        
-        if (confiner == null)
+        if (m_confiner == null)
         {
             Debug.LogWarning("CameraService: no CinemachineConfiner3D found on CameraRig.");
             return;
@@ -74,7 +95,7 @@ public class CameraService : IGameService
         GameObject confinerPrefab = roundConfig.CameraConfinerPrefab;
         if (confinerPrefab == null)
         {
-            confiner.BoundingVolume = null;
+            m_confiner.BoundingVolume = null;
             return;
         }
 
@@ -99,7 +120,7 @@ public class CameraService : IGameService
             return;
         }
 
-        confiner.BoundingVolume = boundingVolume;
+        m_confiner.BoundingVolume = boundingVolume;
     }
 
     private void SetupCameraPosition(SO_ConfigRound roundConfig)
@@ -132,6 +153,8 @@ public class CameraService : IGameService
         {
             Object.Destroy(m_cameraRig.gameObject);
         }
+
+        EventBus<OnGameStateUpdate>.Unregister(m_bindingEvent);
     }
 
     public void Tick() { }
@@ -139,4 +162,12 @@ public class CameraService : IGameService
     public bool IsInitialized { get; set; }
 
     public void Shake() => m_cameraShake.Shake().Forget();
+
+    private void OnGameStateUpdate(OnGameStateUpdate e)
+    {
+        if (!IsInitialized) return;
+
+        bool isMenu = e.NewState is GameService.GameState.Menu;
+        CinemachineCamera.Priority.Value = isMenu ? GameplayIdlePriority : GameplayLivePriority;
+    }
 }

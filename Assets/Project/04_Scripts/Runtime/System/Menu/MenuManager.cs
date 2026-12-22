@@ -8,6 +8,7 @@ public class MenuManager : MonoBehaviour
     [Header("Buttons")]
     [SerializeField] private Button playButton;
     [SerializeField] private Button settingsButton;
+    [SerializeField] private Button closeSettingsButton;
     [SerializeField] private Button creditsButton;
     [SerializeField] private Button[] optionButtons;
     [SerializeField] private Toggle toggleStick;
@@ -71,6 +72,11 @@ public class MenuManager : MonoBehaviour
         if (closeCreditsButton != null)
         {
             closeCreditsButton.onClick.AddListener(CloseCredits);
+        }
+
+        if (closeSettingsButton != null)
+        {
+            closeSettingsButton.onClick.AddListener(CloseSettings);
         }
 
         m_optionController = new OptionController(
