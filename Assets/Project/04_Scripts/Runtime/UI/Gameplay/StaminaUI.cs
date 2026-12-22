@@ -5,6 +5,7 @@ using UnityEngine.UI;
 public class StaminaUI : MonoBehaviour
 {
     [SerializeField] private Image m_fill;
+    [SerializeField] private Image m_background;
     [SerializeField] private Image m_icon;
     [SerializeField] private RectTransform m_shakeTarget;
 
@@ -21,19 +22,21 @@ public class StaminaUI : MonoBehaviour
     private Tween m_flashTween;
     private Tween m_iconTween;
     private Tween m_shakeTween;
-    private Color m_baseColor = Color.white;
+    private Color m_baseColorBackground = Color.white;
+    private Color m_baseColorIcon = Color.white;
     private Quaternion m_baseLocalRotation;
 
     private void Awake()
     {
-        if (m_fill != null) m_baseColor = m_fill.color;
+        if (m_background != null) m_baseColorBackground = m_background.color;
+        if (m_background != null) m_baseColorIcon = m_icon.color;
         if (m_shakeTarget == null && m_fill != null) m_shakeTarget = m_fill.rectTransform;
         if (m_shakeTarget != null) m_baseLocalRotation = m_shakeTarget.localRotation;
     }
 
     private void OnDisable()
     {
-        if (m_fill != null) StopFeedback();
+        StopFeedback();
     }
 
     public void Refresh(float current, float max)
@@ -45,13 +48,12 @@ public class StaminaUI : MonoBehaviour
 
     public void FailStamina()
     {
-        if (m_fill == null) return;
-
+        
         StopFeedback();
 
         m_flashTween = Tween.Color(
-            m_fill,
-            m_baseColor,
+            m_background,
+            m_baseColorBackground,
             m_failColor,
             m_flashDuration,
             Ease.Linear,
@@ -66,7 +68,7 @@ public class StaminaUI : MonoBehaviour
 
         m_iconTween = Tween.Color(
             m_icon,
-            m_baseColor,
+            m_baseColorIcon,
             m_failColor,
             m_flashDuration,
             Ease.Linear,
@@ -80,7 +82,8 @@ public class StaminaUI : MonoBehaviour
         m_shakeTween.Stop();
         m_iconTween.Stop();
 
-        m_fill.color = m_baseColor;
+        m_background.color = m_baseColorBackground;
+        m_icon.color = m_baseColorIcon;
         m_shakeTarget.localRotation = m_baseLocalRotation;
     }
 }

@@ -430,7 +430,7 @@ public class PlayerCharacter : Actor, IBounceable
     {
         if (m_tweenGlue.isAlive) m_tweenGlue.Stop();
         float targetAlpha = enter ? 1 : 0;
-        float duration = 0.15f;
+        float duration = 0.25f;
         m_tweenGlue = Tween.Alpha(glueAlpha, targetAlpha, duration,Ease.OutExpo);
     }
 }
