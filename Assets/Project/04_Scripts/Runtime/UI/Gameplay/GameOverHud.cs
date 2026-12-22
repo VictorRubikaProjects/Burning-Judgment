@@ -12,8 +12,6 @@ public class GameOverHud : MonoBehaviour
     [SerializeField] private Button buttonRestart;
     
     [SerializeField] private CanvasGroup canvasGroupGameOver;
-    
-    [SerializeField] private TMP_Text textGameOver;
 
     private GameService m_gameService;
     
@@ -58,7 +56,6 @@ public class GameOverHud : MonoBehaviour
 
     private async UniTask ShowGameOverAsync()
     {
-        textGameOver.text = $"You have reached the {m_gameService.CurrentFloor} floor.";
         
         await Tween.Alpha(canvasGroupGameOver, 1f, 0.5f);
         

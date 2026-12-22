@@ -44,6 +44,7 @@ public class PlayerCharacter : Actor, IBounceable
     [Header("Aspect")]
     [SerializeField] private Material playerMaterial;
     [SerializeField] private SkinnedMeshRenderer playerRenderer;
+    [field: SerializeField] public GameObject playerHud;
     [SerializeField] private Image damageImage;
     [SerializeField] private CanvasGroup glueAlpha;
 
@@ -325,6 +326,7 @@ public class PlayerCharacter : Actor, IBounceable
     {
         if (m_isDead) return;
         m_isDead = true;
+        playerHud.SetActive(false);
         ServiceLocator.Get<CameraService>().RemoveTarget(transform);
         ServiceLocator.Get<GameService>().EndRun();
     }

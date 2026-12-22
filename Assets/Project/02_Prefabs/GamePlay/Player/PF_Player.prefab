@@ -466,6 +466,7 @@ MonoBehaviour:
   <DamagePopUp>k__BackingField: {fileID: 8638680600792434940}
   playerMaterial: {fileID: 2100000, guid: 21e9f20c3ec701341b5e8685f7c8850d, type: 2}
   playerRenderer: {fileID: 6754152752323898257}
+  playerHud: {fileID: 7114445281052799099}
   damageImage: {fileID: 1975922281848042488}
   glueAlpha: {fileID: 400020520497066892}
   baseStats: {fileID: 11400000, guid: adece986b4bfd16459c4207bc87333ef, type: 2}
@@ -947,6 +948,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2025414884662888523, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3825189511552565690, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -967,6 +972,14 @@ PrefabInstance:
       propertyPath: m_Color.r
       value: 0.4264151
       objectReference: {fileID: 0}
+    - target: {fileID: 3825189511552565690, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5437274595871521847, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5472562305674831499, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
       propertyPath: m_Name
       value: PF_Stamina_UI
@@ -986,6 +999,10 @@ PrefabInstance:
     - target: {fileID: 8219359511498157321, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
       propertyPath: m_FillAmount
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8219359511498157321, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
