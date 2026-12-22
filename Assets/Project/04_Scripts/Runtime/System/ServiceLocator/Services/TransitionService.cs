@@ -20,7 +20,7 @@ public class TransitionService : IGameService
 
     private int m_transitionShaderParam = Shader.PropertyToID("_PowerSlider");
 
-    private const float m_circleDuration = 1f;
+    private const float m_circleDuration = 0.8f;
     private const float m_floorHoldDuration = 1.5f;
     private const float m_floorFadeDuration = 0.3f;
 

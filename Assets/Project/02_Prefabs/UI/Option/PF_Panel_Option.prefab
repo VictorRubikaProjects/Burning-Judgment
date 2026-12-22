@@ -819,7 +819,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7435906161450179318}
   m_Enabled: 1
-  m_Alpha: 0
+  m_Alpha: 1
   m_Interactable: 1
   m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
@@ -1050,7 +1050,7 @@ GameObject:
   - component: {fileID: 8806790996458987277}
   - component: {fileID: 1971507407159953268}
   - component: {fileID: 5963910658413265942}
-  - component: {fileID: 3604624966128680993}
+  - component: {fileID: 1735477561796493025}
   m_Layer: 5
   m_Name: Quit_Button
   m_TagString: Untagged
@@ -1115,7 +1115,7 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &3604624966128680993
+--- !u!114 &1735477561796493025
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1158,19 +1158,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 5963910658413265942}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: MenuManager, Project.Runtime
-        m_MethodName: CloseSettings
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!1001 &3865552782994169705
 PrefabInstance:
   m_ObjectHideFlags: 0
