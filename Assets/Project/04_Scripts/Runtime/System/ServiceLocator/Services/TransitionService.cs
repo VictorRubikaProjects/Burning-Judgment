@@ -105,7 +105,7 @@ public class TransitionService : IGameService
     public async UniTask ShowFloorAsync(int floor)
     {
         await m_transitionSystem.FadeInAsync();
-        await m_transitionSystem.FakeLoadingAsync();
+        //await m_transitionSystem.FakeLoadingAsync();
         await m_transitionSystem.FadeOutAsync();
     }
 

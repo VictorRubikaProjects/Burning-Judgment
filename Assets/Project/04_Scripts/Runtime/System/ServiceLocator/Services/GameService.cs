@@ -166,7 +166,7 @@ public class GameService : IGameService
         PlayerCharacter player = await SpawnPlayer(isFirstFloor);
         actors.Add(player);
 
-        await m_transitionService.ShowFloorAsync(CurrentFloor);
+        //await m_transitionService.ShowFloorAsync(CurrentFloor);
 
         actors.AddRange(m_enemySystem.SetupFloor(Player));
 

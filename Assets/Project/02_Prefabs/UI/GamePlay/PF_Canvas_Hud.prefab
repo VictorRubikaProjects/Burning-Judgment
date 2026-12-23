@@ -256,7 +256,6 @@ MonoBehaviour:
   hudConfig: {fileID: 11400000, guid: d5f1fcf1e877ef74f86b70d7c70365ee, type: 2}
   optionButtons:
   - {fileID: 5439096320233248309}
-  - {fileID: 7177640041031702677}
   toggleStick: {fileID: 5628369153689552671}
   optionCanvasGroup: {fileID: 6389990297901263158}
   floorIndicatorCanvasGroup: {fileID: 6241743188134747068}
@@ -516,10 +515,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 5942420998054825654}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 433, y: 1085}
-  m_SizeDelta: {x: 141, y: 132}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 128, y: -128}
+  m_SizeDelta: {x: 256, y: 256}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7706799687578943240
 CanvasRenderer:
@@ -549,7 +548,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 4abfbda6497b1c245825e99184fd78b9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c3d2ca1f8fb4a3345bef34e9e2bd86d0, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1357,6 +1356,10 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2532272454169136962, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
+      propertyPath: m_Alpha
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3493077561329253891, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1379,27 +1382,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7664433541413797504, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7664433541413797504, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7664433541413797504, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
       propertyPath: m_AnchorMin.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7664433541413797504, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7664433541413797504, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 994
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7664433541413797504, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 1522
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7664433541413797504, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1454,7 +1457,9 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 6189245219883503046, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
+    - {fileID: 8747220014835775074, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
@@ -1490,17 +1495,6 @@ CanvasGroup:
   m_CorrespondingSourceObject: {fileID: 2532272454169136962, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
   m_PrefabInstance: {fileID: 8901855266503059060}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7177640041031702677 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1735477561796493025, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
-  m_PrefabInstance: {fileID: 8901855266503059060}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!114 &7703699322853832762 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1252202476971777614, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
