@@ -32,6 +32,7 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private float staggerDelay = 0.1f;
     [SerializeField] private float offScreenMargin = 50f;
     [SerializeField] private Ease slideEase = Ease.OutCubic;
+    [SerializeField] private JumpAsync jumpAsync;
     
     [Header("Discovery")]
     [SerializeField] private DiscoveryCard discoveryCard;
@@ -118,8 +119,11 @@ public class MenuManager : MonoBehaviour
         }
     }
 
-    private void LoadGame()
+    private void LoadGame() => LoadGameAsync().Forget();
+
+    private async UniTask LoadGameAsync()
     {
+        await jumpAsync.ExecuteAsync();
         SetButtonsInteractivity(false);
         ServiceLocator.Get<GameService>().StartGame().Forget();
     }
