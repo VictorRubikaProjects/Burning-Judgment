@@ -88,11 +88,11 @@ public class GameService : IGameService
         bool cardSpawned = Random.value < rewardChance;
         float timeWaiting = cardSpawned ? 0.5f : 1.5f;
 
+        Player.SetControlContext(PlayerControlContext.RoundWon);
+
         if (cardSpawned)
         {
             ChangeState(GameState.RoundEndWonCard);
-            
-            Player.SetControlContext(PlayerControlContext.RoundWon);
 
             RewardTreasureUI reward = Object.Instantiate(m_rewardCard);
             using CancellationTokenSource ctsReward = new CancellationTokenSource();
@@ -106,6 +106,8 @@ public class GameService : IGameService
             ChangeState(GameState.RoundEndWonNoCard);
             m_pity = Mathf.Clamp01(m_pity + PityStep);
         }
+
+        await Player.JumpAsync();
 
         await UniTask.Delay(TimeSpan.FromSeconds(timeWaiting));
 

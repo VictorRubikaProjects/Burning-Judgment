@@ -40,6 +40,7 @@ public class PlayerCharacter : Actor, IBounceable
     [SerializeField] private RectTransform joystickRectT;
     [field:SerializeField] public PlayerStaminaComponent StaminaComponent {get; private set;}
     [field: SerializeField] public DamagePopUp DamagePopUp { get; protected set; }
+    [SerializeField] private JumpAsync jumpAsync;
 
     [Header("Aspect")]
     [SerializeField] private Material playerMaterial;
@@ -434,5 +435,25 @@ public class PlayerCharacter : Actor, IBounceable
         float targetAlpha = enter ? 1 : 0;
         float duration = 0.25f;
         m_tweenGlue = Tween.Alpha(glueAlpha, targetAlpha, duration,Ease.OutExpo);
+    }
+
+    public async UniTask JumpAsync(CancellationToken cancellationToken = default)
+    {
+        if (jumpAsync == null) return;
+
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(
+            destroyCancellationToken,
+            cancellationToken);
+
+        try
+        {
+            await jumpAsync.ExecuteAsync(linkedCts.Token);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            jumpAsync.StopJump();
+            throw;
+        }
+        catch (OperationCanceledException) {}
     }
 }

@@ -1,3 +1,4 @@
+using Event_Bus;
 using PrimeTween;
 using UnityEngine;
 using UnityEngine.UI;
@@ -26,18 +27,23 @@ public class StaminaUI : MonoBehaviour
     private Color m_baseColorIcon = Color.white;
     private Quaternion m_baseLocalRotation;
 
+    private EventBinding<OnGameStateUpdate> m_bindingGameState;
+
     private void Awake()
     {
         if (m_background != null) m_baseColorBackground = m_background.color;
         if (m_background != null) m_baseColorIcon = m_icon.color;
         if (m_shakeTarget == null && m_fill != null) m_shakeTarget = m_fill.rectTransform;
         if (m_shakeTarget != null) m_baseLocalRotation = m_shakeTarget.localRotation;
+
+        m_bindingGameState = new EventBinding<OnGameStateUpdate>(HandleGameStateChanged);
+        EventBus<OnGameStateUpdate>.Register(m_bindingGameState);
     }
 
-    private void OnDisable()
-    {
-        StopFeedback();
-    }
+
+    private void OnDisable() => StopFeedback();
+
+    private void OnDestroy() => EventBus<OnGameStateUpdate>.Unregister(m_bindingGameState);
 
     public void Refresh(float current, float max)
     {
@@ -85,5 +91,13 @@ public class StaminaUI : MonoBehaviour
         m_background.color = m_baseColorBackground;
         m_icon.color = m_baseColorIcon;
         m_shakeTarget.localRotation = m_baseLocalRotation;
+    }
+
+    private void HandleGameStateChanged(OnGameStateUpdate e)
+    {
+        if(e.NewState is (GameService.GameState.RoundEndWonCard or GameService.GameState.RoundEndWonNoCard))
+        {
+            gameObject.SetActive(false);
+        }
     }
 }

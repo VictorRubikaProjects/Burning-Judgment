@@ -350,5 +350,8 @@ public sealed class FxService : IGameService
     public void PlaySpawnEffect(Transform targetTransform, float duration)
         => PlayEffectAtTargetPosition(ConfigVfx.VfxPrefabSpawn, targetTransform, duration);
 
+    public void PlayJumpEffect(Transform targetTransform, float duration)
+        => PlayEffectAtTargetPosition(ConfigVfx.VfxPrefabJump, targetTransform, duration);
+
     #endregion
 }

@@ -464,6 +464,7 @@ MonoBehaviour:
   joystickRectT: {fileID: 2375921176757055119}
   <StaminaComponent>k__BackingField: {fileID: 719374431052060689}
   <DamagePopUp>k__BackingField: {fileID: 8638680600792434940}
+  jumpAsync: {fileID: 1494177485904391904}
   playerMaterial: {fileID: 2100000, guid: 21e9f20c3ec701341b5e8685f7c8850d, type: 2}
   playerRenderer: {fileID: 6754152752323898257}
   playerHud: {fileID: 7114445281052799099}
@@ -984,6 +985,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Stamina_UI
       objectReference: {fileID: 0}
+    - target: {fileID: 5472562305674831499, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5881641482641065332, guid: 19f13557c860c2e4d8dd1808d6732e60, type: 3}
       propertyPath: m_fill
       value: 
@@ -1329,7 +1334,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 8cae143f5106fc24bb114ae179ebb4d2, type: 3}
       propertyPath: m_Name
-      value: SK_Player V3
+      value: SK_Player
       objectReference: {fileID: 0}
     - target: {fileID: 1242087666086458379, guid: 8cae143f5106fc24bb114ae179ebb4d2, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -1478,6 +1483,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8cae143f5106fc24bb114ae179ebb4d2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2537171611850396089}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8cae143f5106fc24bb114ae179ebb4d2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1494177485904391904}
   m_SourcePrefab: {fileID: 100100000, guid: 8cae143f5106fc24bb114ae179ebb4d2, type: 3}
 --- !u!137 &6754152752323898257 stripped
 SkinnedMeshRenderer:
@@ -1511,6 +1519,24 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1494177485904391904
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8511892318527319588}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d04f6ab4965bed48b6adfc91c7bf494, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Project.Runtime::JumpAsync
+  animator: {fileID: 2537171611850396089}
+  targetTransform: {fileID: 9037458208372962462}
+  anticipationTime: 1
+  jumpHeight: 15
+  moveDuration: 0.5
+  ease: 5
 --- !u!4 &8583992080029603871 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8232212367546446998, guid: 8cae143f5106fc24bb114ae179ebb4d2, type: 3}

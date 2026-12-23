@@ -169,7 +169,7 @@ MonoBehaviour:
   spawnDuration: 0.6
   staggerDelay: 0.24
   rewardGroupHideDuration: 0.5
-  backgroundCanvasGroup: {fileID: 0}
+  backgroundCanvasGroup: {fileID: 3980474124293629729}
   rewardPartCanvasGroup: {fileID: 8129584375638431522}
   layoutGroup: {fileID: 6495590908946746133}
   layoutStatsRewardUI: {fileID: 6067586617535655041}
@@ -322,6 +322,7 @@ GameObject:
   - component: {fileID: 5446479514015012179}
   - component: {fileID: 6018394666849375569}
   - component: {fileID: 7970135208054648627}
+  - component: {fileID: 3980474124293629729}
   m_Layer: 5
   m_Name: Background
   m_TagString: Untagged
@@ -386,6 +387,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!225 &3980474124293629729
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8343119231029578104}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &8735815140236659713
 GameObject:
   m_ObjectHideFlags: 0

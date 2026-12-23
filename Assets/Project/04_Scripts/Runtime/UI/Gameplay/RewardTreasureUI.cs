@@ -220,18 +220,19 @@ public class RewardTreasureUI : MonoBehaviour
 
             if (this == null) return;
 
+            Tween alphaTween = Tween.Alpha(backgroundCanvasGroup, 0f, 0.25f);
+
+            await alphaTween.ToUniTask(cancellationToken: m_ctReward.Token);
+
             if (m_ctReward is { IsCancellationRequested: false })
             {
                 m_ctReward.Cancel();
             }
+
+            
         }
-        catch (OperationCanceledException)
-        {
-        }
-        catch (Exception ex)
-        {
-             Debug.LogException(ex, this);
-        }
+        catch (OperationCanceledException) {}
+       
     }
 
     private async UniTaskVoid AnimateSpawnAsync(CancellationToken token)
