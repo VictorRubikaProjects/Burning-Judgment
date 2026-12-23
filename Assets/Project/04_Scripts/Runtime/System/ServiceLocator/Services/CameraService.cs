@@ -167,7 +167,12 @@ public class CameraService : IGameService
     {
         if (!IsInitialized) return;
 
-        bool isMenu = e.NewState is GameService.GameState.Menu;
-        CinemachineCamera.Priority.Value = isMenu ? GameplayIdlePriority : GameplayLivePriority;
+        bool useSceneCamera = e.NewState is (GameService.GameState.Menu or GameService.GameState.RoundEndLoose);
+        CinemachineCamera.Priority.Value = useSceneCamera ? GameplayIdlePriority : GameplayLivePriority;
+
+        if (useSceneCamera)
+        {
+            Debug.Log("Use camera scene");
+        }
     }
 }

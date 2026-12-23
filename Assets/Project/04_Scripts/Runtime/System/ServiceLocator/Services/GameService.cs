@@ -45,6 +45,9 @@ public class GameService : IGameService
     
     public GameState CurrentGameState => m_currentGameState;
 
+    private string m_currentMapName;
+    private bool m_isGameOverLoaded;
+
     public GameService(SO_EntityPooling entityConfig, AugmentService augmentService, AudioService audioService, RewardTreasureUI rewardCard, FxService fxService)
     {
         m_entityConfig = entityConfig;
@@ -122,15 +125,6 @@ public class GameService : IGameService
 
     public void Tick() { }
 
-    public async UniTask StartGame()
-    {
-        await InternalStartGame(async () => await m_sceneService.UnloadMenu());
-    }
-
-    public async UniTask StartGameFromGameOver()
-    {
-        await InternalStartGame(async () => await m_sceneService.UnloadScene(SceneManager.GetActiveScene().name));
-    }
 
     private async UniTask InternalStartGame(System.Func<UniTask> unloadPreviousSceneAction)
     {
@@ -156,12 +150,14 @@ public class GameService : IGameService
         List<Actor> actors = new List<Actor>();
 
         UniTask taskDeloadGameplay = isFirstFloor
-            ? UniTask.CompletedTask
-            : m_sceneService.UnloadScene(m_enemySystem.ConfigCurrentRound.RoundData.Map.Name);
+        ? UniTask.CompletedTask
+        : m_sceneService.UnloadScene(m_currentMapName);
 
         m_enemySystem.SetupRound();
 
-        UniTask taskLoadGameplay = m_sceneService.LoadSceneAsync(m_enemySystem.ConfigCurrentRound.RoundData.Map.Name, true);
+        m_currentMapName = m_enemySystem.ConfigCurrentRound.RoundData.Map.Name;
+
+        UniTask taskLoadGameplay = m_sceneService.LoadSceneAsync(m_currentMapName, true);
 
         await UniTask.WhenAll(taskLoadGameplay, taskDeloadGameplay);
 
@@ -208,8 +204,42 @@ public class GameService : IGameService
         EventBus<RunEndedEvent>.Raise(new RunEndedEvent(CurrentFloor));
         ChangeState(GameState.RoundEndLoose);
         m_enemySystem.Reset();
+        LoadGameOverAsync().Forget();
     }
-    
+
+    private async UniTask LoadGameOverAsync()
+    {
+        if (m_isGameOverLoaded) return;
+
+        m_isGameOverLoaded = true;
+        await m_transitionService.CircleTransitionFadeIn();
+        await m_sceneService.LoadGameOver();
+        await m_sceneService.UnloadScene(m_currentMapName);
+        await m_transitionService.CircleTransitionFadeOut();
+
+        m_currentMapName = null;
+    }
+
+    private async UniTask UnloadGameplayScenes()
+    {
+        List<UniTask> tasks = new();
+
+        if (!string.IsNullOrEmpty(m_currentMapName))
+        {
+            tasks.Add(m_sceneService.UnloadScene(m_currentMapName));
+        }
+
+        if (m_isGameOverLoaded)
+        {
+            tasks.Add(m_sceneService.UnloadGameOver());
+        }
+
+        m_currentMapName = null;
+        m_isGameOverLoaded = false;
+
+        await UniTask.WhenAll(tasks);
+    }
+
 
     private async UniTask<PlayerCharacter> SpawnPlayer(bool isFirstFloor = false)
     {
@@ -255,10 +285,14 @@ public class GameService : IGameService
         actor.gameObject.SetActive(true);
     }
 
+    public async UniTask StartGame() => await InternalStartGame(async () => await m_sceneService.UnloadMenu());
+
+    public async UniTask StartGameFromGameOver() => await InternalStartGame(UnloadGameplayScenes);
+
     public async UniTask LoadMenuFromGameplay()
     {
         await m_transitionService.CircleTransitionFadeIn();
-        await m_sceneService.UnloadScene(SceneManager.GetActiveScene().name);
+        await UnloadGameplayScenes();
         await m_sceneService.LoadMenu();
         await m_transitionService.CircleTransitionFadeOut();
     }

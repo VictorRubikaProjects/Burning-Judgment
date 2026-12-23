@@ -9,7 +9,11 @@ public class SO_GameConfig : ScriptableObject
     [field: SerializeField, FormerlySerializedAs("menuScene")]
     [field: Tooltip("Scène du menu principal.")]
     public SceneReference MenuScene { get; private set; }
-    
+
+    [field: SerializeField]
+    [field: Tooltip("Scène de game over, chargée en additif à la fin d'un run perdu.")]
+    public SceneReference GameOverScene { get; private set; }
+
     [field:SerializeField]
     public SceneReference BootStrapScene { get; private set; }
 
