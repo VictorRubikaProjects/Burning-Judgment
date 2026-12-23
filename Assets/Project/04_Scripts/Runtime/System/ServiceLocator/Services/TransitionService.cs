@@ -68,7 +68,7 @@ public class TransitionService : IGameService
         
         transitionCircle.material = m_transitionMaterialInstance;
         
-        m_transitionMaterialInstance.SetFloat(m_transitionShaderParam, m_transitionCircleFadeOutValue);
+        m_transitionMaterialInstance.SetFloat(m_transitionShaderParam, m_transitionCircleFadeInValue);
 
         m_transitionSystem = m_floorLabelGo.GetComponent<TransitionSystem>();
 

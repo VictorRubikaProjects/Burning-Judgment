@@ -169,10 +169,5 @@ public class CameraService : IGameService
 
         bool useSceneCamera = e.NewState is (GameService.GameState.Menu or GameService.GameState.RoundEndLoose);
         CinemachineCamera.Priority.Value = useSceneCamera ? GameplayIdlePriority : GameplayLivePriority;
-
-        if (useSceneCamera)
-        {
-            Debug.Log("Use camera scene");
-        }
     }
 }
