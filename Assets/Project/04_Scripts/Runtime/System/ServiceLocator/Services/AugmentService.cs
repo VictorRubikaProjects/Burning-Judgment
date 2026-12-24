@@ -192,20 +192,20 @@ public class AugmentService : IGameService
     //ugly hard coded
     public int ComputeDelta(float value)
     {
-        switch (value)
+        if (value == 0f) return 0;
+
+        if (value < 0f) return -1;
+
+        return value switch
         {
-            case 0:
-                return 0;
-            case < 0:
-                return -1;
-            case < 13:
-                return 1;
-            case < 25:
-                return 2;
-            default:
-                return 2;
-        }
+            >= 36f and <= 40f => 4,
+            >= 27f and <= 30f => 3,
+            >= 18f and <= 20f => 2,
+            >= 9f and <= 10f => 1,
+            _ => 0
+        };
     }
+
 
     public bool IsModificationOnAugmentsValueSinceRecompute(AugmentDeltas.DeltaType deltaType)
     {
