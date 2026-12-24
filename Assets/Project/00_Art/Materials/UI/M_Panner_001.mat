@@ -46,7 +46,13 @@ Material:
     m_Ints: []
     m_Floats:
     - _ColorMask: 15
-    - _Float: -0.15
+    - _DotsSize: 2.5
+    - _Float: 0.1
+    - _GradientIntensity: 2.25
+    - _GradientSmooth: 0
+    - _NoiseVariation: 5
+    - _Noise_Speed: 0.05
+    - _ScrollSpeed: -0.05
     - _Stencil: 0
     - _StencilComp: 8
     - _StencilOp: 0
@@ -54,8 +60,11 @@ Material:
     - _StencilWriteMask: 255
     - _UIMaskSoftnessX: 1
     - _UIMaskSoftnessY: 1
+    - _dat: 1
+    - _grad: 1.54
     m_Colors:
     - _ClipRect: {r: 0, g: 0, b: 0, a: 0}
+    - _Color: {r: 0.018066933, g: 0.08426544, b: 0.13207549, a: 1}
     - _Tilling: {r: 2, g: 4, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
