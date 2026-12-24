@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using PrimeTween;
 using UnityEngine;
+
 
 public class DiscoveryCard : MonoBehaviour
 {
@@ -13,8 +15,12 @@ public class DiscoveryCard : MonoBehaviour
 
     [Header("References")]
     [SerializeField] private CanvasGroup discoveryCardGroup;
-    [SerializeField] private Sprite spriteNotPossessed;
     [SerializeField] private RectTransform content;
+    [Header("Dictionnary Not Found")]
+    [SerializeField] private List<CardRarity> rarity;
+    [SerializeField] private List<Sprite> spritesNotFound;
+
+    private Dictionary<CardRarity, Sprite> m_dictionnarySpritesNotFound;
 
     private SaveService m_saveService;
     private readonly List<CardUI> m_spawnedCards = new();
@@ -22,6 +28,13 @@ public class DiscoveryCard : MonoBehaviour
     private void Awake()
     {
         m_saveService = ServiceLocator.Get<SaveService>();
+
+        m_dictionnarySpritesNotFound = new Dictionary<CardRarity, Sprite>();
+
+        for (int i = 0; i < rarity.Count; i++)
+        {
+            m_dictionnarySpritesNotFound.Add(rarity[i], spritesNotFound[i]);   
+        }
     }
 
     public void OpenDiscoveryCard()
@@ -53,7 +66,7 @@ public class DiscoveryCard : MonoBehaviour
             }
             else
             {
-                cardUI.SetupNotFound(spriteNotPossessed, card);
+                cardUI.SetupNotFound(m_dictionnarySpritesNotFound[card.Rarity], card);
             }
         }
     }

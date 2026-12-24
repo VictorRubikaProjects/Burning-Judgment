@@ -210,7 +210,7 @@ public class CardUI : MonoBehaviour
             imageIcon.enabled = false;
         }
 
-        if (textName != null) textName.text = data.DisplayName;
+        if (textName != null) textName.text = "";//data.DisplayName;
 
         if (imageCardBackground != null) imageCardBackground.sprite = null;
 
