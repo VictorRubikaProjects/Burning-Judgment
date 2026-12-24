@@ -29,4 +29,25 @@ public class SO_ConfigEnemySniper : SO_ConfigEnemy
     [field: SerializeField, FormerlySerializedAs("<ConeAngle>k__BackingField")]
     [field: Tooltip("Angle en degrés du cône de visée devant le sniper. Le joueur doit être dans ce cône pour être ciblé.")]
     public float ConeAngle { get; private set; } = 30f;
+
+    [field: Space, Header("Scaling")]
+    [field: SerializeField]
+    [field: Tooltip("Cooldown de tir minimal après scaling.")]
+    public float MinShotCooldown { get; private set; } = 1.8f;
+
+    [field: SerializeField]
+    [field: Tooltip("Durée de suivi minimale après scaling.")]
+    public float MinAimTrackingTime { get; private set; } = 0.9f;
+
+    [field: SerializeField]
+    [field: Tooltip("Durée de visée figée minimale après scaling.")]
+    public float MinAimFrozenTime { get; private set; } = 0.45f;
+
+    public override void ApplyScaling(float factor)
+    {
+        base.ApplyScaling(factor);
+        ShotCooldown = Reduce(ShotCooldown, factor, MinShotCooldown);
+        AimTrackingTime = Reduce(AimTrackingTime, factor, MinAimTrackingTime);
+        AimFrozenTime = Reduce(AimFrozenTime, factor, MinAimFrozenTime);
+    }
 }

@@ -18,31 +18,31 @@ public class GameService : IGameService
     private TransitionService m_transitionService;
     private CameraService m_cameraService;
     private FxService m_fxService;
-    
+
     private EnemySystem m_enemySystem;
-    
+
     private SO_EntityPooling m_entityConfig;
     public PlayerCharacter Player { get; private set; }
-    
+
     private readonly AugmentService m_augmentService;
     private readonly AudioService m_audioService;
 
     private PlayerCharacter.PlayerPersistentData m_playerDataPersistent;
 
     private RewardTreasureUI m_rewardCard;
-    
+
     private EventBinding<FloorClearedEvent> m_eventBindingFloorCleared;
-    
+
     private const float RoundAnnouncementDuration = 2f;
-    
+
     private const float BaseRewardChance = 0.3f;
     private const float PityStep = 0.35f;
 
     private float m_pity = 0;
-    
+
     private GameState m_currentGameState = GameState.BootStrap;
     private GameState m_previousGameState = GameState.BootStrap;
-    
+
     public GameState CurrentGameState => m_currentGameState;
 
     private string m_currentMapName;
@@ -58,7 +58,7 @@ public class GameService : IGameService
         m_rewardCard = rewardCard;
     }
 
-    public void Dispose() 
+    public void Dispose()
     {
         m_enemySystem?.Dispose();
     }
@@ -69,7 +69,7 @@ public class GameService : IGameService
         m_transitionService = ServiceLocator.Get<TransitionService>();
         m_cameraService = ServiceLocator.Get<CameraService>();
 
-        m_enemySystem = new EnemySystem(m_entityConfig, this); 
+        m_enemySystem = new EnemySystem(m_entityConfig, this);
         m_enemySystem.Initialize();
 
         m_eventBindingFloorCleared = new EventBinding<FloorClearedEvent>(OnFloorCleared);
@@ -117,9 +117,9 @@ public class GameService : IGameService
 
         InternalPortalTransition().Forget();
     }
-    
 
-    public void ShutDownService() 
+
+    public void ShutDownService()
     {
         m_enemySystem?.Dispose();
         EventBus<FloorClearedEvent>.Unregister(m_eventBindingFloorCleared);
@@ -127,11 +127,13 @@ public class GameService : IGameService
 
     public void Tick() { }
 
+    public TStats GetScaledConfig<TStats>(TStats config) where TStats : SO_ConfigEnemy => m_enemySystem.Scaling.Get(config);
+
 
     private async UniTask InternalStartGame(System.Func<UniTask> unloadPreviousSceneAction)
     {
         m_audioService.PlaySfx(m_audioService.Bank.StartGameEvent);
-        
+
         CurrentFloor = 0;
         CountFloorCleared = 0;
         m_pity = 0f;
@@ -181,7 +183,7 @@ public class GameService : IGameService
         await UniTask.Delay(TimeSpan.FromSeconds(RoundAnnouncementDuration));
 
         EventBus<FloorStartedEvent>.Raise(new FloorStartedEvent(CurrentFloor));
-        
+
         ChangeState(GameState.GameplayStarted);
     }
 
@@ -254,7 +256,7 @@ public class GameService : IGameService
         {
             m_playerDataPersistent = new PlayerCharacter.PlayerPersistentData(Player.GetRuntimeStability());
         }
-        
+
         Player.SetControlContext(PlayerControlContext.RoundCountdown);
         Player.SetPersistentData(m_playerDataPersistent);
         Player.SetIdle();
@@ -271,18 +273,18 @@ public class GameService : IGameService
     private async UniTask SpawnActors(List<Actor> actors)
     {
         float duration = 1f;
-        
+
         foreach (var actor in actors)
         {
-            SpawnActor(actor,duration).Forget();
+            SpawnActor(actor, duration).Forget();
         }
-        
+
         await UniTask.Delay(TimeSpan.FromSeconds(duration));
     }
 
     private async UniTask SpawnActor(Actor actor, float duration)
     {
-        m_fxService.PlaySpawnEffect(actor.FeetTransform,5f);
+        m_fxService.PlaySpawnEffect(actor.FeetTransform, 5f);
         await UniTask.Delay(TimeSpan.FromSeconds(duration));
         actor.gameObject.SetActive(true);
     }
@@ -302,10 +304,10 @@ public class GameService : IGameService
     public void ChangeState(GameState state)
     {
         if (m_currentGameState == state) return;
-        
+
         m_previousGameState = m_currentGameState;
         m_currentGameState = state;
-        
+
         EventBus<OnGameStateUpdate>.Raise(new OnGameStateUpdate(state, m_previousGameState));
     }
 
@@ -322,7 +324,7 @@ public class GameService : IGameService
         RoundEndLoose,
         Pause
     }
-    
+
     public bool IsPlayerDead() => Player == null || Player.GetPlayerState() is (PlayerFallState or PlayerDeathState);
 
     public static bool ShouldHideUIGameplay(GameState state)

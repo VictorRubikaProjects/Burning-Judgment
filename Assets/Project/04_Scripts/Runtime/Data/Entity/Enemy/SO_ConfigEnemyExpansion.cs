@@ -31,4 +31,25 @@ public class SO_ConfigEnemyExpansion : SO_ConfigEnemy
         float normalized = Mathf.Clamp01(distance / AttackRadius);
         return FalloffCurve.Evaluate(normalized);
     }
+
+    [field: Space, Header("Scaling")]
+    [field: SerializeField]
+    [field: Tooltip("Durée de charge minimale après scaling.")]
+    public float MinChargeDuration { get; private set; } = 0.25f;
+
+    [field: SerializeField]
+    [field: Tooltip("Cooldown d'attaque minimal après scaling.")]
+    public float MinAttackCooldown { get; private set; } = 0.6f;
+
+    [field: SerializeField]
+    [field: Tooltip("Rayon d'explosion maximal après scaling.")]
+    public float MaxAttackRadius { get; private set; } = 4f;
+
+    public override void ApplyScaling(float factor)
+    {
+        base.ApplyScaling(factor);
+        ChargeDuration = Reduce(ChargeDuration, factor, MinChargeDuration);
+        AttackCooldown = Reduce(AttackCooldown, factor, MinAttackCooldown);
+        AttackRadius = Augment(AttackRadius, factor, MaxAttackRadius);
+    }
 }

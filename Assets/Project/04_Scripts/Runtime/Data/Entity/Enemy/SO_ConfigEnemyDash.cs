@@ -42,4 +42,35 @@ public class SO_ConfigEnemyDash : SO_ConfigEnemy
     [field: SerializeField, FormerlySerializedAs("<StrikeForwardOffset>k__BackingField")]
     [field: Tooltip("Décalage de la zone de dégâts vers l'avant de l'ennemi.")]
     public float StrikeForwardOffset { get; private set; } = 0.5f;
+
+    [field: Space, Header("Scaling")]
+    [field: SerializeField]
+    [field: Tooltip("Durée de visée minimale après scaling.")]
+    public float MinLockTime { get; private set; } = 0.35f;
+
+    [field: SerializeField]
+    [field: Tooltip("Pause minimale avant le dash après scaling.")]
+    public float MinLockToDashDelay { get; private set; } = 0.1f;
+
+    [field: SerializeField]
+    [field: Tooltip("Durée de dash minimale après scaling.")]
+    public float MinDashDuration { get; private set; } = 0.22f;
+
+    [field: SerializeField]
+    [field: Tooltip("Cooldown de dash minimal après scaling.")]
+    public float MinDashCooldown { get; private set; } = 1.5f;
+
+    [field: SerializeField]
+    [field: Tooltip("Distance de dash maximale après scaling.")]
+    public float MaxDashDistance { get; private set; } = 9f;
+
+    public override void ApplyScaling(float factor)
+    {
+        base.ApplyScaling(factor);
+        LockTime = Reduce(LockTime, factor, MinLockTime);
+        LockToDashDelay = Reduce(LockToDashDelay, factor, MinLockToDashDelay);
+        DashDuration = Reduce(DashDuration, factor, MinDashDuration);
+        DashCooldown = Reduce(DashCooldown, factor, MinDashCooldown);
+        DashDistance = Augment(DashDistance, factor, MaxDashDistance);
+    }
 }
