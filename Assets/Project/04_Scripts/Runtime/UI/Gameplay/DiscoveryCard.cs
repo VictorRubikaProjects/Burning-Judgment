@@ -17,25 +17,13 @@ public class DiscoveryCard : MonoBehaviour
     [SerializeField] private CanvasGroup discoveryCardGroup;
     [SerializeField] private RectTransform content;
     [Header("Dictionnary Not Found")]
-    [SerializeField] private List<CardRarity> rarity;
-    [SerializeField] private List<Sprite> spritesNotFound;
-
-    private Dictionary<CardRarity, Sprite> m_dictionnarySpritesNotFound;
+    
+    [SerializeField] private Sprite spriteForeGroundNotFound;
 
     private SaveService m_saveService;
     private readonly List<CardUI> m_spawnedCards = new();
 
-    private void Awake()
-    {
-        m_saveService = ServiceLocator.Get<SaveService>();
-
-        m_dictionnarySpritesNotFound = new Dictionary<CardRarity, Sprite>();
-
-        for (int i = 0; i < rarity.Count; i++)
-        {
-            m_dictionnarySpritesNotFound.Add(rarity[i], spritesNotFound[i]);   
-        }
-    }
+    private void Awake() => m_saveService = ServiceLocator.Get<SaveService>();
 
     public void OpenDiscoveryCard()
     {
@@ -66,7 +54,7 @@ public class DiscoveryCard : MonoBehaviour
             }
             else
             {
-                cardUI.SetupNotFound(m_dictionnarySpritesNotFound[card.Rarity], card);
+                cardUI.SetupNotFound(spriteForeGroundNotFound, card);
             }
         }
     }

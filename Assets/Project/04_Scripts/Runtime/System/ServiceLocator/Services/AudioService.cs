@@ -20,11 +20,15 @@ public class AudioService : IGameService
     
     public SO_AudioBank Bank => m_config.AudioBank;
 
-    public AudioService(SO_AudioConfig config)
+    private SaveService m_saveSerive;
+
+    public AudioService(SO_AudioConfig config, SaveService saveService)
     {
         m_config = config;
 
         StartMusic(config.AudioBank.MainMusic).Forget();
+
+        m_saveSerive = saveService;
     }
 
     #region IGameService Core
@@ -45,8 +49,18 @@ public class AudioService : IGameService
 
         m_eventInstances = new List<EventInstance>();
 
-        m_masterBus.setVolume(1f);
 
+        return UniTask.CompletedTask;
+    }
+
+    public UniTask SafeInitializeAudio()
+    {
+
+        SettingsData save = m_saveSerive.Settings;
+
+        m_masterBus.setVolume(1f);
+        m_sfxBus.setVolume(save.SfxVolume);
+        m_musicBus.setVolume(save.MusicVolume);
         return UniTask.CompletedTask;
     }
 

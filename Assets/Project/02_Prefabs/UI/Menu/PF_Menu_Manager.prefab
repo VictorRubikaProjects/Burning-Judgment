@@ -217,7 +217,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2377143987987537305, guid: a2241c31497e52c47b6695c46b5ff864, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -1200.5825
+      value: -0.000021042146
       objectReference: {fileID: 0}
     - target: {fileID: 2436970085625237039, guid: a2241c31497e52c47b6695c46b5ff864, type: 3}
       propertyPath: m_SortingOrder
@@ -245,6 +245,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3785724368066249371, guid: a2241c31497e52c47b6695c46b5ff864, type: 3}
       propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3785724368066249371, guid: a2241c31497e52c47b6695c46b5ff864, type: 3}
+      propertyPath: m_AnchorMin.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4019308525452145491, guid: a2241c31497e52c47b6695c46b5ff864, type: 3}
@@ -365,7 +369,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7289408102048259959, guid: a2241c31497e52c47b6695c46b5ff864, type: 3}
       propertyPath: m_Value
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7563970898857829694, guid: a2241c31497e52c47b6695c46b5ff864, type: 3}
       propertyPath: m_Pivot.x
@@ -451,6 +455,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Overlay Arch Gothique
       objectReference: {fileID: 0}
+    - target: {fileID: 8253610465945146101, guid: a2241c31497e52c47b6695c46b5ff864, type: 3}
+      propertyPath: 'spritesNotFound.Array.data[0]'
+      value: 
+      objectReference: {fileID: 21300000, guid: 887169e6b7cef7b45b8eecd21804cf04, type: 3}
     - target: {fileID: 8268347119094706452, guid: a2241c31497e52c47b6695c46b5ff864, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0

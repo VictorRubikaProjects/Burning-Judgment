@@ -56,8 +56,8 @@ MonoBehaviour:
     m_Bottom: 0
   m_ChildAlignment: 4
   m_Spacing: 200
-  m_ChildForceExpandWidth: 1
-  m_ChildForceExpandHeight: 1
+  m_ChildForceExpandWidth: 0
+  m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 0
   m_ChildControlHeight: 0
   m_ChildScaleWidth: 0
@@ -369,7 +369,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -486,12 +486,7 @@ MonoBehaviour:
   cardPrefab: {fileID: 71655837406293977, guid: 96887fd7b723b7849bbf77338434c739, type: 3}
   discoveryCardGroup: {fileID: 8941938502944661323}
   content: {fileID: 6672977617506297806}
-  rarity: 00000000010000000200000003000000
-  spritesNotFound:
-  - {fileID: 21300000, guid: 887169e6b7cef7b45b8eecd21804cf04, type: 3}
-  - {fileID: 21300000, guid: 7db0cd36c21a0364c8618ace5c40db1a, type: 3}
-  - {fileID: 21300000, guid: 04abcc8f77f46c54ca35d51bffcedfd0, type: 3}
-  - {fileID: 21300000, guid: e18b16f9bd09b7040810f4cdd554dd53, type: 3}
+  spriteForeGroundNotFound: {fileID: 21300000, guid: c4c1630b6e676bb42a2864b465e55de4, type: 3}
 --- !u!225 &8941938502944661323
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -660,8 +655,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 20, y: -17}
+  m_AnchoredPosition: {x: 0, y: -800}
+  m_SizeDelta: {x: 20, y: -1600}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &7124983573711477401
 CanvasRenderer:

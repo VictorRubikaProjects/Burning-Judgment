@@ -31,6 +31,9 @@ public class CardUI : MonoBehaviour
     [SerializeField] private HorizontalLayoutGroup layoutIconAugments;
     [SerializeField] private Material rarityEffectMaterial;
     [SerializeField] private Image rarityEffectImage;
+    [SerializeField] private GameObject notFoundPart;
+    [SerializeField] private Image lockImage;
+
 
     [Header("Prefabs")]
     [SerializeField] private AugmentIconUI augmentIconPrefab;
@@ -38,6 +41,10 @@ public class CardUI : MonoBehaviour
     [Header("Theming / Rarity Elements")]
     [SerializeField] private Image imageCardBackground;
     [SerializeField] private Image imageForeGround;
+    [SerializeField] private List<CardRarity> rarity;
+    [SerializeField] private List<Sprite> spritesNotFound;
+
+    private Dictionary<CardRarity, Sprite> m_dictionnarySpritesNotFound;
 
     [Header("Data")]
     [SerializeField] private SO_AugmentsUI dataUI;
@@ -127,6 +134,13 @@ public class CardUI : MonoBehaviour
         rarityEffectImage.material = m_materialRarityEffectInstance;
 
         m_materialRarityEffectInstance.SetFloat(RevealAmountId, rarityRevealStartAmount);
+
+        m_dictionnarySpritesNotFound = new Dictionary<CardRarity, Sprite>();
+
+        for (int i = 0; i < rarity.Count; i++)
+        {
+            m_dictionnarySpritesNotFound.Add(rarity[i], spritesNotFound[i]);
+        }
     }
 
     private void OnDestroy()
@@ -156,6 +170,8 @@ public class CardUI : MonoBehaviour
             imageIcon.sprite = card.Icon;
             imageIcon.enabled = card.Icon != null;
         }
+
+        notFoundPart.SetActive(false);
 
         if (textName != null) textName.text = card.DisplayName;
 
@@ -209,6 +225,10 @@ public class CardUI : MonoBehaviour
             imageIcon.sprite = null;
             imageIcon.enabled = false;
         }
+
+        notFoundPart.SetActive(true);
+
+        lockImage.sprite = m_dictionnarySpritesNotFound[data.Rarity];
 
         if (textName != null) textName.text = "";//data.DisplayName;
 
