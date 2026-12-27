@@ -125,4 +125,8 @@ public class SceneService : IGameService
     public async UniTask UnloadMenu() => await UnloadScene(m_gameConfig.MenuScene.Name);
     
     public async UniTask LoadMenu() => await LoadSceneAsync(m_gameConfig.MenuScene.Name,true);
+
+    public UniTask LoadGameOver() => LoadSceneAsync(m_gameConfig.GameOverScene.Name, true);
+
+    public UniTask UnloadGameOver() => UnloadScene(m_gameConfig.GameOverScene.Name);
 }

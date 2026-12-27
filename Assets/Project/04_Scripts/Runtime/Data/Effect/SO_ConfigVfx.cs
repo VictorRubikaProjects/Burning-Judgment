@@ -12,6 +12,7 @@ public class SO_ConfigVfx : ScriptableObject
     [field: SerializeField] public ParticleSystem VfxPrefabDasherAttack { get; private set; }
     [field: SerializeField] public ParticleSystem VfxPrefabSpawn { get; private set; }
     [field: SerializeField] public ParticleSystem VfxPrefabDashStart { get; private set; }
+    [field: SerializeField] public ParticleSystem VfxPrefabJump { get; private set; }
 
     [SerializeField] private VfxDashData[] vfxPrefabsDashSpark = Array.Empty<VfxDashData>();
     [SerializeField] private VfxDashData[] vfxPrefabsDashTrail = Array.Empty<VfxDashData>();

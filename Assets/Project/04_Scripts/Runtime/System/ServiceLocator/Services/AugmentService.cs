@@ -2,19 +2,22 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Cysharp.Threading.Tasks;
-
+using UnityEngine;
 
 public class AugmentService : IGameService
 {
     private readonly List<SO_Card> m_ownedCards = new();
     private readonly List<SO_Card> m_availableBuffer = new();
 
+    public Dictionary<AugmentDeltas.DeltaType, int> AugmentsPoints { get; private set; } = new();
+    public Dictionary<AugmentDeltas.DeltaType, int> AugmentsPointsPrevious { get; private set; } = new();
+
     private AugmentDeltas m_total;
 
     public event Action<AugmentDeltas> OnTotalChanged;
 
     public AugmentDeltas Total => m_total;
-    
+
     public IReadOnlyList<SO_Card> OwnedCards => m_ownedCards;
 
     #region IGameService region
@@ -50,7 +53,15 @@ public class AugmentService : IGameService
         if (!card.IsStackable && m_ownedCards.Contains(card)) return false;
 
         m_ownedCards.Add(card);
+
         RecomputeTotal();
+        RecomputePointsFromOwnedCards();
+
+        var saveService = ServiceLocator.Get<SaveService>();
+
+        bool isNewDiscovery = saveService.Game.TryAddDiscoveredCard(card.Id);
+
+        if (isNewDiscovery) saveService.SaveGame().Forget();
 
         return true;
     }
@@ -60,6 +71,7 @@ public class AugmentService : IGameService
         if (!m_ownedCards.Remove(card)) return false;
 
         RecomputeTotal();
+        RecomputePointsFromOwnedCards();
 
         return true;
     }
@@ -67,7 +79,9 @@ public class AugmentService : IGameService
     public void Reset()
     {
         m_ownedCards.Clear();
+
         RecomputeTotal();
+        RecomputePointsFromOwnedCards();
     }
 
     public void FillAvailableCards(IEnumerable<SO_Card> catalog, List<SO_Card> results)
@@ -133,10 +147,76 @@ public class AugmentService : IGameService
 
         foreach (SO_Card card in m_ownedCards)
         {
+            if (!card) continue;
             total += card.Deltas;
         }
 
         m_total = total;
         OnTotalChanged?.Invoke(m_total);
+    }
+
+    public void RecomputePointsFromOwnedCards()
+    {
+        AugmentsPointsPrevious = new Dictionary<AugmentDeltas.DeltaType, int>(AugmentsPoints);
+
+        AugmentsPoints.Clear();
+
+        AugmentsPoints[AugmentDeltas.DeltaType.DashDistance] = 0;
+        AugmentsPoints[AugmentDeltas.DeltaType.DashRange] = 0;
+        AugmentsPoints[AugmentDeltas.DeltaType.DashSpeed] = 0;
+        AugmentsPoints[AugmentDeltas.DeltaType.PushForce] = 0;
+        AugmentsPoints[AugmentDeltas.DeltaType.MaxStamina] = 0;
+        AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed] = 0;
+        AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByEnemyKilled] = 0;
+        AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByTime] = 0;
+
+        foreach (SO_Card card in m_ownedCards)
+        {
+            if (!card) continue;
+            AccumulateDeltaPoints(card.Deltas);
+        }
+    }
+
+    private void AccumulateDeltaPoints(AugmentDeltas delta)
+    {
+        AugmentsPoints[AugmentDeltas.DeltaType.DashDistance] += ComputeDelta(delta.DashMaxDistance);
+        AugmentsPoints[AugmentDeltas.DeltaType.DashRange] += ComputeDelta(delta.DashAttackRadius);
+        AugmentsPoints[AugmentDeltas.DeltaType.DashSpeed] += ComputeDelta(delta.DashSpeed);
+        AugmentsPoints[AugmentDeltas.DeltaType.PushForce] += ComputeDelta(delta.PushForce);
+        AugmentsPoints[AugmentDeltas.DeltaType.MaxStamina] += ComputeDelta(delta.MaxStamina);
+        AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed] += ComputeDelta(delta.RefillStaminaAmountByEnemyPushed);
+        AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByEnemyKilled] += ComputeDelta(delta.RefillStaminaAmountByEnemyKilled);
+        AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByTime] += ComputeDelta(delta.RefillStaminaAmountByTime);
+    }
+
+    //ugly hard coded
+    public int ComputeDelta(float value)
+    {
+        if (value == 0f) return 0;
+
+        if (value < 0f) return -1;
+
+        return value switch
+        {
+            >= 36f and <= 40f => 4,
+            >= 27f and <= 30f => 3,
+            >= 18f and <= 20f => 2,
+            >= 9f and <= 10f => 1,
+            _ => 0
+        };
+    }
+
+
+    public bool IsModificationOnAugmentsValueSinceRecompute(AugmentDeltas.DeltaType deltaType)
+    {
+        if (AugmentsPoints.ContainsKey(deltaType) && AugmentsPointsPrevious.ContainsKey(deltaType))
+        {
+            return AugmentsPoints[deltaType] != AugmentsPointsPrevious[deltaType];
+        }
+        
+        Debug.LogError("No delta correspond to this type in Augments Table");
+        
+        return false;
+
     }
 }

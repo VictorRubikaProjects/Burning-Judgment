@@ -9,6 +9,17 @@ using UnityEngine.UI;
 
 public class HudManager : MonoBehaviour
 {
+    [Serializable]
+    private class DamagePanel
+    {
+        public RectTransform Rect;
+        public CanvasGroup Group;
+        public TMP_Text Text;
+
+        [NonSerialized] public Tween Fade;
+        [NonSerialized] public Tween Move;
+    }
+
     [Header("Configuration Asset")]
     [SerializeField] private SO_HudConfig hudConfig;
 
@@ -22,21 +33,50 @@ public class HudManager : MonoBehaviour
     [SerializeField] private Slider sfxSlider;
     [SerializeField] private Slider musicSlider;
 
-    [SerializeField] private TMP_Text comboText;
     [SerializeField] private TMP_Text floorText;
+
+    [Header("Combo")]
+    [SerializeField] private CanvasGroup comboGroup;
+    [SerializeField] private TMP_Text comboText;
+    [SerializeField] private DamagePanel[] damagePanels = new DamagePanel[3];
+    [SerializeField, Min(0f)] private float hideDelay = 2f;
+
+    [Header("Combo Animation")]
+    [SerializeField, Min(0f)] private float appearDuration = 0.2f;
+    [SerializeField, Min(0f)] private float moveDuration = 0.2f;
+    [SerializeField, Min(0f)] private float disappearDuration = 0.1f;
+    [SerializeField, Min(0f)] private float hideDuration = 0.25f;
+    [SerializeField] private Vector2 appearOffset = new(0f, -30f);
+    [SerializeField] private Ease appearEase = Ease.OutCubic;
+    [SerializeField] private Ease moveEase = Ease.OutCubic;
 
     private OptionController m_optionController;
 
-    private Sequence m_comboSequence;
-
     private EventBinding<PlayerComboEvent> m_eventBindingCombo;
+    private EventBinding<EnemyPushedConfirmed> m_eventBindingEnemyPushed;
     private EventBinding<RoundAnnouncement> m_eventBindingRoundAnnouncement;
     private EventBinding<OnGameStateUpdate> m_eventBindingStateUpdate;
 
     private readonly StringBuilder m_sbCombo = new(20);
 
+    private Vector2[] m_slotPositions;
+    private DamagePanel[] m_ordered;
+    private Tween m_comboFade;
+    private int m_damageCount;
+    private float m_hideTimer;
+    private bool m_isVisible;
+
     private void Awake()
     {
+        m_slotPositions = new Vector2[damagePanels.Length];
+        m_ordered = new DamagePanel[damagePanels.Length];
+
+        for (int i = 0; i < damagePanels.Length; i++)
+        {
+            m_slotPositions[i] = damagePanels[i].Rect.anchoredPosition;
+            m_ordered[i] = damagePanels[i];
+        }
+
         m_optionController = new OptionController(
             optionButtons,
             optionCanvasGroup,
@@ -46,53 +86,161 @@ public class HudManager : MonoBehaviour
 
         m_optionController.Init();
 
-        comboText.rectTransform.localScale = Vector3.zero;
+        ClearCombo();
 
-        floorText.text = $"FLOOR {ServiceLocator.Get<GameService>().CurrentFloor}";
+        floorText.text = $"{ServiceLocator.Get<GameService>().CurrentFloor}";
         floorIndicatorCanvasGroup.alpha = 0;
 
         m_eventBindingCombo = new EventBinding<PlayerComboEvent>(OnShowCombo);
+        m_eventBindingEnemyPushed = new EventBinding<EnemyPushedConfirmed>(OnEnemyPushed);
         m_eventBindingRoundAnnouncement = new EventBinding<RoundAnnouncement>(OnRoundAnnouncement);
         m_eventBindingStateUpdate = new EventBinding<OnGameStateUpdate>(OnStateChanged);
 
         EventBus<PlayerComboEvent>.Register(m_eventBindingCombo);
+        EventBus<EnemyPushedConfirmed>.Register(m_eventBindingEnemyPushed);
         EventBus<RoundAnnouncement>.Register(m_eventBindingRoundAnnouncement);
         EventBus<OnGameStateUpdate>.Register(m_eventBindingStateUpdate);
     }
 
+    private void Update()
+    {
+        if (!m_isVisible) return;
+
+        m_hideTimer -= Time.deltaTime;
+        if (m_hideTimer <= 0f) HideCombo();
+    }
+
     private void OnDestroy()
     {
-        m_comboSequence.Stop();
+        StopComboTweens();
         m_optionController.Clean();
         EventBus<PlayerComboEvent>.Unregister(m_eventBindingCombo);
+        EventBus<EnemyPushedConfirmed>.Unregister(m_eventBindingEnemyPushed);
         EventBus<RoundAnnouncement>.Unregister(m_eventBindingRoundAnnouncement);
         EventBus<OnGameStateUpdate>.Unregister(m_eventBindingStateUpdate);
     }
 
     private void OnShowCombo(PlayerComboEvent e)
     {
-        m_comboSequence.Stop();
-
-        var rectTransform = comboText.rectTransform;
-        rectTransform.localScale = Vector3.one;
-        rectTransform.localEulerAngles = Vector3.zero;
-
-        m_sbCombo.Clear().Append("Combo ").Append(e.Combo);
+        m_sbCombo.Clear().Append(e.Combo);
         comboText.text = m_sbCombo.ToString();
-        comboText.color = GetComboColor(e.Combo);
+        comboText.color = Color.white;//GetComboColor(e.Combo);
 
-        var animConfig = hudConfig.comboAnimation;
-        float randomTilt = UnityEngine.Random.Range(animConfig.minTiltAngle, animConfig.maxTiltAngle);
+        if (comboGroup.alpha < 1f)
+        {
+            m_comboFade.Stop();
+            m_comboFade = Tween.Alpha(comboGroup, endValue: 1f, duration: appearDuration, ease: appearEase);
+        }
 
-        float scaleMultiplier = 1f + (e.Combo * hudConfig.comboScaleGrowthRate);
-        scaleMultiplier = Mathf.Min(scaleMultiplier, hudConfig.maxComboScaleMultiplier);
-        Vector3 dynamicPunchScale = animConfig.punchScaleStrength * scaleMultiplier;
+        m_isVisible = true;
+        m_hideTimer = hideDelay;
+    }
 
-        m_comboSequence = Sequence.Create()
-            .Group(Tween.PunchScale(rectTransform, dynamicPunchScale, animConfig.punchDuration))
-            .Group(Tween.LocalEulerAngles(rectTransform, Vector3.zero, new Vector3(0f, 0f, randomTilt), animConfig.punchDuration, animConfig.animationEase, animConfig.tiltCycles, animConfig.tiltCycleMode))
-            .Chain(Tween.Delay(animConfig.displayDuration))
-            .Chain(Tween.Scale(rectTransform, Vector3.zero, animConfig.hideDuration));
+    private void OnEnemyPushed(EnemyPushedConfirmed e)
+    {
+        int damage = (int)(e.Damage * 10);
+        string label = damage.ToString();
+        int last = m_ordered.Length - 1;
+
+        if (m_damageCount < m_ordered.Length)
+        {
+            DamagePanel panel = m_ordered[m_damageCount];
+            panel.Text.text = label;
+            PlayAppear(panel, m_slotPositions[m_damageCount]);
+            m_damageCount++;
+        }
+        else
+        {
+            DamagePanel panel = m_ordered[0];
+
+            for (int i = 0; i < last; i++)
+            {
+                m_ordered[i] = m_ordered[i + 1];
+                MoveToSlot(m_ordered[i], m_slotPositions[i]);
+            }
+
+            m_ordered[last] = panel;
+            PlayRecycle(panel, label, m_slotPositions[last]);
+        }
+
+        if (!m_isVisible)
+        {
+            m_isVisible = true;
+            m_hideTimer = hideDelay;
+        }
+    }
+
+    private void PlayAppear(DamagePanel panel, Vector2 slotPosition)
+    {
+        panel.Fade.Stop();
+        panel.Move.Stop();
+
+        panel.Group.alpha = 0f;
+        panel.Rect.anchoredPosition = slotPosition + appearOffset;
+
+        panel.Fade = Tween.Alpha(panel.Group, endValue: 1f, duration: appearDuration, ease: appearEase);
+        panel.Move = Tween.UIAnchoredPosition(panel.Rect, slotPosition, appearDuration, appearEase);
+    }
+
+    private void MoveToSlot(DamagePanel panel, Vector2 slotPosition)
+    {
+        panel.Move.Stop();
+        panel.Move = Tween.UIAnchoredPosition(panel.Rect, slotPosition, moveDuration, moveEase);
+    }
+
+    private void PlayRecycle(DamagePanel panel, string label, Vector2 slotPosition)
+    {
+        panel.Fade.Stop();
+        panel.Move.Stop();
+
+        panel.Fade = Tween.Alpha(panel.Group, endValue: 0f, duration: disappearDuration, ease: Ease.Linear)
+            .OnComplete(() =>
+            {
+                panel.Text.text = label;
+                PlayAppear(panel, slotPosition);
+            });
+    }
+
+    private void HideCombo()
+    {
+        m_isVisible = false;
+        m_damageCount = 0;
+
+        m_comboFade.Stop();
+        m_comboFade = Tween.Alpha(comboGroup, endValue: 0f, duration: hideDuration, ease: appearEase);
+
+        foreach (DamagePanel panel in damagePanels)
+        {
+            panel.Fade.Stop();
+            panel.Fade = Tween.Alpha(panel.Group, endValue: 0f, duration: hideDuration, ease: appearEase);
+        }
+    }
+
+    private void ClearCombo()
+    {
+        StopComboTweens();
+
+        comboGroup.alpha = 0f;
+
+        for (int i = 0; i < m_ordered.Length; i++)
+        {
+            m_ordered[i].Group.alpha = 0f;
+            m_ordered[i].Rect.anchoredPosition = m_slotPositions[i];
+        }
+
+        m_damageCount = 0;
+        m_isVisible = false;
+    }
+
+    private void StopComboTweens()
+    {
+        m_comboFade.Stop();
+
+        foreach (DamagePanel panel in damagePanels)
+        {
+            panel.Fade.Stop();
+            panel.Move.Stop();
+        }
     }
 
     private Color GetComboColor(int comboCount)
@@ -116,15 +264,20 @@ public class HudManager : MonoBehaviour
     }
 
     private void OnRoundAnnouncement(RoundAnnouncement e) => FadeFloorIndicator(e.Duration).Forget();
-    
+
     private void OnStateChanged(OnGameStateUpdate e)
     {
-        if (e.NewState != GameService.GameState.Pause) return;
-        
-        m_comboSequence.Stop();
+        bool hideGameplayUI = GameService.ShouldHideUIGameplay(e.NewState);
+        bool isPause = e.NewState is GameService.GameState.Pause;
 
-        var rectTransform = comboText.rectTransform;
-        rectTransform.localScale = Vector3.zero;
-        rectTransform.localEulerAngles = Vector3.zero;
+        foreach (Button button in optionButtons)
+        {
+            button.interactable = !hideGameplayUI || isPause;
+        }
+
+        if (hideGameplayUI || isPause)
+        {
+            ClearCombo();
+        }
     }
 }

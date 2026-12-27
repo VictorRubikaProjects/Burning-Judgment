@@ -1,9 +1,10 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 
 [CreateAssetMenu(menuName = "Config/Card/Card", fileName = "SO_Card")]
 public class SO_Card : ScriptableObject
 {
+    [field:SerializeField] public int Id { get; private set; }
+    
     [field: Header("Visuals")]
     [field: SerializeField]
     [field: Tooltip("Nom de la carte affiché au joueur.")]

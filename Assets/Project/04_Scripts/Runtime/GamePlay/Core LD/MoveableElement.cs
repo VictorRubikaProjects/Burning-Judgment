@@ -24,7 +24,7 @@ public abstract class MoveableElement : StrikeableElement, IBounceable
 
         LayerMask groundLayer = MoveableData != null ? MoveableData.GroundLayer : default;
         KnockbackComponent = new KnockbackComponent(null, rb);
-        GroundCheckComponent = new GroundCheckComponent(null, transform, groundLayer, 0, 2f);
+        GroundCheckComponent = new GroundCheckComponent(null, transform, groundLayer, 1, 2f);
 
         rb.useGravity = false;
         rb.constraints = RigidbodyConstraints.FreezeRotation;
@@ -102,4 +102,9 @@ public abstract class MoveableElement : StrikeableElement, IBounceable
     }
 
     public virtual bool CanBounce() => IsPushed;
+
+    private void OnDrawGizmosSelected()
+    {
+        GroundCheckComponent?.OnDrawGizmosSelected();
+    }
 }

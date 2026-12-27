@@ -8,6 +8,7 @@ public class MenuManager : MonoBehaviour
     [Header("Buttons")]
     [SerializeField] private Button playButton;
     [SerializeField] private Button settingsButton;
+    [SerializeField] private Button closeSettingsButton;
     [SerializeField] private Button creditsButton;
     [SerializeField] private Button[] optionButtons;
     [SerializeField] private Toggle toggleStick;
@@ -31,6 +32,12 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private float staggerDelay = 0.1f;
     [SerializeField] private float offScreenMargin = 50f;
     [SerializeField] private Ease slideEase = Ease.OutCubic;
+    [SerializeField] private JumpAsync jumpAsync;
+    
+    [Header("Discovery")]
+    [SerializeField] private DiscoveryCard discoveryCard;
+    [SerializeField] private Button discoveryButton;
+    [SerializeField] private Button closeDiscoveryButton;
 
     private SceneService m_sceneService;
     private AudioService m_audioService;
@@ -47,10 +54,30 @@ public class MenuManager : MonoBehaviour
         playButton.onClick.AddListener(LoadGame);
         settingsButton.onClick.AddListener(OpenSettings);
         creditsButton.onClick.AddListener(OpenCredits);
+        
+        if (discoveryButton != null)
+        {
+            discoveryButton.onClick.AddListener(OpenDiscovery);
+        }
+
+        if (closeDiscoveryButton != null)
+        {
+            closeDiscoveryButton.onClick.AddListener(CloseDiscovery);
+        }
+
+        if (discoveryCard != null)
+        {
+            discoveryCard.SetPanelOpen(false, instantaneous: true);
+        }
 
         if (closeCreditsButton != null)
         {
             closeCreditsButton.onClick.AddListener(CloseCredits);
+        }
+
+        if (closeSettingsButton != null)
+        {
+            closeSettingsButton.onClick.AddListener(CloseSettings);
         }
 
         m_optionController = new OptionController(
@@ -92,8 +119,11 @@ public class MenuManager : MonoBehaviour
         }
     }
 
-    private void LoadGame()
+    private void LoadGame() => LoadGameAsync().Forget();
+
+    private async UniTask LoadGameAsync()
     {
+        await jumpAsync.ExecuteAsync();
         SetButtonsInteractivity(false);
         ServiceLocator.Get<GameService>().StartGame().Forget();
     }
@@ -158,5 +188,31 @@ public class MenuManager : MonoBehaviour
         playButton.interactable = state;
         settingsButton.interactable = state;
         creditsButton.interactable = state;
+    }
+
+    private void OpenDiscovery()
+    {
+        if (menuPanel != null)
+        {
+            menuPanel.SetActive(false);
+        }
+
+        if (discoveryCard != null)
+        {
+            discoveryCard.SetPanelOpen(true, instantaneous: false);
+        }
+    }
+
+    private void CloseDiscovery()
+    {
+        if (discoveryCard != null)
+        {
+            discoveryCard.SetPanelOpen(false, instantaneous: false);
+        }
+
+        if (menuPanel != null)
+        {
+            menuPanel.SetActive(true);
+        }
     }
 }

@@ -8,24 +8,40 @@ public struct AugmentDeltas
     [field: Header("Dash")]
     [field: SerializeField, Range(-90f, 100f)]
     [field: Tooltip("Variation en % de la longueur maximale du dash.")]
-    public float DashMaxDistance { get; private set; } 
+    public float DashMaxDistance { get; private set; }
 
     [field: SerializeField, Range(-90f, 100f)]
     [field: Tooltip("Variation en % de la largeur du dash.")]
-    public float DashAttackRadius { get; private set; } 
+    public float DashAttackRadius { get; private set; }
 
     [field: SerializeField, Range(-90f, 100f)]
     [field: Tooltip("Variation en % de la vitesse du dash.")]
-    public float DashSpeed { get; private set; } 
+    public float DashSpeed { get; private set; }
+
+    [field: Space, Header("Stamina")]
+    [field: SerializeField, Range(-90f, 100f)]
+    [field: Tooltip("Variation en % de la stamina max.")]
+    public float MaxStamina { get; private set; }
+
+    [field: SerializeField, Range(-90f, 100f)]
+    [field: Tooltip("Variation en % de la régénération de stamina par seconde.")]
+    public float RefillStaminaAmountByTime { get; private set; }
+
+    [field: SerializeField, Range(-90f, 100f)]
+    [field: Tooltip("Variation en % du gain de stamina par ennemi poussé.")]
+    public float RefillStaminaAmountByEnemyPushed { get; private set; }
+    [field: SerializeField, Range(-90f, 100f)]
+    [field: Tooltip("Variation en % du gain de stamina par ennemi tué.")]
+    public float RefillStaminaAmountByEnemyKilled { get; private set; }
 
     [field: Space, Header("Combat & Stats")]
     [field: SerializeField, Range(-90f, 100f)]
     [field: Tooltip("Variation de la force de poussée.")]
-    public float PushForce { get; private set; } 
+    public float PushForce { get; private set; }
 
     [field: SerializeField, Range(-90f, 100f)]
     [field: Tooltip("Variation du poids.")]
-    public float Weight { get; private set; } 
+    public float Weight { get; private set; }
 
     [field: SerializeField, Range(-90f, 100f)]
     [field: Tooltip("Variation de la chance critique.")]
@@ -35,30 +51,31 @@ public struct AugmentDeltas
     [field: Tooltip("Variation des dégâts critiques.")]
     public float CriticalDamage { get; private set; }
 
-    [field: SerializeField, Range(-90f, 100f)]
-    [field: Tooltip("Variation du multiplicateur du combo.")]
-    public float ComboMultiplier { get; private set; }
-    
     private const string DashDistanceName = "Dash Distance";
     private const string DashAttackRadiusName = "Attack Range";
     private const string DashSpeedName = "Speed";
+    private const string MaxStaminaName = "Max Stamina";
+    private const string RefillTimeName = "Stamina Regen";
+    private const string RefillPushName = "Push Stamina";
+    private const string RefillKillName = "Kill Stamina";
     private const string PushForceName = "Strenght";
-    private const string ComboMultiplierName = "Combo Multiplier";
 
     public List<Tuple<string, float>> GetAllAugmentFromDelta()
     {
-        List<Tuple<string, float>> delta = new List<Tuple<string, float>>
+        return new List<Tuple<string, float>>
         {
-            new(DashDistanceName, DashMaxDistance), //still in game
-            new(DashAttackRadiusName, DashAttackRadius), //still in game
-            new(DashSpeedName, DashSpeed), //still in game
-            new(PushForceName, PushForce),  //still in game
+            new(DashDistanceName, DashMaxDistance),
+            new(DashAttackRadiusName, DashAttackRadius),
+            new(DashSpeedName, DashSpeed),
+            new(MaxStaminaName, MaxStamina),
+            new(RefillTimeName, RefillStaminaAmountByTime),
+            new(RefillPushName, RefillStaminaAmountByEnemyPushed),
+            new(RefillKillName, RefillStaminaAmountByEnemyKilled),
+            new(PushForceName, PushForce),
             new("Weight", Weight),
             new("Crit Chance", CriticalChance),
             new("Crit Damage", CriticalDamage),
-            new(ComboMultiplierName, ComboMultiplier) //still in game
         };
-        return delta;
     }
 
     public static AugmentDeltas operator +(AugmentDeltas a, AugmentDeltas b)
@@ -68,11 +85,14 @@ public struct AugmentDeltas
             DashMaxDistance = a.DashMaxDistance + b.DashMaxDistance,
             DashAttackRadius = a.DashAttackRadius + b.DashAttackRadius,
             DashSpeed = a.DashSpeed + b.DashSpeed,
+            MaxStamina = a.MaxStamina + b.MaxStamina,
+            RefillStaminaAmountByTime = a.RefillStaminaAmountByTime + b.RefillStaminaAmountByTime,
+            RefillStaminaAmountByEnemyPushed = a.RefillStaminaAmountByEnemyPushed + b.RefillStaminaAmountByEnemyPushed,
+            RefillStaminaAmountByEnemyKilled = a.RefillStaminaAmountByEnemyKilled + b.RefillStaminaAmountByEnemyKilled,
             PushForce = a.PushForce + b.PushForce,
             Weight = a.Weight + b.Weight,
             CriticalChance = a.CriticalChance + b.CriticalChance,
             CriticalDamage = a.CriticalDamage + b.CriticalDamage,
-            ComboMultiplier = a.ComboMultiplier + b.ComboMultiplier
         };
     }
 
@@ -83,28 +103,33 @@ public struct AugmentDeltas
 
         foreach (Tuple<string, float> delta in deltas)
         {
-            if (delta.Item2 == 0) continue;
+            if (Mathf.Approximately(delta.Item2, 0f)) continue;
 
             switch (delta.Item1)
             {
-                case DashDistanceName :
+                case DashDistanceName:
                     deltaTypes.Add(DeltaType.DashDistance);
                     break;
-                
-                case DashAttackRadiusName :
+                case DashAttackRadiusName:
                     deltaTypes.Add(DeltaType.DashRange);
                     break;
-                
-                case DashSpeedName :
+                case DashSpeedName:
                     deltaTypes.Add(DeltaType.DashSpeed);
                     break;
-                
-                case PushForceName :
-                    deltaTypes.Add(DeltaType.PushForce);
+                case MaxStaminaName:
+                    deltaTypes.Add(DeltaType.MaxStamina);
                     break;
-                
-                case ComboMultiplierName :
-                    deltaTypes.Add(DeltaType.ComboMultiplier);
+                case RefillTimeName:
+                    deltaTypes.Add(DeltaType.RefillStaminaByTime);
+                    break;
+                case RefillPushName:
+                    deltaTypes.Add(DeltaType.RefillStaminaByEnemyPushed);
+                    break;
+                case RefillKillName:
+                    deltaTypes.Add(DeltaType.RefillStaminaByEnemyKilled);
+                    break;
+                case PushForceName:
+                    deltaTypes.Add(DeltaType.PushForce);
                     break;
             }
         }
@@ -112,12 +137,31 @@ public struct AugmentDeltas
         return deltaTypes;
     }
     
+    public static string GetDeltaNameByType(DeltaType deltaType)
+    {
+        return deltaType switch
+        {
+            DeltaType.DashDistance => DashDistanceName,
+            DeltaType.DashRange => DashAttackRadiusName,
+            DeltaType.DashSpeed => DashSpeedName,
+            DeltaType.MaxStamina => MaxStaminaName,
+            DeltaType.RefillStaminaByTime => RefillTimeName,
+            DeltaType.RefillStaminaByEnemyPushed => RefillPushName,
+            DeltaType.RefillStaminaByEnemyKilled => RefillKillName,
+            DeltaType.PushForce => PushForceName,
+            _ => throw new ArgumentOutOfRangeException(nameof(deltaType), deltaType, null)
+        };
+    }
+
     public enum DeltaType
     {
         DashDistance,
         DashRange,
         DashSpeed,
+        MaxStamina,
+        RefillStaminaByTime,
+        RefillStaminaByEnemyPushed,
+        RefillStaminaByEnemyKilled,
         PushForce,
-        ComboMultiplier
     }
 }

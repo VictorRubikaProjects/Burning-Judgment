@@ -1,4 +1,5 @@
 using Cysharp.Threading.Tasks;
+using System.Threading;
 using UnityEngine;
 
 public class PlayerHitState : PlayerBaseState
@@ -9,6 +10,8 @@ public class PlayerHitState : PlayerBaseState
     
     private readonly AudioService m_audioService;
     private readonly FxService m_fxService;
+
+    private CancellationTokenSource m_cts;
 
     public PlayerHitState(PlayerCharacter owner, Animator animator, SO_PlayerStats playerStats)
         : base(owner, animator, playerStats, playerStats.HitAnimation)
@@ -21,6 +24,8 @@ public class PlayerHitState : PlayerBaseState
     {
         base.OnEnter();
 
+        m_cts = new CancellationTokenSource();
+
         m_isFinished = false;
 
         bool dealsDamage = m_owner.PendingHitDealsDamage;
@@ -31,6 +36,7 @@ public class PlayerHitState : PlayerBaseState
         StartKnockback(m_owner.PendingKnockbackDirection, m_owner.PendingKnockbackForce);
         
         m_owner.Chain.Reset();
+        m_owner.DoDamageImageAsync(0.1f, m_cts.Token).Forget();
     }
 
     public override void Update()
@@ -44,6 +50,9 @@ public class PlayerHitState : PlayerBaseState
     {
         base.OnExit();
         m_owner.KnockBack.Cancel();
+        m_cts.Cancel();
+        m_cts.Dispose();
+        m_cts = null;
     }
     
     public void Relaunch(Vector3 direction, float distance)

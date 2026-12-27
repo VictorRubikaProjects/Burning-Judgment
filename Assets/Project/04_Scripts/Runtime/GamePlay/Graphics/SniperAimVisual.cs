@@ -1,69 +1,110 @@
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 public class SniperAimVisual : MonoBehaviour
 {
-    [SerializeField] private LineRenderer m_line;
-    [SerializeField] private Color m_trackingColor = Color.yellow;
-    [SerializeField] private Color m_lockedColor = Color.red;
-    [SerializeField] private float m_blinkSpeed = 10f;
+    [SerializeField] private Transform shootPoint;
+    [SerializeField] private ParticleSystem mainPs;
+    [SerializeField] private ParticleSystem[] subsPs;
 
     private float m_range;
     private LayerMask m_blockMask;
-    private bool m_isLocked;
+    private float m_currentLength;
+    private int m_hideToken;
 
-    private void Awake()
-    {
-        m_line.useWorldSpace = true;
-        m_line.positionCount = 2;
-        Hide();
-    }
+    private const float Delay = 0.3f;
+
+    private void Awake() => Hide(hard: true);
 
     public void Configure(float range, LayerMask blockMask)
     {
         m_range = range;
         m_blockMask = blockMask;
+        m_currentLength = range;
     }
 
-    public void Show()
+    public void Show(float duration)
     {
-        SetLocked(false);
-        m_line.enabled = true;
+        m_hideToken++;
+        
+        transform.SetParent(shootPoint);
+        transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        
+        ConfigureParticleSystem(duration - Delay, m_currentLength);
     }
 
-    public void Hide() => m_line.enabled = false;
+    public void Hide(bool hard = true) => HideAsync(hard, ++m_hideToken).Forget();
 
-    public void SetLocked(bool locked)
+    private async UniTask HideAsync(bool hard, int token)
     {
-        m_isLocked = locked;
-        if (!locked)
+        if (mainPs == null) return;
+
+        transform.SetParent(null);
+        
+        if (hard)
         {
-            ApplyColor(m_trackingColor);
+            mainPs.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            return;
         }
+
+        mainPs.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+
+        await UniTask.WaitUntil(() => token != m_hideToken || mainPs == null || !mainPs.IsAlive(true));
     }
 
     public void UpdateAim(Vector3 origin, Vector3 forward)
     {
-        if (!m_line.enabled) return;
-
-        if (m_isLocked)
-        {
-            float t = Mathf.PingPong(Time.time * m_blinkSpeed, 1f);
-            ApplyColor(Color.Lerp(m_lockedColor, Color.white, t));
-        }
-
+        Vector3 dir = forward.normalized;
         float length = m_range;
-        if (Physics.Raycast(origin, forward, out RaycastHit hit, m_range, m_blockMask, QueryTriggerInteraction.Ignore))
+
+        if (Physics.Raycast(origin, dir, out RaycastHit hit, m_range, m_blockMask, QueryTriggerInteraction.Ignore))
         {
             length = hit.distance;
         }
 
-        m_line.SetPosition(0, origin);
-        m_line.SetPosition(1, origin + forward.normalized * length);
+        m_currentLength = length;
+        transform.position = origin;
+
+        ConfigureChildrenParticle(m_currentLength);
     }
 
-    private void ApplyColor(Color color)
+    private void ConfigureChildrenParticle(float size, float duration)
     {
-        m_line.startColor = color;
-        m_line.endColor = color;
+        if (subsPs == null) return;
+
+        foreach (var ps in subsPs)
+        {
+            if (ps == null) continue;
+
+            ParticleSystem.MainModule main = ps.main;
+            main.startSize3D = true;
+            main.startSizeY = size;
+            main.startLifetime = duration;
+        }
+    }
+
+    private void ConfigureChildrenParticle(float size)
+    {
+        if (subsPs == null) return;
+
+        foreach (var ps in subsPs)
+        {
+            if (ps == null) continue;
+
+            ParticleSystem.MainModule main = ps.main;
+            main.startSize3D = true;
+            main.startSizeY = size;
+        }
+    }
+
+    private void ConfigureParticleSystem(float duration, float size)
+    {
+        if (mainPs == null) return;
+
+        mainPs.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+        ConfigureChildrenParticle(size, duration);
+
+        mainPs.Play(true);
     }
 }

@@ -42,9 +42,11 @@ public class GameInitializer
         {
             await RegisterServices();
 
+            await m_audioService.SafeInitializeAudio();
+
             await m_sceneService.LoadSceneAsync(m_gameConfig.MenuScene.Name, setAsActiveScene: true);
-        
-            m_transitionService.ToggleLoadingScreen(on : false);
+
+            await m_transitionService.CircleTransitionFadeOut();
             
             IsInitialized = true;
         }
@@ -57,13 +59,13 @@ public class GameInitializer
 
     private void CreateServices()
     {
-        m_audioService = new AudioService(m_audioConfig);
+        m_saveService = new SaveService();
+
+        m_audioService = new AudioService(m_audioConfig, m_saveService);
         
         m_transitionService = new TransitionService(m_audioService);
         
         m_sceneService = new SceneService(m_gameConfig);
-        
-        m_saveService =  new SaveService();
         
         m_cameraService = new CameraService(m_gameConfig.CameraConfig);
 
