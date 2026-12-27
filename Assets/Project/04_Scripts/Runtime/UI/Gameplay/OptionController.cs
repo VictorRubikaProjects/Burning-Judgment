@@ -55,13 +55,11 @@ public class OptionController
         m_audioService = ServiceLocator.Get<AudioService>();
         m_saveService = ServiceLocator.Get<SaveService>();
         m_gameService = ServiceLocator.Get<GameService>();
-
     }
 
     public void Init()
     {
         BindUIEvents();
-        UpdateUIFromSave();
     }
 
     public void Clean()

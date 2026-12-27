@@ -21,19 +21,6 @@ public class SO_PlayerStats : SO_ActorsStats
         new Keyframe(1f, 1f, 0f, 0f)
     );
 
-    [field: Space, Header("Stamina (Empty Stamina Dash Multipliers)")]
-    [field: SerializeField, Range(0.05f, 2f)]
-    [field: Tooltip("Multiplicateur appliqué à DashSpeed lorsque la stamina est épuisée. 0.5 = moitié moins rapide.")]
-    public float EmptyStaminaDashSpeedMultiplier { get; private set; } = 0.5f;
-
-    [field: SerializeField, Range(0.05f, 2f)]
-    [field: Tooltip("Multiplicateur appliqué à DashMaxDistance lorsque la stamina est épuisée. 0.5 = moitié moins de distance.")]
-    public float EmptyStaminaDashDistanceMultiplier { get; private set; } = 0.5f;
-
-    [field: SerializeField, Range(0.1f, 5f)]
-    [field: Tooltip("Multiplicateur appliqué au délai/cooldown du dash lorsque la stamina est épuisée. 1 = neutre, 1.5 = +50% de délai.")]
-    public float EmptyStaminaDashCooldownMultiplier { get; private set; } = 1.5f;
-
     [field: Space, Header("Combat & Stats")]
     [field: SerializeField, Range(0f, 100f)]
     [field: Tooltip("Chance critique en pourcent.")]
@@ -135,39 +122,6 @@ public class SO_PlayerStats : SO_ActorsStats
     [field: SerializeField, Range(0f, 1f)]
     [field: Tooltip("Bonus de force en pourcentage ajouté par palier de chaîne. 15 = +15% de la force de base par chaîne (3 chaînes = +45%).")]
     public float ChainBonusPercent { get; private set; } = 0.25f;
-    
-    [field: Space, Header("Stamina")]
-    [field: SerializeField, Min(1)]
-    public int MaxStamina { get; private set; } = 4;
-
-    [field: SerializeField, Min(0.01f)]
-    [field: Tooltip("Coût d'un dash, en points de stamina.")]
-    public float DashStaminaCost { get; private set; } = 1f;
-
-    [field: SerializeField, Min(0f)]
-    [field: Tooltip("Points de stamina rechargés par seconde.")]
-    public float RefillStaminaAmountByTime { get; private set; } = 1f;
-
-    [field: SerializeField, Min(0f)]
-    [field: Tooltip("Points de stamina rechargés par kill.")]
-    public float RefillStaminaAmountByKill { get; private set; } = 1.5f;
-
-    [field: SerializeField, Min(0f)]
-    [field: Tooltip("Points de stamina rechargés par ennemi poussé.")]
-    public float RefillStaminaAmountByEnemyPushed { get; private set; } = 0.375f;
-    
-    [field: SerializeField, Range(0f, 1f)]
-    [field: Tooltip("Bonus de force en pourcentage ajouté par palier de chaîne. 15 = +15% de la force de base par chaîne (3 chaînes = +45%).")]
-    public float ChainBonusPercentStamina { get; private set; } = 0.25f;
-
-    public float GetEffectiveDashSpeed(bool hasStamina) =>
-        hasStamina ? DashSpeed : DashSpeed * EmptyStaminaDashSpeedMultiplier;
-
-    public float GetEffectiveDashMaxDistance(bool hasStamina) =>
-        hasStamina ? DashMaxDistance : DashMaxDistance * EmptyStaminaDashDistanceMultiplier;
-
-    public float GetEffectiveDashCooldown(float baseCooldown, bool hasStamina) =>
-        hasStamina ? baseCooldown : baseCooldown * EmptyStaminaDashCooldownMultiplier;
 
     public SO_PlayerStats CreateRuntimeCopy(in AugmentDeltas deltas)
     {
@@ -180,17 +134,10 @@ public class SO_PlayerStats : SO_ActorsStats
     private void Apply(in AugmentDeltas deltas)
     {
         DashMaxDistance = ApplyScaledClamp(DashMaxDistance, deltas.DashMaxDistance, 0.7f, 2.1f);
-        DashAttackRadius = ApplyScaledClamp(DashAttackRadius, deltas.DashAttackRadius, 0.6f, 1.8f);
+        DashAttackRadius = ApplyScaledClamp(DashAttackRadius, deltas.DashAttackRadius, 0.6f, 1.7f);
         DashSpeed = ApplyScaledClamp(DashSpeed, deltas.DashSpeed, 0.7f, 2.1f);
-
-        float scaledMaxStamina = ApplyScaledClamp(MaxStamina, deltas.MaxStamina, 0.5f, 2f);
-        MaxStamina = Mathf.Max(1, Mathf.RoundToInt(scaledMaxStamina));
-
-        RefillStaminaAmountByTime = ApplyScaledClamp(RefillStaminaAmountByTime, deltas.RefillStaminaAmountByTime, 0.5f, 1.8f);
-        RefillStaminaAmountByEnemyPushed = ApplyScaledClamp(RefillStaminaAmountByEnemyPushed, deltas.RefillStaminaAmountByEnemyPushed, 0.5f, 1.8f);
-        RefillStaminaAmountByKill = ApplyScaledClamp(RefillStaminaAmountByKill, deltas.RefillStaminaAmountByEnemyKilled, 0.5f, 1.9f);
-        
         PushForce = ApplyScaledClamp(PushForce, deltas.PushForce, 0.8f, 3f);
+        ComboMultiplier = ApplyScaledClamp(ComboMultiplier, deltas.ComboMultiplier, 1f, 4f);
     }
 
     private static float ApplyScaledClamp(float baseValue, float deltaPercent, float minFactor, float maxFactor)

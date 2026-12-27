@@ -27,7 +27,7 @@ public class PlayerFallState : PlayerBaseState
 
     private async UniTask FallAsync()
     {
-        await UniTask.Delay(TimeSpan.FromSeconds(1.5f));
+        await UniTask.Delay(TimeSpan.FromSeconds(1f));
         m_owner.Kill();
     }
 }

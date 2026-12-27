@@ -18,7 +18,6 @@ public class PlayerDashState : PlayerBaseState
 
     public bool IsFinished { get; private set; }
     public bool HasHit { get; private set; }
-    public bool IsExhaustedDash { get; private set; }
 
     public PlayerDashState(PlayerCharacter owner, Animator animator, SO_PlayerStats playerStats)
         : base(owner, animator, playerStats, playerStats.DashAnimation)
@@ -62,15 +61,7 @@ public class PlayerDashState : PlayerBaseState
         m_enterChainCount = m_owner.Chain.ChainCount;
         m_ctsDash = new CancellationTokenSource();
 
-        bool hasStamina = m_owner.StaminaComponent.TryDash();
-        IsExhaustedDash = !hasStamina;
-
-        float effectiveSpeed = m_stats.GetEffectiveDashSpeed(hasStamina);
-        float effectiveDistance = hasStamina
-            ? distance
-            : distance * m_stats.EmptyStaminaDashDistanceMultiplier;
-
-        RunDashAsync(direction, effectiveDistance, effectiveSpeed, m_ctsDash.Token).Forget();
+        RunDashAsync(direction, distance, m_ctsDash.Token).Forget();
     }
 
     private void StopDash(bool markFinished)
@@ -95,12 +86,13 @@ public class PlayerDashState : PlayerBaseState
         var sparkPrefab = m_fxService.ConfigVfx.GetVfxDashSparkByComboIndex(m_enterChainCount);
         m_fxService.StopEffect(m_owner.WeaponTransform, sparkPrefab);
     }
+    
 
-    private async UniTaskVoid RunDashAsync(Vector3 direction, float distance, float rawSpeed, CancellationToken token)
+    private async UniTaskVoid RunDashAsync(Vector3 direction, float distance, CancellationToken token)
     {
         if (token.IsCancellationRequested) return;
 
-        float speed = Mathf.Max(rawSpeed, MinSafeSpeed);
+        float speed = Mathf.Max(m_stats.DashSpeed, MinSafeSpeed);
         float safeDistance = Mathf.Max(distance, 0f);
         float duration = safeDistance / speed;
 
@@ -126,12 +118,8 @@ public class PlayerDashState : PlayerBaseState
 
     private void PlayDashVfx(float duration)
     {
-        if (!IsExhaustedDash)
-        {
-            m_fxService.PlayDashSparkEffect(m_owner.WeaponTransform, duration, m_enterChainCount);
-        }
-
-        m_fxService.PlayDashTrailEffect(m_owner.FeetTransform, duration, m_enterChainCount, 0.3f, false);
+        m_fxService.PlayDashSparkEffect(m_owner.WeaponTransform, duration, m_enterChainCount);
+        m_fxService.PlayDashTrailEffect(m_owner.FeetTransform, duration, m_enterChainCount,0.3f,false);
         m_fxService.PlayDashStartEffect(m_owner.TransformCache, duration);
     }
 
@@ -157,8 +145,10 @@ public class PlayerDashState : PlayerBaseState
 
     private void HandleDashStrike()
     {
+        
         if (HasHit || !m_owner.Dash.IsDashing) return;
 
+        
         float forceMultiplier = m_owner.Chain.GetForceMultiplier;
 
         StrikeResult resultAttack = m_owner.Controller.TryStrike(CreateAttackData(forceMultiplier), m_direction);
@@ -168,6 +158,7 @@ public class PlayerDashState : PlayerBaseState
 
         if (!resultAttack.Accepted && !resultStrike.Accepted) return;
 
+        
         HasHit = true;
 
         PlayAttackAnimation();
@@ -188,5 +179,6 @@ public class PlayerDashState : PlayerBaseState
         {
             StopDash(markFinished: true);
         }
+        
     }
 }

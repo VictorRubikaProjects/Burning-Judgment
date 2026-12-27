@@ -2,25 +2,21 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using Event_Bus;
+using PrimeTween;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 public class EnemyExpansionAttackState : EnemyBaseState
 {
-    private const float MinChargeDuration = 0.01f;
-    private const float ChargeCrossFadeDuration = 0.1f;
-    private const float MinDirectionDistance = 0.01f;
-    private const float VfxDestroyDelay = 1f;
-
-    public bool IsFinished { get; private set; }
-    public bool FinishedAttacking { get; private set; }
+    public bool IsFinished { get; private set; } = false;
 
     private readonly EnemyExpansion m_expansion;
     private readonly Collider[] m_strikeHits = new Collider[4];
 
     private CancellationTokenSource m_cts;
     private CameraService m_cameraService;
-    private ParticleSystem m_chargeVfx;
+    private Tween m_chargeTween;
+
+    private static readonly int m_idPropMaterialProgressionHash = Shader.PropertyToID("_Progression");
 
     public EnemyExpansionAttackState(EnemyExpansion owner) : base(owner)
     {
@@ -32,19 +28,16 @@ public class EnemyExpansionAttackState : EnemyBaseState
         base.OnEnter();
 
         IsFinished = false;
-        FinishedAttacking = false;
 
         m_cts = new CancellationTokenSource();
-
-        float safeDuration = Mathf.Max(MinChargeDuration, m_expansion.Stats.ChargeDuration);
-
+        
         if (Owner.Animator != null)
         {
-            Owner.Animator.speed = 1f / safeDuration;
-            Owner.Animator.CrossFadeInFixedTime(ChargeAttackHash, ChargeCrossFadeDuration);
+            Owner.Animator.speed = 1f / m_expansion.Stats.ChargeDuration;
+            Owner.Animator.CrossFadeInFixedTime(ChargeAttackHash, 0.1f);
         }
-
-        AttackAsync(safeDuration, m_cts.Token).Forget();
+        
+        AttackAsync(m_cts.Token).Forget();
     }
 
     public override void OnExit()
@@ -55,31 +48,31 @@ public class EnemyExpansionAttackState : EnemyBaseState
         m_cts?.Dispose();
         m_cts = null;
 
+        if (m_chargeTween.isAlive) m_chargeTween.Stop();
+        
         if (Owner.Animator != null)
         {
             Owner.Animator.speed = 1f;
         }
 
-        if (m_chargeVfx != null)
-        {
-            Object.Destroy(m_chargeVfx.gameObject, FinishedAttacking ? VfxDestroyDelay : 0);
-            m_chargeVfx = null;
-        }
+        m_expansion.MaterialChargeAttackInstance.SetFloat(m_idPropMaterialProgressionHash, 0f);
     }
 
-    private async UniTask AttackAsync(float duration, CancellationToken token)
+    private async UniTask AttackAsync(CancellationToken token)
     {
+        float duration = m_expansion.Stats.ChargeDuration;
+
         StartChargeFeedback(duration);
 
         bool canceled = await UniTask
             .Delay(
                 TimeSpan.FromSeconds(duration),
                 cancellationToken: token,
-                ignoreTimeScale: false)
+                ignoreTimeScale:false)
             .SuppressCancellationThrow();
 
         if (canceled) return;
-
+        
         if (Owner.Animator != null)
         {
             Owner.Animator.speed = 1f;
@@ -87,14 +80,13 @@ public class EnemyExpansionAttackState : EnemyBaseState
         }
 
         ExecuteStrike();
-        FinishedAttacking = true;
         IsFinished = true;
     }
 
     private void ExecuteStrike()
     {
         m_expansion.ConsumeAttackRequest();
-
+        
         Vector3 center = m_expansion.TransformCache.position;
 
         int count = Physics.OverlapSphereNonAlloc(
@@ -113,7 +105,7 @@ public class EnemyExpansionAttackState : EnemyBaseState
             offset.y = 0f;
             float distance = offset.magnitude;
 
-            Vector3 direction = distance > MinDirectionDistance
+            Vector3 direction = distance > 0.01f
                 ? offset / distance
                 : m_expansion.TransformCache.forward;
 
@@ -126,43 +118,20 @@ public class EnemyExpansionAttackState : EnemyBaseState
                 m_expansion.Stats.Destabilization,
                 m_expansion.TransformCache.position,
                 m_expansion.Stats.ComboPlayerDecrease));
+            
+            m_cameraService ??= ServiceLocator.Get<CameraService>();
+            m_cameraService.Shake();
 
-            break;
+            return;
         }
-
-        m_cameraService ??= ServiceLocator.Get<CameraService>();
-        m_cameraService?.Shake();
     }
 
     private void StartChargeFeedback(float duration)
     {
-        if (m_expansion.VfxAttack == null || m_expansion.FeetTransform == null)
-            return;
-
-        m_chargeVfx = Object.Instantiate(
-            m_expansion.VfxAttack,
-            m_expansion.FeetTransform.position,
-            Quaternion.identity
-        );
-
-        m_chargeVfx.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-
-        ConfigureChildParticle(m_chargeVfx, 0, duration);
-        ConfigureChildParticle(m_chargeVfx, 1, duration);
-
-        m_chargeVfx.Play(true);
-    }
-
-    private static void ConfigureChildParticle(ParticleSystem root, int childIndex, float targetDuration)
-    {
-        if (childIndex < 0 || childIndex >= root.transform.childCount)
-            return;
-
-        if (!root.transform.GetChild(childIndex).TryGetComponent(out ParticleSystem child))
-            return;
-
-        ParticleSystem.MainModule main = child.main;
-        main.duration = targetDuration;
-        main.startLifetime = targetDuration;
+        m_chargeTween = Tween.MaterialProperty(
+            m_expansion.MaterialChargeAttackInstance,
+            m_idPropMaterialProgressionHash,
+            1f,
+            duration);
     }
 }

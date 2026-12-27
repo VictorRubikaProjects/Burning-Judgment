@@ -1,10 +1,7 @@
 using System;
-using System.Threading;
 using Cysharp.Threading.Tasks;
 using Event_Bus;
-using PrimeTween;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class PlayerCharacter : Actor, IBounceable
 {
@@ -38,16 +35,11 @@ public class PlayerCharacter : Actor, IBounceable
     [SerializeField] private Transform weaponTransform;
     [SerializeField] private SpriteRenderer dashIndicatorSprite;
     [SerializeField] private RectTransform joystickRectT;
-    [field:SerializeField] public PlayerStaminaComponent StaminaComponent {get; private set;}
     [field: SerializeField] public DamagePopUp DamagePopUp { get; protected set; }
-    [SerializeField] private JumpAsync jumpAsync;
 
     [Header("Aspect")]
     [SerializeField] private Material playerMaterial;
     [SerializeField] private SkinnedMeshRenderer playerRenderer;
-    [field: SerializeField] public GameObject playerHud;
-    [SerializeField] private Image damageImage;
-    [SerializeField] private CanvasGroup glueAlpha;
 
     [Header("Config")]
     [SerializeField] private SO_PlayerStats baseStats;
@@ -78,8 +70,6 @@ public class PlayerCharacter : Actor, IBounceable
     
     public string CurrentStateName => m_stateMachine?.GetCurrentState()?.ToString() ?? "None";
 
-    public IState GetPlayerState() => m_stateMachine.GetCurrentState();
-
     private StateMachine m_stateMachine;
     private DashContext m_currentDashContext;
 
@@ -106,8 +96,6 @@ public class PlayerCharacter : Actor, IBounceable
     
     public int BounceCount { get; private set; }
 
-    private Tween m_tweenGlue;
-
     protected override void SetStability(float stability)
     {
         base.SetStability(stability);
@@ -131,7 +119,6 @@ public class PlayerCharacter : Actor, IBounceable
         base.Start();
         RegisterActorComponents();
         ServiceLocator.Get<CameraService>().AddTarget(transform, 1f);
-        damageImage.gameObject.SetActive(false);
     }
 
     private void OnEnable()
@@ -176,7 +163,6 @@ public class PlayerCharacter : Actor, IBounceable
     {
         base.OnDestroy();
         if (m_runtimeStats) Destroy(m_runtimeStats);
-        if (m_tweenGlue.isAlive) m_tweenGlue.Stop();
     }
 
     #endregion
@@ -196,8 +182,6 @@ public class PlayerCharacter : Actor, IBounceable
         m_runtimeStats = baseStats.CreateRuntimeCopy(deltas);
         
         SetStability(m_runtimeStats.Stability);
-        
-        StaminaComponent.Initialize(ActiveStats);
     }
 
     private void InitializeComponents()
@@ -253,7 +237,7 @@ public class PlayerCharacter : Actor, IBounceable
     private void HandleJoystickRelease(Vector2 dir, float ratio)
     {
         if (!CanAct()) return;
-        
+
         Vector3 moveDir = ToWorldDirection(in dir);
         
         float distance = ComputeDashDistance(ratio);
@@ -327,7 +311,6 @@ public class PlayerCharacter : Actor, IBounceable
     {
         if (m_isDead) return;
         m_isDead = true;
-        playerHud.SetActive(false);
         ServiceLocator.Get<CameraService>().RemoveTarget(transform);
         ServiceLocator.Get<GameService>().EndRun();
     }
@@ -414,46 +397,5 @@ public class PlayerCharacter : Actor, IBounceable
 
     #endregion
 
-    public async UniTask DoDamageImageAsync(float duration, CancellationToken cts)
-    {
-        damageImage.gameObject.SetActive(true);
 
-        try
-        {
-            await UniTask.Delay(TimeSpan.FromSeconds(duration),cancellationToken : cts);
-            damageImage.gameObject.SetActive(false);
-        }
-        catch(OperationCanceledException)
-        {
-            damageImage.gameObject.SetActive(false);
-        }
-    }
-
-    public void GlueUiEffect(bool enter)
-    {
-        if (m_tweenGlue.isAlive) m_tweenGlue.Stop();
-        float targetAlpha = enter ? 1 : 0;
-        float duration = 0.25f;
-        m_tweenGlue = Tween.Alpha(glueAlpha, targetAlpha, duration,Ease.OutExpo);
-    }
-
-    public async UniTask JumpAsync(CancellationToken cancellationToken = default)
-    {
-        if (jumpAsync == null) return;
-
-        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(
-            destroyCancellationToken,
-            cancellationToken);
-
-        try
-        {
-            await jumpAsync.ExecuteAsync(linkedCts.Token);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            jumpAsync.StopJump();
-            throw;
-        }
-        catch (OperationCanceledException) {}
-    }
 }

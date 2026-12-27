@@ -13,32 +13,29 @@ public class RewardTreasureUI : MonoBehaviour
     [SerializeField] private List<SO_Card> cards;
     [SerializeField] private SO_RarityDropTable dropTable;
     [SerializeField] private SO_CardThemeDatabase themeDatabase;
-
+    
     [Header("Prefabs")]
     [SerializeField] private CardUI cardUIPrefab;
-
+    
     [Header("Settings")]
     [SerializeField, Min(0)] private int numberCards = 2;
     [SerializeField, Min(0f)] private float spawnDuration = 0.45f;
     [SerializeField, Min(0f)] private float staggerDelay = 0.12f;
-    [SerializeField, Min(0f)] private float rewardGroupHideDuration = 0.25f;
-
+    
     [Header("References")]
     [SerializeField] private CanvasGroup backgroundCanvasGroup;
-    [SerializeField] private CanvasGroup rewardPartCanvasGroup;
     [SerializeField] private VerticalLayoutGroup layoutGroup;
 
     [Header("Externals Scripts")]
     [SerializeField] private LayoutStatsRewardUI layoutStatsRewardUI;
     [SerializeField] private AugmentSummaryUI augmentSummaryUI;
-
+    
     private AugmentService m_augmentService;
     private readonly List<CardUI> m_spawned = new();
 
     private CancellationTokenSource m_ctReward;
     private CancellationTokenSource m_animCts;
     private Tween m_backgroundTween;
-    private Tween m_rewardPartTween;
     private bool m_isChoosing;
 
     private void Awake()
@@ -74,13 +71,6 @@ public class RewardTreasureUI : MonoBehaviour
             cts?.Token ?? CancellationToken.None
         );
 
-        if (rewardPartCanvasGroup != null)
-        {
-            rewardPartCanvasGroup.alpha = 1f;
-            rewardPartCanvasGroup.interactable = true;
-            rewardPartCanvasGroup.blocksRaycasts = true;
-        }
-
         List<SO_Card> drawnCards = m_augmentService.DrawCards(cards, dropTable, numberCards);
 
         if (drawnCards == null || drawnCards.Count == 0)
@@ -104,11 +94,8 @@ public class RewardTreasureUI : MonoBehaviour
         }
 
         AnimateSpawnAsync(m_animCts.Token).Forget();
-
-        if (layoutStatsRewardUI != null)
-        {
-            layoutStatsRewardUI.Setup();
-        }
+        
+        layoutStatsRewardUI.Setup();
     }
 
     private void StopAnimations()
@@ -116,11 +103,6 @@ public class RewardTreasureUI : MonoBehaviour
         if (m_backgroundTween.isAlive)
         {
             m_backgroundTween.Stop();
-        }
-
-        if (m_rewardPartTween.isAlive)
-        {
-            m_rewardPartTween.Stop();
         }
 
         if (m_animCts != null)
@@ -131,11 +113,6 @@ public class RewardTreasureUI : MonoBehaviour
             }
             m_animCts.Dispose();
             m_animCts = null;
-        }
-
-        if (augmentSummaryUI != null)
-        {
-            augmentSummaryUI.StopTweens();
         }
     }
 
@@ -152,17 +129,10 @@ public class RewardTreasureUI : MonoBehaviour
         m_spawned.Clear();
     }
 
-    private void HandleCardChosen(CardUI clickedCard, SO_Card card)
-    {
-        HandleCardChosenAsync(clickedCard, card).Forget();
-    }
-
-    private async UniTaskVoid HandleCardChosenAsync(CardUI clickedCard, SO_Card card)
+    private async void HandleCardChosen(CardUI clickedCard, SO_Card card)
     {
         if (m_isChoosing || this == null) return;
         m_isChoosing = true;
-
-        CancellationToken token = m_animCts?.Token ?? this.GetCancellationTokenOnDestroy();
 
         List<UniTask> tasks = new(m_spawned.Count);
 
@@ -171,68 +141,45 @@ public class RewardTreasureUI : MonoBehaviour
             if (spawned == null) continue;
             spawned.SetInteractable(false);
 
-            tasks.Add(spawned == clickedCard
-                ? spawned.PlaySelectAnimationAsync()
-                : spawned.PlayNonSelectAnimationAsync());
+            if (spawned == clickedCard)
+            {
+                tasks.Add(spawned.PlaySelectAnimationAsync());
+            }
+            else
+            {
+                tasks.Add(spawned.PlayNonSelectAnimationAsync());
+            }
         }
 
         try
         {
             await UniTask.WhenAll(tasks);
-            await UniTask.Delay(TimeSpan.FromSeconds(0.25f), cancellationToken: token);
-
-            if (this == null) return;
-
-            m_augmentService.AddCard(card);
-
-            if (rewardPartCanvasGroup != null)
-            {
-                rewardPartCanvasGroup.interactable = false;
-                rewardPartCanvasGroup.blocksRaycasts = false;
-
-                if (rewardGroupHideDuration > 0f)
-                {
-                    m_rewardPartTween = Tween.Alpha(rewardPartCanvasGroup, 0f, rewardGroupHideDuration, Ease.InQuad);
-                    await m_rewardPartTween.ToUniTask(cancellationToken: token);
-                }
-                else
-                {
-                    rewardPartCanvasGroup.alpha = 0f;
-                }
-            }
-
-            if (this == null) return;
-
-            if (augmentSummaryUI != null)
-            {
-                augmentSummaryUI.gameObject.SetActive(true);
-                augmentSummaryUI.Setup(card);
-
-                await augmentSummaryUI.PlayAppearAsync(token);
-                await augmentSummaryUI.HandleAugmentsIconAnimationAsync(card, token);
-                await augmentSummaryUI.PlayDisappearAsync(token);
-
-                if (this != null && augmentSummaryUI != null)
-                {
-                    augmentSummaryUI.gameObject.SetActive(false);
-                }
-            }
-
-            if (this == null) return;
-
-            Tween alphaTween = Tween.Alpha(backgroundCanvasGroup, 0f, 0.25f);
-
-            await alphaTween.ToUniTask(cancellationToken: m_ctReward.Token);
-
-            if (m_ctReward is { IsCancellationRequested: false })
-            {
-                m_ctReward.Cancel();
-            }
-
-            
+            await UniTask.Delay(TimeSpan.FromSeconds(0.25f), cancellationToken: this.GetCancellationTokenOnDestroy());
         }
-        catch (OperationCanceledException) {}
-       
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (this == null) return;
+
+        m_augmentService.AddCard(card);
+        
+        layoutStatsRewardUI.gameObject.SetActive(false);
+        augmentSummaryUI.gameObject.SetActive(true);
+        
+        augmentSummaryUI.Setup(card);
+
+        await augmentSummaryUI.HandleAugmentsIconAnimationAsync(data: card);
+        
+        augmentSummaryUI.gameObject.SetActive(false);
+        
+        if (m_ctReward is { IsCancellationRequested: false })
+        {
+            m_ctReward.Cancel();
+        }
+        
+        
     }
 
     private async UniTaskVoid AnimateSpawnAsync(CancellationToken token)
@@ -245,11 +192,8 @@ public class RewardTreasureUI : MonoBehaviour
 
                 CardUI card = m_spawned[i];
                 if (card == null) continue;
-                
-                SO_Card cardData = card.CardData;
-                if (cardData == null) continue;
-                
-                card.FlipAndRevealAsync(spawnDuration, cardData.Rarity, token).Forget();
+
+                card.FlipAndRevealAsync(spawnDuration, token).Forget();
 
                 if (staggerDelay > 0f && i < m_spawned.Count - 1)
                 {
@@ -259,6 +203,7 @@ public class RewardTreasureUI : MonoBehaviour
         }
         catch (OperationCanceledException)
         {
+            
         }
     }
 }

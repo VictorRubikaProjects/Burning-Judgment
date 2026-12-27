@@ -5,7 +5,6 @@ using UnityEngine;
 public class EnemySystem
 {
     public SO_ConfigRound ConfigCurrentRound => m_configCurrentRound;
-    public EnemyScaling Scaling { get; } = new();
 
     private readonly List<EnemyBase> m_aliveEnemies = new();
     private readonly List<StrikeableSpawnerEnemy> m_aliveSpawner = new();
@@ -19,19 +18,11 @@ public class EnemySystem
     private EventBinding<SpawnerDiedEvent> m_eventBindingSpawnerDied;
 
     private readonly AudioService m_audioService;
-    private readonly GameService m_gameService;
 
-    public EnemySystem(SO_EntityPooling entityPoolingData, GameService service)
+    public EnemySystem(SO_EntityPooling entityPoolingData)
     {
         m_entityPooling = entityPoolingData;
         m_audioService = ServiceLocator.Get<AudioService>();
-        m_gameService = service;
-    }
-
-    public void Reset()
-    {
-        m_aliveEnemies.Clear();
-        m_aliveSpawner.Clear();
     }
 
     public void Initialize()
@@ -55,14 +46,12 @@ public class EnemySystem
         EventBus<EnemySpawnedEvent>.Unregister(m_eventBindingEnemySpawned);
         EventBus<SpawnerSpawnedEvent>.Unregister(m_eventBindingSpawnerSpawned);
         EventBus<SpawnerDiedEvent>.Unregister(m_eventBindingSpawnerDied);
-        Scaling.Clear();
     }
 
     public List<EnemyBase> SetupFloor(PlayerCharacter player)
     {
         m_aliveEnemies.Clear();
         m_aliveSpawner.RemoveAll(spawner => spawner == null);
-        Scaling.SetFloor(m_gameService.CurrentFloor);
 
         List<EnemyBase> enemyBases = m_configCurrentRound.RoundData.GetRandomEnemyTeam().TeamEnemies;
         int spawnCount = m_configCurrentRound.EnemySpawnPositionsCount;
@@ -133,14 +122,12 @@ public class EnemySystem
         m_aliveEnemies.RemoveAll(enemy => enemy == null);
         m_aliveSpawner.RemoveAll(spawner => spawner == null);
 
-        bool canSendEventFloorCleared = m_gameService.CurrentGameState is (GameService.GameState.GameplayStarted);
-
-        if (m_aliveEnemies.Count == 0 && m_aliveSpawner.Count == 0 && canSendEventFloorCleared)
+        if (m_aliveEnemies.Count == 0 && m_aliveSpawner.Count == 0)
         {
             EventBus<FloorClearedEvent>.Raise(new FloorClearedEvent());
             m_audioService.PlaySfx(m_audioService.Bank.RoundWonEvent);
         }
     }
 
-    public void SetupRound() => m_configCurrentRound = m_entityPooling.GetRandomRound(m_gameService.CurrentFloor);
+    public void SetupRound() => m_configCurrentRound = m_entityPooling.GetRandomRound();
 }

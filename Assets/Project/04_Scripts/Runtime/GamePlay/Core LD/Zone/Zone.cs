@@ -5,19 +5,19 @@ public abstract class Zone : MonoBehaviour
 {
     [SerializeField] private ZoneType m_zoneType = ZoneType.None;
 
-    private readonly Dictionary<Actor, int> m_contactCounts = new();
+    private readonly HashSet<Actor> m_actorsInZone = new();
 
     public ZoneType Type => m_zoneType;
-    protected IReadOnlyCollection<Actor> ActorsInZone => m_contactCounts.Keys;
+    protected IReadOnlyCollection<Actor> ActorsInZone => m_actorsInZone;
 
     protected virtual void OnDisable()
     {
-        if (m_contactCounts.Count == 0) return;
+        if (m_actorsInZone.Count == 0) return;
 
-        List<Actor> actorsSnapshot = new(m_contactCounts.Keys);
+        List<Actor> actorsSnapshot = new(m_actorsInZone);
         foreach (Actor actor in actorsSnapshot)
         {
-            ReleaseActor(actor);
+            HandleActorExit(actor);
         }
     }
 
@@ -35,33 +35,16 @@ public abstract class Zone : MonoBehaviour
 
     private void HandleActorEnter(Actor actor)
     {
-        if (m_contactCounts.TryGetValue(actor, out int count))
-        {
-            m_contactCounts[actor] = count + 1;
-            return;
-        }
+        if (!m_actorsInZone.Add(actor)) return;
 
-        m_contactCounts[actor] = 1;
         actor.AddZoneFlag(m_zoneType);
         Enter(actor);
     }
 
     private void HandleActorExit(Actor actor)
     {
-        if (!m_contactCounts.TryGetValue(actor, out int count)) return;
+        if (!m_actorsInZone.Remove(actor)) return;
 
-        if (count > 1)
-        {
-            m_contactCounts[actor] = count - 1;
-            return;
-        }
-
-        ReleaseActor(actor);
-    }
-
-    private void ReleaseActor(Actor actor)
-    {
-        m_contactCounts.Remove(actor);
         actor.RemoveZoneFlag(m_zoneType);
         Exit(actor);
     }

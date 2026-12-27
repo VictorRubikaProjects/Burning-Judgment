@@ -1,6 +1,5 @@
 using Cysharp.Threading.Tasks;
 using Event_Bus;
-using System.Threading;
 using UnityEngine;
 
 public class EnemyHitState : EnemyBaseState
@@ -11,8 +10,6 @@ public class EnemyHitState : EnemyBaseState
     private readonly FxService m_fxService;
     
     private readonly Collider[] m_strikeHits = new Collider[30];
-
-    private CancellationTokenSource m_cts;
 
     public EnemyHitState(EnemyBase owner) : base(owner)
     {
@@ -29,11 +26,7 @@ public class EnemyHitState : EnemyBaseState
         Owner.ConsumeHitRequest();
 
         if (dealsDamage) Owner.HitGate.TakeDamage();
-
-        m_cts = new CancellationTokenSource();
-
-        Owner.SwitchToDamagedMaterial(0.1f, m_cts.Token).Forget();
-
+        
         StartKnockback(Owner.PendingKnockbackDirection, Owner.PendingKnockbackForce);
         
         m_fxService.PlayEjectionEffect(Owner.TransformCache, Owner.StatsBase.HitDuration);
@@ -45,9 +38,6 @@ public class EnemyHitState : EnemyBaseState
     {
         base.OnExit();
         Owner.KnockBack.Cancel();
-        m_cts.Cancel();
-        m_cts.Dispose();
-        m_cts = null;
     }
 
     public override void Update()
