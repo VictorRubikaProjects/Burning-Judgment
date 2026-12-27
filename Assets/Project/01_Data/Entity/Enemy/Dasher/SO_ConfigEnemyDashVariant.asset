@@ -63,8 +63,12 @@ MonoBehaviour:
     m_Bits: 64
   <SightHeight>k__BackingField: 0.5
   <ComboPlayerDecrease>k__BackingField: 0.5
+  <MaxSpeedMultiplier>k__BackingField: 1.5
+  <MaxRotationSpeedMultiplier>k__BackingField: 1.5
+  <ScaleCoefficient>k__BackingField: 0.02
+  <ScaleExponent>k__BackingField: 1.5
   <LockTime>k__BackingField: 0.25
-  <LockToDashDelay>k__BackingField: 0.5
+  <LockToDashDelay>k__BackingField: 0.4
   <DashDistance>k__BackingField: 6
   <DashDuration>k__BackingField: 0.25
   <DashCurve>k__BackingField:
@@ -97,3 +101,8 @@ MonoBehaviour:
     m_Bits: 128
   <StrikeRadius>k__BackingField: 1
   <StrikeForwardOffset>k__BackingField: 0.5
+  <MinLockTime>k__BackingField: 0.25
+  <MinLockToDashDelay>k__BackingField: 0.4
+  <MinDashDuration>k__BackingField: 0.15
+  <MinDashCooldown>k__BackingField: 0.75
+  <MaxDashDistance>k__BackingField: 5

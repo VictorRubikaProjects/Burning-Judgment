@@ -63,6 +63,10 @@ MonoBehaviour:
     m_Bits: 64
   <SightHeight>k__BackingField: 0.5
   <ComboPlayerDecrease>k__BackingField: 0.5
+  <MaxSpeedMultiplier>k__BackingField: 1.5
+  <MaxRotationSpeedMultiplier>k__BackingField: 1.5
+  <ScaleCoefficient>k__BackingField: 0.02
+  <ScaleExponent>k__BackingField: 1.5
   <ChargeDuration>k__BackingField: 1.25
   <AttackCooldown>k__BackingField: 2
   <AttackRadius>k__BackingField: 6.75
@@ -93,3 +97,6 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  <MinChargeDuration>k__BackingField: 1.25
+  <MinAttackCooldown>k__BackingField: 0.5
+  <MaxAttackRadius>k__BackingField: 6.75
