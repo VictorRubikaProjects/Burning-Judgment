@@ -69,9 +69,52 @@ public class OptionController
         UnbindUIEvents();
     }
 
+    public bool IsOpen => m_isOpen;
+
+    public void SetOpenInstant(bool open, bool notifyGameService = false)
+    {
+        if (m_optionTween.isAlive)
+            m_optionTween.Stop();
+
+        m_isOpen = open;
+
+        if (open)
+        {
+            if (notifyGameService)
+                m_gameService?.TogglePause();
+
+            UpdateUIFromSave();
+
+            if (m_optionPanel != null)
+            {
+                m_optionPanel.alpha = 1f;
+                m_optionPanel.blocksRaycasts = true;
+                m_optionPanel.interactable = true;
+            }
+
+            if (m_pauseTime) Time.timeScale = 0f;
+        }
+        else
+        {
+            if (notifyGameService)
+                m_gameService?.TogglePause();
+
+            SaveSettings();
+
+            if (m_optionPanel != null)
+            {
+                m_optionPanel.alpha = 0f;
+                m_optionPanel.blocksRaycasts = false;
+                m_optionPanel.interactable = false;
+            }
+
+            if (m_pauseTime) Time.timeScale = 1f;
+        }
+    }
+
+
     private void ToggleOption()
     {
-        // Joue le son du clic de bouton UI
         PlayButtonSound();
 
         if (m_optionTween.isAlive)

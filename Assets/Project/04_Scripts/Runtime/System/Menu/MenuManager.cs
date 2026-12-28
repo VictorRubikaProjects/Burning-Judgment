@@ -1,3 +1,4 @@
+using System.Threading;
 using Cysharp.Threading.Tasks;
 using PrimeTween;
 using UnityEngine;
@@ -33,7 +34,7 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private float offScreenMargin = 50f;
     [SerializeField] private Ease slideEase = Ease.OutCubic;
     [SerializeField] private JumpAsync jumpAsync;
-    
+
     [Header("Discovery")]
     [SerializeField] private DiscoveryCard discoveryCard;
     [SerializeField] private Button discoveryButton;
@@ -41,28 +42,33 @@ public class MenuManager : MonoBehaviour
 
     private SceneService m_sceneService;
     private AudioService m_audioService;
+    private TransitionService m_transitionService;
 
     private OptionController m_optionController;
+
+    private bool m_isTransitioning;
+    private CancellationTokenSource m_transitionCts;
 
     private void Awake()
     {
         m_sceneService = ServiceLocator.Get<SceneService>();
         m_audioService = ServiceLocator.Get<AudioService>();
+        m_transitionService = ServiceLocator.Get<TransitionService>();
 
         ServiceLocator.Get<GameService>().ChangeState(GameService.GameState.Menu);
 
         playButton.onClick.AddListener(LoadGame);
-        settingsButton.onClick.AddListener(OpenSettings);
-        creditsButton.onClick.AddListener(OpenCredits);
-        
+        settingsButton.onClick.AddListener(() => OpenSettingsAsync().Forget());
+        creditsButton.onClick.AddListener(() => OpenCreditsAsync().Forget());
+
         if (discoveryButton != null)
         {
-            discoveryButton.onClick.AddListener(OpenDiscovery);
+            discoveryButton.onClick.AddListener(() => OpenDiscoveryAsync().Forget());
         }
 
         if (closeDiscoveryButton != null)
         {
-            closeDiscoveryButton.onClick.AddListener(CloseDiscovery);
+            closeDiscoveryButton.onClick.AddListener(() => CloseDiscoveryAsync().Forget());
         }
 
         if (discoveryCard != null)
@@ -72,31 +78,40 @@ public class MenuManager : MonoBehaviour
 
         if (closeCreditsButton != null)
         {
-            closeCreditsButton.onClick.AddListener(CloseCredits);
+            closeCreditsButton.onClick.AddListener(() => CloseCreditsAsync().Forget());
         }
 
         if (closeSettingsButton != null)
         {
-            closeSettingsButton.onClick.AddListener(CloseSettings);
+            closeSettingsButton.onClick.AddListener(() => CloseSettingsAsync().Forget());
         }
 
         m_optionController = new OptionController(
-            optionButtons,
-            optionCanvasGroup,
-            sfxSlider,
-            musicSlider,
-            toggleStick,
-            pauseTime: false);
+        System.Array.Empty<Button>(), //secu pour null ref
+        optionCanvasGroup,
+        sfxSlider,
+        musicSlider,
+        toggleStick,
+        pauseTime: false);
+
+        m_optionController.Init();
+        m_optionController.SetOpenInstant(false, notifyGameService: false);
+
 
         m_optionController.Init();
 
+        SetCanvasGroupState(optionCanvasGroup, isOpen: false);
+
         SetupCreditsPanel(false, instantaneous: true);
+
 
         PlayIntroAnimation();
     }
 
     private void OnDestroy()
     {
+        m_transitionCts?.Cancel();
+        m_transitionCts?.Dispose();
         m_optionController.Clean();
     }
 
@@ -123,43 +138,65 @@ public class MenuManager : MonoBehaviour
 
     private async UniTask LoadGameAsync()
     {
-        await jumpAsync.ExecuteAsync();
+        if (m_isTransitioning) return;
+
+        m_isTransitioning = true;
         SetButtonsInteractivity(false);
+
+        await jumpAsync.ExecuteAsync();
         ServiceLocator.Get<GameService>().StartGame().Forget();
     }
 
-    private void OpenSettings()
+
+    private async UniTask OpenSettingsAsync()
     {
-        if (menuPanel != null)
+        PlayUiButtonSound();
+
+        await RunPanelTransitionAsync(() =>
         {
-            menuPanel.SetActive(false);
-        }
+            if (menuPanel != null)
+            {
+                menuPanel.SetActive(false);
+            }
 
-        optionCanvasGroup.alpha = 1f;
-        optionCanvasGroup.interactable = true;
-        optionCanvasGroup.blocksRaycasts = true;
+            m_optionController.SetOpenInstant(true, notifyGameService: false);
+        });
     }
 
-    public void CloseSettings()
-    {
-        optionCanvasGroup.alpha = 0f;
-        optionCanvasGroup.interactable = false;
-        optionCanvasGroup.blocksRaycasts = false;
+    public void CloseSettings() => CloseSettingsAsync().Forget();
 
-        if (menuPanel != null)
+    public async UniTask CloseSettingsAsync()
+    {
+        PlayUiButtonSound();
+
+        await RunPanelTransitionAsync(() =>
         {
-            menuPanel.SetActive(true);
+            m_optionController.SetOpenInstant(false, notifyGameService: false);
+
+            if (menuPanel != null)
+            {
+                menuPanel.SetActive(true);
+            }
+        });
+    }
+
+    private void PlayUiButtonSound()
+    {
+        if (m_audioService != null && m_audioService.Bank != null)
+        {
+            m_audioService.PlaySfx(m_audioService.Bank.UIButtonEvent);
         }
     }
 
-    private void OpenCredits()
+
+    private async UniTask OpenCreditsAsync()
     {
-        SetupCreditsPanel(true, instantaneous: false);
+        await RunPanelTransitionAsync(() => SetupCreditsPanel(true, instantaneous: true));
     }
 
-    private void CloseCredits()
+    private async UniTask CloseCreditsAsync()
     {
-        SetupCreditsPanel(false, instantaneous: false);
+        await RunPanelTransitionAsync(() => SetupCreditsPanel(false, instantaneous: true));
     }
 
     private void SetupCreditsPanel(bool isOpen, bool instantaneous)
@@ -183,36 +220,95 @@ public class MenuManager : MonoBehaviour
     }
 
 
+    private async UniTask OpenDiscoveryAsync()
+    {
+        await RunPanelTransitionAsync(() =>
+        {
+            if (menuPanel != null)
+            {
+                menuPanel.SetActive(false);
+            }
+
+            if (discoveryCard != null)
+            {
+                discoveryCard.SetPanelOpen(true, instantaneous: true);
+            }
+        });
+    }
+
+    private async UniTask CloseDiscoveryAsync()
+    {
+        await RunPanelTransitionAsync(() =>
+        {
+            if (discoveryCard != null)
+            {
+                discoveryCard.SetPanelOpen(false, instantaneous: true);
+            }
+
+            if (menuPanel != null)
+            {
+                menuPanel.SetActive(true);
+            }
+        });
+    }
+
+
+    private async UniTask RunPanelTransitionAsync(System.Action swapPanelAction)
+    {
+        if (m_isTransitioning) return;
+
+        m_isTransitioning = true;
+        SetButtonsInteractivity(false);
+
+        CancellationToken token = ResetTransitionToken();
+
+        try
+        {
+            if (m_transitionService != null)
+            {
+                await m_transitionService.CircleTransitionFadeIn().AttachExternalCancellation(token);
+            }
+
+            swapPanelAction?.Invoke();
+
+            if (m_transitionService != null)
+            {
+                await m_transitionService.CircleTransitionFadeOut().AttachExternalCancellation(token);
+            }
+        }
+        finally
+        {
+            m_isTransitioning = false;
+            SetButtonsInteractivity(true);
+        }
+    }
+
+    private static void SetCanvasGroupState(CanvasGroup group, bool isOpen)
+    {
+        if (group == null) return;
+
+        group.alpha = isOpen ? 1f : 0f;
+        group.interactable = isOpen;
+        group.blocksRaycasts = isOpen;
+    }
+
     private void SetButtonsInteractivity(bool state)
     {
         playButton.interactable = state;
         settingsButton.interactable = state;
         creditsButton.interactable = state;
-    }
 
-    private void OpenDiscovery()
-    {
-        if (menuPanel != null)
+        if (discoveryButton != null)
         {
-            menuPanel.SetActive(false);
-        }
-
-        if (discoveryCard != null)
-        {
-            discoveryCard.SetPanelOpen(true, instantaneous: false);
+            discoveryButton.interactable = state;
         }
     }
 
-    private void CloseDiscovery()
+    private CancellationToken ResetTransitionToken()
     {
-        if (discoveryCard != null)
-        {
-            discoveryCard.SetPanelOpen(false, instantaneous: false);
-        }
-
-        if (menuPanel != null)
-        {
-            menuPanel.SetActive(true);
-        }
+        m_transitionCts?.Cancel();
+        m_transitionCts?.Dispose();
+        m_transitionCts = new CancellationTokenSource();
+        return m_transitionCts.Token;
     }
 }
