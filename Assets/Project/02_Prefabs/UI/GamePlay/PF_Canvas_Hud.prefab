@@ -282,6 +282,10 @@ MonoBehaviour:
   appearOffset: {x: 0, y: -30}
   appearEase: 9
   moveEase: 9
+  sfxLeft: {fileID: 7847909749614675408}
+  sfxRight: {fileID: 4361640358348357687}
+  volumeLeft: {fileID: 2995177962537355159}
+  volumeRight: {fileID: 8790968089833964144}
 --- !u!223 &234158369408530662
 Canvas:
   m_ObjectHideFlags: 0
@@ -1472,6 +1476,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 7664433541413797504, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
   m_PrefabInstance: {fileID: 8901855266503059060}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2995177962537355159 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5915685160350966243, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
+  m_PrefabInstance: {fileID: 8901855266503059060}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!114 &3427639115273419389 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6059828242024619017, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
@@ -1483,6 +1498,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
+--- !u!114 &4361640358348357687 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5120055112660051523, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
+  m_PrefabInstance: {fileID: 8901855266503059060}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!114 &5628369153689552671 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3860224657637794155, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
@@ -1510,3 +1536,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
+--- !u!114 &7847909749614675408 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1684590787062490020, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
+  m_PrefabInstance: {fileID: 8901855266503059060}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!114 &8790968089833964144 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 177457697187423236, guid: ebef185ba0c75004cb3e8f3d6cd0ea86, type: 3}
+  m_PrefabInstance: {fileID: 8901855266503059060}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image

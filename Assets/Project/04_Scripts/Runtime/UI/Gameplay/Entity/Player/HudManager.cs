@@ -50,6 +50,12 @@ public class HudManager : MonoBehaviour
     [SerializeField] private Ease appearEase = Ease.OutCubic;
     [SerializeField] private Ease moveEase = Ease.OutCubic;
 
+    [Header("Settings")]
+    [SerializeField] private Image sfxLeft;
+    [SerializeField] private Image sfxRight;
+    [SerializeField] private Image volumeLeft;
+    [SerializeField] private Image volumeRight;
+
     private OptionController m_optionController;
 
     private EventBinding<PlayerComboEvent> m_eventBindingCombo;
@@ -82,6 +88,10 @@ public class HudManager : MonoBehaviour
             optionCanvasGroup,
             sfxSlider,
             musicSlider,
+            sfxLeft,
+            sfxRight,
+            volumeLeft,
+            volumeRight,
             toggleStick);
 
         m_optionController.Init();

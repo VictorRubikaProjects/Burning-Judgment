@@ -40,6 +40,12 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private Button discoveryButton;
     [SerializeField] private Button closeDiscoveryButton;
 
+    [Header("Settings")]
+    [SerializeField] private Image sfxLeft;
+    [SerializeField] private Image sfxRight;
+    [SerializeField] private Image volumeLeft;
+    [SerializeField] private Image volumeRight;
+
     private SceneService m_sceneService;
     private AudioService m_audioService;
     private TransitionService m_transitionService;
@@ -91,6 +97,10 @@ public class MenuManager : MonoBehaviour
         optionCanvasGroup,
         sfxSlider,
         musicSlider,
+        sfxLeft,
+        sfxRight,
+        volumeLeft,
+        volumeRight,
         toggleStick,
         pauseTime: false);
 

@@ -1,5 +1,5 @@
 using Cysharp.Threading.Tasks;
-using FMODUnity; 
+using FMODUnity;
 using UnityEngine;
 using UnityEngine.UI;
 using PrimeTween;
@@ -7,35 +7,44 @@ using PrimeTween;
 public class OptionController
 {
     private Button[] m_optionButtons;
-    
+
     private Slider m_sliderSfx;
     private Slider m_sliderMusic;
-    
+
+    private Image m_sfxLeftImage;
+    private Image m_sfxRightImage;
+    private Image m_musicLeftImage;
+    private Image m_musicRightImage;
+
     private CanvasGroup m_optionPanel;
-    
+
     private bool m_isOpen;
     private bool m_pauseTime;
 
     private float m_durationOptionTween = 0.3f;
-    
+
     Tween m_optionTween;
-    
+
     private AudioService m_audioService;
     private SaveService m_saveService;
     private GameService m_gameService;
-    
+
     private float m_lastSliderSoundTime;
     private float m_sliderSoundCooldown = 0.1f;
 
     private Toggle m_toggleDirectionStick;
 
     public OptionController(
-        Button[] optionButtons, 
+        Button[] optionButtons,
         CanvasGroup optionPanel,
         Slider sliderSfx,
-        Slider sliderMusic, 
+        Slider sliderMusic,
+        Image sfxLeftImage,
+        Image sfxRightImage,
+        Image musicLeftImage,
+        Image musicRightImage,
         Toggle toggleDirectionStick,
-        bool pauseTime = true, 
+        bool pauseTime = true,
         float startingAlpha = 0,
         EventReference uiButtonEvent = default,
         EventReference uiSliderEvent = default)
@@ -44,18 +53,22 @@ public class OptionController
         m_optionPanel = optionPanel;
         m_pauseTime = pauseTime;
         m_optionPanel.alpha = startingAlpha;
-        
+
         if (startingAlpha == 0) m_optionPanel.blocksRaycasts = false;
-        
+
         m_sliderSfx = sliderSfx;
         m_sliderMusic = sliderMusic;
 
+        m_sfxLeftImage = sfxLeftImage;
+        m_sfxRightImage = sfxRightImage;
+        m_musicLeftImage = musicLeftImage;
+        m_musicRightImage = musicRightImage;
+
         m_toggleDirectionStick = toggleDirectionStick;
-        
+
         m_audioService = ServiceLocator.Get<AudioService>();
         m_saveService = ServiceLocator.Get<SaveService>();
         m_gameService = ServiceLocator.Get<GameService>();
-
     }
 
     public void Init()
@@ -112,7 +125,6 @@ public class OptionController
         }
     }
 
-
     private void ToggleOption()
     {
         PlayButtonSound();
@@ -131,7 +143,7 @@ public class OptionController
     private void OpenOptions()
     {
         m_gameService.TogglePause();
-        
+
         UpdateUIFromSave();
 
         m_optionPanel.blocksRaycasts = true;
@@ -143,7 +155,7 @@ public class OptionController
     private void CloseOptions()
     {
         m_gameService.TogglePause();
-        
+
         SaveSettings();
 
         m_optionPanel.blocksRaycasts = false;
@@ -151,7 +163,7 @@ public class OptionController
 
         m_optionTween = Tween.Alpha(m_optionPanel, 0f, m_durationOptionTween, Ease.Linear, useUnscaledTime: true);
     }
-    
+
     private void UpdateUIFromSave()
     {
         if (m_saveService == null)
@@ -167,13 +179,26 @@ public class OptionController
 
         if (m_toggleDirectionStick)
             m_toggleDirectionStick.SetIsOnWithoutNotify(settings.IsInvertedStick);
+
+        UpdateVolumeImages(settings.SfxVolume, m_sfxLeftImage, m_sfxRightImage);
+        UpdateVolumeImages(settings.MusicVolume, m_musicLeftImage, m_musicRightImage);
     }
-    
+
+    private void UpdateVolumeImages(float value, Image leftImage, Image rightImage, float epsilon = 0.001f)
+    {
+        bool isMuted = value <= epsilon;
+
+        if (leftImage != null)
+            leftImage.color = isMuted ? Color.red : Color.white;
+
+        if (rightImage != null)
+            rightImage.color = isMuted ? Color.white : Color.green;
+    }
 
     private void OnMasterVolumeChanged(float value)
     {
-        PlaySliderSound(); 
-        
+        PlaySliderSound();
+
         if (m_saveService == null)
             return;
 
@@ -183,41 +208,43 @@ public class OptionController
 
     private void OnMusicVolumeChanged(float value)
     {
-        PlaySliderSound(); 
+        PlaySliderSound();
 
         if (m_saveService == null)
             return;
 
         m_saveService.Settings.MusicVolume = value;
         m_audioService.SetVolume(AudioService.BusEnum.MUSIC, value);
+        UpdateVolumeImages(value, m_musicLeftImage, m_musicRightImage);
     }
 
     private void OnSfxVolumeChanged(float value)
     {
-        PlaySliderSound(); 
+        PlaySliderSound();
 
         if (m_saveService == null)
             return;
 
         m_saveService.Settings.SfxVolume = value;
         m_audioService.SetVolume(AudioService.BusEnum.SFX, value);
+        UpdateVolumeImages(value, m_sfxLeftImage, m_sfxRightImage);
     }
-    
+
     private void PlayButtonSound() => m_audioService.PlaySfx(m_audioService.Bank.UIButtonEvent);
 
     private void PlaySliderSound()
     {
         if (!(Time.unscaledTime - m_lastSliderSoundTime >= m_sliderSoundCooldown)) return;
-        
+
         m_audioService.PlaySfx(m_audioService.Bank.UISliderEvent);
         m_lastSliderSoundTime = Time.unscaledTime;
     }
-    
+
     private void BindUIEvents()
     {
         foreach (Button button in m_optionButtons)
             button.onClick.AddListener(ToggleOption);
-        
+
         if (m_sliderSfx != null) m_sliderSfx.onValueChanged.AddListener(OnSfxVolumeChanged);
         if (m_sliderMusic != null) m_sliderMusic.onValueChanged.AddListener(OnMusicVolumeChanged);
 
@@ -236,15 +263,15 @@ public class OptionController
     {
         foreach (Button button in m_optionButtons)
             button.onClick.RemoveListener(ToggleOption);
-        
+
         if (m_sliderSfx != null) m_sliderSfx.onValueChanged.RemoveListener(OnSfxVolumeChanged);
         if (m_sliderMusic != null) m_sliderMusic.onValueChanged.RemoveListener(OnMusicVolumeChanged);
-        
+
         if (m_toggleDirectionStick != null)
         {
             m_toggleDirectionStick.onValueChanged.RemoveListener(OnToggleStickDirection);
         }
     }
-    
+
     private void SaveSettings() => m_saveService?.SaveSettings().Forget();
 }
