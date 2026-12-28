@@ -63,6 +63,10 @@ MonoBehaviour:
     m_Bits: 64
   <SightHeight>k__BackingField: 0.5
   <ComboPlayerDecrease>k__BackingField: 0.5
+  <MaxSpeedMultiplier>k__BackingField: 1.5
+  <MaxRotationSpeedMultiplier>k__BackingField: 1.5
+  <ScaleCoefficient>k__BackingField: 0.02
+  <ScaleExponent>k__BackingField: 1.5
   <ShotCooldown>k__BackingField: 2.5
   <ShotRange>k__BackingField: 16
   <TargetLayer>k__BackingField:
@@ -71,3 +75,6 @@ MonoBehaviour:
   <AimTrackingTime>k__BackingField: 0.5
   <AimFrozenTime>k__BackingField: 0.5
   <ConeAngle>k__BackingField: 30
+  <MinShotCooldown>k__BackingField: 1
+  <MinAimTrackingTime>k__BackingField: 0.5
+  <MinAimFrozenTime>k__BackingField: 0.5
