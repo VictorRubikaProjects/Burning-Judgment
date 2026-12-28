@@ -14,8 +14,8 @@ public class HudManager : MonoBehaviour
     {
         public RectTransform Rect;
         public CanvasGroup Group;
+        public Image Background;
         public TMP_Text Text;
-
         [NonSerialized] public Tween Fade;
         [NonSerialized] public Tween Move;
     }
@@ -36,7 +36,9 @@ public class HudManager : MonoBehaviour
     [SerializeField] private TMP_Text floorText;
 
     [Header("Combo")]
+    [SerializeField] private RectTransform comboPanel;
     [SerializeField] private CanvasGroup comboGroup;
+    [SerializeField] private Image comboBackground;
     [SerializeField] private TMP_Text comboText;
     [SerializeField] private DamagePanel[] damagePanels = new DamagePanel[3];
     [SerializeField, Min(0f)] private float hideDelay = 2f;
@@ -49,6 +51,12 @@ public class HudManager : MonoBehaviour
     [SerializeField] private Vector2 appearOffset = new(0f, -30f);
     [SerializeField] private Ease appearEase = Ease.OutCubic;
     [SerializeField] private Ease moveEase = Ease.OutCubic;
+    [SerializeField, Range(0f, 1f)] private float backgroundColorAlpha = 0.35f;
+
+    [Header("Combo Bump")]
+    [SerializeField, Min(1f)] private float bumpScale = 1.12f;
+    [SerializeField, Min(0f)] private float bumpDuration = 0.14f;
+    [SerializeField] private Ease bumpEase = Ease.OutBack;
 
     [Header("Settings")]
     [SerializeField] private Image sfxLeft;
@@ -68,12 +76,19 @@ public class HudManager : MonoBehaviour
     private Vector2[] m_slotPositions;
     private DamagePanel[] m_ordered;
     private Tween m_comboFade;
+    private Tween m_comboBump;
+    private Vector3 m_comboBaseScale = Vector3.one;
     private int m_damageCount;
     private float m_hideTimer;
     private bool m_isVisible;
 
     private void Awake()
     {
+        if (comboPanel != null)
+        {
+            m_comboBaseScale = comboPanel.localScale;
+        }
+
         m_slotPositions = new Vector2[damagePanels.Length];
         m_ordered = new DamagePanel[damagePanels.Length];
 
@@ -133,8 +148,8 @@ public class HudManager : MonoBehaviour
     private void OnShowCombo(PlayerComboEvent e)
     {
         m_sbCombo.Clear().Append(e.Combo);
-        comboText.text = m_sbCombo.ToString();
-        comboText.color = Color.white;//GetComboColor(e.Combo);
+        Color comboColor = GetComboColor(e.Combo);
+        ApplyPanelVisuals(comboBackground, comboText, m_sbCombo.ToString(), comboColor);
 
         if (comboGroup.alpha < 1f)
         {
@@ -142,20 +157,32 @@ public class HudManager : MonoBehaviour
             m_comboFade = Tween.Alpha(comboGroup, endValue: 1f, duration: appearDuration, ease: appearEase);
         }
 
+        PlayComboBump();
+
         m_isVisible = true;
         m_hideTimer = hideDelay;
     }
 
+    private void PlayComboBump()
+    {
+        if (comboPanel == null || bumpDuration <= 0f) return;
+
+        m_comboBump.Stop();
+        comboPanel.localScale = m_comboBaseScale * bumpScale;
+        m_comboBump = Tween.Scale(comboPanel, endValue: m_comboBaseScale, duration: bumpDuration, ease: bumpEase);
+    }
+
     private void OnEnemyPushed(EnemyPushedConfirmed e)
     {
-        int damage = (int)(e.Damage * 10);
+        int damage = Mathf.RoundToInt(e.Damage * 10f);
         string label = damage.ToString();
+        Color damageColor = GetColorByDamageApplied(damage);
         int last = m_ordered.Length - 1;
 
         if (m_damageCount < m_ordered.Length)
         {
             DamagePanel panel = m_ordered[m_damageCount];
-            panel.Text.text = label;
+            ApplyPanelVisuals(panel.Background, panel.Text, label, damageColor);
             PlayAppear(panel, m_slotPositions[m_damageCount]);
             m_damageCount++;
         }
@@ -170,13 +197,29 @@ public class HudManager : MonoBehaviour
             }
 
             m_ordered[last] = panel;
-            PlayRecycle(panel, label, m_slotPositions[last]);
+            PlayRecycle(panel, label, damageColor, m_slotPositions[last]);
         }
 
         if (!m_isVisible)
         {
             m_isVisible = true;
             m_hideTimer = hideDelay;
+        }
+    }
+
+    private void ApplyPanelVisuals(Image background, TMP_Text text, string label, Color color)
+    {
+        if (text != null)
+        {
+            text.text = label;
+            text.color = color;
+        }
+
+        if (background != null)
+        {
+            Color bgColor = color;
+            bgColor.a = backgroundColorAlpha;
+            background.color = bgColor;
         }
     }
 
@@ -198,7 +241,7 @@ public class HudManager : MonoBehaviour
         panel.Move = Tween.UIAnchoredPosition(panel.Rect, slotPosition, moveDuration, moveEase);
     }
 
-    private void PlayRecycle(DamagePanel panel, string label, Vector2 slotPosition)
+    private void PlayRecycle(DamagePanel panel, string label, Color color, Vector2 slotPosition)
     {
         panel.Fade.Stop();
         panel.Move.Stop();
@@ -206,7 +249,8 @@ public class HudManager : MonoBehaviour
         panel.Fade = Tween.Alpha(panel.Group, endValue: 0f, duration: disappearDuration, ease: Ease.Linear)
             .OnComplete(() =>
             {
-                panel.Text.text = label;
+                if (panel.Group == null || !m_isVisible) return;
+                ApplyPanelVisuals(panel.Background, panel.Text, label, color);
                 PlayAppear(panel, slotPosition);
             });
     }
@@ -231,6 +275,10 @@ public class HudManager : MonoBehaviour
         StopComboTweens();
 
         comboGroup.alpha = 0f;
+        if (comboPanel != null)
+        {
+            comboPanel.localScale = m_comboBaseScale;
+        }
 
         for (int i = 0; i < m_ordered.Length; i++)
         {
@@ -245,6 +293,7 @@ public class HudManager : MonoBehaviour
     private void StopComboTweens()
     {
         m_comboFade.Stop();
+        m_comboBump.Stop();
 
         foreach (DamagePanel panel in damagePanels)
         {
@@ -255,12 +304,26 @@ public class HudManager : MonoBehaviour
 
     private Color GetComboColor(int comboCount)
     {
+        if (hudConfig == null) return Color.white;
+
         var colors = hudConfig.comboColors;
         return comboCount switch
         {
             >= 15 => colors.tier3Color,
             >= 7 => colors.tier2Color,
             >= 3 => colors.tier1Color,
+            _ => colors.defaultColor
+        };
+    }
+
+    private Color GetColorByDamageApplied(int damage)
+    {
+        var colors = hudConfig.comboColors;
+        return damage switch
+        {
+            >= 150 => colors.tier3Color,
+            >= 70 => colors.tier2Color,
+            >= 30 => colors.tier1Color,
             _ => colors.defaultColor
         };
     }
