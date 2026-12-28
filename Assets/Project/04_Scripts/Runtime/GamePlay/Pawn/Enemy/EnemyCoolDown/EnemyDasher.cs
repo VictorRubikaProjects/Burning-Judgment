@@ -19,7 +19,7 @@ public class EnemyDasher : EnemyWithCooldown<SO_ConfigEnemyDash>
     {
         base.Awake();
         Dash = new DashComponent(this, Rigidbody, GroundCheck);
-        DashIndicator = new DashIndicatorComponent(this, spriteDash, 2f);
+        DashIndicator = new DashIndicatorComponent(this, spriteDash, 3f);
     }
 
     protected override void Start()
