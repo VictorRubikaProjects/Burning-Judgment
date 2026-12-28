@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using PrimeTween;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -23,6 +22,16 @@ public class RewardTreasureUI : MonoBehaviour
     [SerializeField, Min(0f)] private float staggerDelay = 0.12f;
     [SerializeField, Min(0f)] private float rewardGroupHideDuration = 0.25f;
 
+    [Header("Phase Announcer")]
+    [SerializeField] private Image augmentPhaseAnnoucerImage;
+    [SerializeField] private CanvasGroup phaseAnnouncerCanvasGroup;
+    [SerializeField] private Vector3 phaseAnnouncerStartLocalPos = new Vector3(0f, 600f, 0f);
+    [SerializeField] private float phaseAnnouncerDropDuration = 0.35f;
+    [SerializeField] private float phaseAnnouncerBumpScale = 1.08f;
+    [SerializeField] private float phaseAnnouncerBumpDuration = 0.12f;
+    [SerializeField] private float phaseAnnouncerHoldDuration = 0.5f;
+    [SerializeField] private float phaseAnnouncerFadeOutDuration = 0.25f;
+
     [Header("References")]
     [SerializeField] private CanvasGroup backgroundCanvasGroup;
     [SerializeField] private CanvasGroup rewardPartCanvasGroup;
@@ -39,6 +48,7 @@ public class RewardTreasureUI : MonoBehaviour
     private CancellationTokenSource m_animCts;
     private Tween m_backgroundTween;
     private Tween m_rewardPartTween;
+    private Sequence m_phaseAnnouncerSequence;
     private bool m_isChoosing;
 
     private void Awake()
@@ -47,6 +57,17 @@ public class RewardTreasureUI : MonoBehaviour
         if (backgroundCanvasGroup != null)
         {
             backgroundCanvasGroup.alpha = 0f;
+        }
+        if (phaseAnnouncerCanvasGroup != null)
+        {
+            phaseAnnouncerCanvasGroup.alpha = 1f;
+            phaseAnnouncerCanvasGroup.interactable = false;
+            phaseAnnouncerCanvasGroup.blocksRaycasts = false;
+        }
+        if (augmentPhaseAnnoucerImage != null)
+        {
+            augmentPhaseAnnoucerImage.transform.localPosition = phaseAnnouncerStartLocalPos;
+            augmentPhaseAnnoucerImage.gameObject.SetActive(false);
         }
     }
 
@@ -62,7 +83,7 @@ public class RewardTreasureUI : MonoBehaviour
         Clear();
     }
 
-    public void Setup(CancellationTokenSource cts)
+    public async void Setup(CancellationTokenSource cts)
     {
         StopAnimations();
         Clear();
@@ -73,12 +94,38 @@ public class RewardTreasureUI : MonoBehaviour
             this.GetCancellationTokenOnDestroy(),
             cts?.Token ?? CancellationToken.None
         );
+        CancellationToken token = m_animCts.Token;
 
         if (rewardPartCanvasGroup != null)
         {
-            rewardPartCanvasGroup.alpha = 1f;
+            rewardPartCanvasGroup.alpha = 0f;
+            rewardPartCanvasGroup.interactable = false;
+            rewardPartCanvasGroup.blocksRaycasts = false;
+        }
+
+        if (backgroundCanvasGroup != null)
+        {
+            backgroundCanvasGroup.alpha = 0f;
+            m_backgroundTween = Tween.Alpha(backgroundCanvasGroup, 1f, 0.35f, Ease.OutCirc);
+        }
+
+        try
+        {
+            await PlayPhaseAnnouncerAsync(token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (this == null) return;
+
+        if (rewardPartCanvasGroup != null)
+        {
+            rewardPartCanvasGroup.alpha = 0f;
             rewardPartCanvasGroup.interactable = true;
             rewardPartCanvasGroup.blocksRaycasts = true;
+            m_rewardPartTween = Tween.Alpha(rewardPartCanvasGroup, 1f, 0.25f, Ease.OutQuad);
         }
 
         List<SO_Card> drawnCards = m_augmentService.DrawCards(cards, dropTable, numberCards);
@@ -97,18 +144,37 @@ public class RewardTreasureUI : MonoBehaviour
             m_spawned.Add(cardUI);
         }
 
-        if (backgroundCanvasGroup != null)
-        {
-            backgroundCanvasGroup.alpha = 0f;
-            m_backgroundTween = Tween.Alpha(backgroundCanvasGroup, 1f, 0.35f, Ease.OutCirc);
-        }
-
-        AnimateSpawnAsync(m_animCts.Token).Forget();
+        AnimateSpawnAsync(token).Forget();
 
         if (layoutStatsRewardUI != null)
         {
             layoutStatsRewardUI.Setup();
         }
+    }
+
+    private async UniTask PlayPhaseAnnouncerAsync(CancellationToken token)
+    {
+        if (augmentPhaseAnnoucerImage == null || phaseAnnouncerCanvasGroup == null) return;
+
+        Transform announcerTransform = augmentPhaseAnnoucerImage.transform;
+
+        augmentPhaseAnnoucerImage.gameObject.SetActive(true);
+        announcerTransform.localPosition = phaseAnnouncerStartLocalPos;
+        announcerTransform.localScale = Vector3.one;
+        phaseAnnouncerCanvasGroup.alpha = 1f;
+        phaseAnnouncerCanvasGroup.interactable = false;
+        phaseAnnouncerCanvasGroup.blocksRaycasts = false;
+
+        m_phaseAnnouncerSequence = Sequence.Create()
+            .Chain(Tween.LocalPosition(announcerTransform, Vector3.zero, phaseAnnouncerDropDuration, Ease.OutCubic))
+            .Chain(Tween.Scale(announcerTransform, Vector3.one * phaseAnnouncerBumpScale, phaseAnnouncerBumpDuration, Ease.OutQuad))
+            .Chain(Tween.Scale(announcerTransform, Vector3.one, phaseAnnouncerBumpDuration, Ease.InQuad))
+            .ChainDelay(phaseAnnouncerHoldDuration)
+            .Chain(Tween.Alpha(phaseAnnouncerCanvasGroup, 0f, phaseAnnouncerFadeOutDuration, Ease.InQuad));
+
+        await m_phaseAnnouncerSequence.ToUniTask(cancellationToken: token);
+
+        augmentPhaseAnnoucerImage.gameObject.SetActive(false);
     }
 
     private void StopAnimations()
@@ -121,6 +187,16 @@ public class RewardTreasureUI : MonoBehaviour
         if (m_rewardPartTween.isAlive)
         {
             m_rewardPartTween.Stop();
+        }
+
+        if (m_phaseAnnouncerSequence.isAlive)
+        {
+            m_phaseAnnouncerSequence.Stop();
+        }
+
+        if (augmentPhaseAnnoucerImage != null)
+        {
+            augmentPhaseAnnoucerImage.gameObject.SetActive(false);
         }
 
         if (m_animCts != null)
@@ -192,6 +268,7 @@ public class RewardTreasureUI : MonoBehaviour
 
                 if (rewardGroupHideDuration > 0f)
                 {
+                    if (m_rewardPartTween.isAlive) m_rewardPartTween.Stop();
                     m_rewardPartTween = Tween.Alpha(rewardPartCanvasGroup, 0f, rewardGroupHideDuration, Ease.InQuad);
                     await m_rewardPartTween.ToUniTask(cancellationToken: token);
                 }
@@ -220,19 +297,21 @@ public class RewardTreasureUI : MonoBehaviour
 
             if (this == null) return;
 
-            Tween alphaTween = Tween.Alpha(backgroundCanvasGroup, 0f, 0.25f);
-
-            await alphaTween.ToUniTask(cancellationToken: m_ctReward.Token);
+            if (backgroundCanvasGroup != null)
+            {
+                if (m_backgroundTween.isAlive) m_backgroundTween.Stop();
+                m_backgroundTween = Tween.Alpha(backgroundCanvasGroup, 0f, 0.25f);
+                await m_backgroundTween.ToUniTask(cancellationToken: m_ctReward.Token);
+            }
 
             if (m_ctReward is { IsCancellationRequested: false })
             {
                 m_ctReward.Cancel();
             }
-
-            
         }
-        catch (OperationCanceledException) {}
-       
+        catch (OperationCanceledException)
+        {
+        }
     }
 
     private async UniTaskVoid AnimateSpawnAsync(CancellationToken token)
@@ -245,10 +324,10 @@ public class RewardTreasureUI : MonoBehaviour
 
                 CardUI card = m_spawned[i];
                 if (card == null) continue;
-                
+
                 SO_Card cardData = card.CardData;
                 if (cardData == null) continue;
-                
+
                 card.FlipAndRevealAsync(spawnDuration, cardData.Rarity, token).Forget();
 
                 if (staggerDelay > 0f && i < m_spawned.Count - 1)
