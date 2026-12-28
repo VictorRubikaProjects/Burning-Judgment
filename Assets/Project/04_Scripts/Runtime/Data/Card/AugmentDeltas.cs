@@ -27,13 +27,6 @@ public struct AugmentDeltas
     [field: Tooltip("Variation en % de la régénération de stamina par seconde.")]
     public float RefillStaminaAmountByTime { get; private set; }
 
-    [field: SerializeField, Range(-90f, 100f)]
-    [field: Tooltip("Variation en % du gain de stamina par ennemi poussé.")]
-    public float RefillStaminaAmountByEnemyPushed { get; private set; }
-    [field: SerializeField, Range(-90f, 100f)]
-    [field: Tooltip("Variation en % du gain de stamina par ennemi tué.")]
-    public float RefillStaminaAmountByEnemyKilled { get; private set; }
-
     [field: Space, Header("Combat & Stats")]
     [field: SerializeField, Range(-90f, 100f)]
     [field: Tooltip("Variation de la force de poussée.")]
@@ -56,8 +49,6 @@ public struct AugmentDeltas
     private const string DashSpeedName = "Speed";
     private const string MaxStaminaName = "Max Stamina";
     private const string RefillTimeName = "Stamina Regen";
-    private const string RefillPushName = "Push Stamina";
-    private const string RefillKillName = "Kill Stamina";
     private const string PushForceName = "Strenght";
 
     public List<Tuple<string, float>> GetAllAugmentFromDelta()
@@ -69,8 +60,6 @@ public struct AugmentDeltas
             new(DashSpeedName, DashSpeed),
             new(MaxStaminaName, MaxStamina),
             new(RefillTimeName, RefillStaminaAmountByTime),
-            new(RefillPushName, RefillStaminaAmountByEnemyPushed),
-            new(RefillKillName, RefillStaminaAmountByEnemyKilled),
             new(PushForceName, PushForce),
             new("Weight", Weight),
             new("Crit Chance", CriticalChance),
@@ -87,8 +76,6 @@ public struct AugmentDeltas
             DashSpeed = a.DashSpeed + b.DashSpeed,
             MaxStamina = a.MaxStamina + b.MaxStamina,
             RefillStaminaAmountByTime = a.RefillStaminaAmountByTime + b.RefillStaminaAmountByTime,
-            RefillStaminaAmountByEnemyPushed = a.RefillStaminaAmountByEnemyPushed + b.RefillStaminaAmountByEnemyPushed,
-            RefillStaminaAmountByEnemyKilled = a.RefillStaminaAmountByEnemyKilled + b.RefillStaminaAmountByEnemyKilled,
             PushForce = a.PushForce + b.PushForce,
             Weight = a.Weight + b.Weight,
             CriticalChance = a.CriticalChance + b.CriticalChance,
@@ -122,12 +109,6 @@ public struct AugmentDeltas
                 case RefillTimeName:
                     deltaTypes.Add(DeltaType.RefillStaminaByTime);
                     break;
-                case RefillPushName:
-                    deltaTypes.Add(DeltaType.RefillStaminaByEnemyPushed);
-                    break;
-                case RefillKillName:
-                    deltaTypes.Add(DeltaType.RefillStaminaByEnemyKilled);
-                    break;
                 case PushForceName:
                     deltaTypes.Add(DeltaType.PushForce);
                     break;
@@ -146,8 +127,6 @@ public struct AugmentDeltas
             DeltaType.DashSpeed => DashSpeedName,
             DeltaType.MaxStamina => MaxStaminaName,
             DeltaType.RefillStaminaByTime => RefillTimeName,
-            DeltaType.RefillStaminaByEnemyPushed => RefillPushName,
-            DeltaType.RefillStaminaByEnemyKilled => RefillKillName,
             DeltaType.PushForce => PushForceName,
             _ => throw new ArgumentOutOfRangeException(nameof(deltaType), deltaType, null)
         };
@@ -160,8 +139,6 @@ public struct AugmentDeltas
         DashSpeed,
         MaxStamina,
         RefillStaminaByTime,
-        RefillStaminaByEnemyPushed,
-        RefillStaminaByEnemyKilled,
         PushForce,
     }
 }

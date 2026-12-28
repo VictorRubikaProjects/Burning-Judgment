@@ -27,8 +27,6 @@ public class AugmentSummaryUI : MonoBehaviour
     private AugmentIconUI m_augmentIconPushForce;
     private AugmentIconUI m_augmentIconMaxStamina;
     private AugmentIconUI m_augmentIconRefillStaminaByTime;
-    private AugmentIconUI m_augmentIconRefillStaminaByEnemyPushed;
-    private AugmentIconUI m_augmentIconRefillStaminaByEnemyKilled;
 
     [Header("Text")]
     [SerializeField] private TMP_Text descriptionText;
@@ -46,7 +44,7 @@ public class AugmentSummaryUI : MonoBehaviour
     [SerializeField, Min(0f)] private float disappearDuration = 1f;
     [SerializeField, Min(0f)] private float iconDuration = 1f;
 
-    private const int AugmentsCount = 8;
+    private const int AugmentsCount = 6;
     private const float AugmentsIconRadius = 350f;
 
     private float m_orbitAngle;
@@ -94,13 +92,7 @@ public class AugmentSummaryUI : MonoBehaviour
         m_augmentIconRefillStaminaByTime = Instantiate(augmentIconUIPrefab, augmentsContainer);
         m_augmentIconRefillStaminaByTime.Setup(dataAugmentsUI.spriteRefillStaminaByTimeIcon, m_augmentService.AugmentsPointsPrevious[AugmentDeltas.DeltaType.RefillStaminaByTime].ToString());
 
-        m_augmentIconRefillStaminaByEnemyPushed = Instantiate(augmentIconUIPrefab, augmentsContainer);
-        m_augmentIconRefillStaminaByEnemyPushed.Setup(dataAugmentsUI.spriteRefillStaminaByEnemyPushedIcon, m_augmentService.AugmentsPointsPrevious[AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed].ToString());
-        
-        m_augmentIconRefillStaminaByEnemyKilled = Instantiate(augmentIconUIPrefab, augmentsContainer);
-        m_augmentIconRefillStaminaByEnemyKilled.Setup(dataAugmentsUI.spriteRefillStaminaByEnemyKilledIcon, m_augmentService.AugmentsPointsPrevious[AugmentDeltas.DeltaType.RefillStaminaByEnemyKilled].ToString());
-        
-        if (augmentsSummaryCanvasGroup != null)
+       if (augmentsSummaryCanvasGroup != null)
         {
             augmentsSummaryCanvasGroup.alpha = 0f;
         }
@@ -262,14 +254,6 @@ public class AugmentSummaryUI : MonoBehaviour
                     if (m_augmentIconRefillStaminaByTime != null)
                         iconTasks.Add(AnimateIconAugment(deltaType, iconDuration, data.Deltas.RefillStaminaAmountByTime > 0, cancellationToken));
                     break;
-                case AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed:
-                    if (m_augmentIconRefillStaminaByEnemyPushed != null)
-                        iconTasks.Add(AnimateIconAugment(deltaType, iconDuration, data.Deltas.RefillStaminaAmountByEnemyPushed > 0, cancellationToken));
-                    break;
-                case AugmentDeltas.DeltaType.RefillStaminaByEnemyKilled:
-                    if (m_augmentIconRefillStaminaByEnemyKilled != null)
-                        iconTasks.Add(AnimateIconAugment(deltaType, iconDuration, data.Deltas.RefillStaminaAmountByEnemyKilled > 0, cancellationToken));
-                    break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(deltaType), deltaType, null);
             }
@@ -299,10 +283,6 @@ public class AugmentSummaryUI : MonoBehaviour
                 return m_augmentIconMaxStamina;
             case AugmentDeltas.DeltaType.RefillStaminaByTime:
                 return m_augmentIconRefillStaminaByTime;
-            case AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed:
-                return m_augmentIconRefillStaminaByEnemyPushed;
-            case AugmentDeltas.DeltaType.RefillStaminaByEnemyKilled:
-                return m_augmentIconRefillStaminaByEnemyKilled;
             default:
                 throw new ArgumentOutOfRangeException(nameof(deltaType), deltaType, null);
         }

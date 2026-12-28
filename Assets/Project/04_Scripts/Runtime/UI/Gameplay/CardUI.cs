@@ -415,14 +415,8 @@ public class CardUI : MonoBehaviour
                 case AugmentDeltas.DeltaType.RefillStaminaByTime:
                     CreateAugmentIcon(dataUI.spriteRefillStaminaByTimeIcon, m_augmentService.ComputeDelta(data.Deltas.RefillStaminaAmountByTime).ToString());
                     break;
-                case AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed:
-                    CreateAugmentIcon(dataUI.spriteRefillStaminaByEnemyPushedIcon, m_augmentService.ComputeDelta(data.Deltas.RefillStaminaAmountByEnemyPushed).ToString());
-                    break;
                 case AugmentDeltas.DeltaType.PushForce:
                     CreateAugmentIcon(dataUI.spritePushForceIcon, m_augmentService.ComputeDelta(data.Deltas.PushForce).ToString());
-                    break;
-                case AugmentDeltas.DeltaType.RefillStaminaByEnemyKilled:
-                    CreateAugmentIcon(dataUI.spriteRefillStaminaByEnemyKilledIcon, m_augmentService.ComputeDelta(data.Deltas.RefillStaminaAmountByEnemyKilled).ToString());
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();

@@ -24,12 +24,10 @@ public class LayoutStatsRewardUI : MonoBehaviour
     private AugmentIconUI m_augmentIconPushForce;
     private AugmentIconUI m_augmentIconMaxStamina;
     private AugmentIconUI m_augmentIconRefillStaminaByTime;
-    private AugmentIconUI m_augmentIconRefillStaminaByEnemyPushed;
-    private AugmentIconUI m_augmentIconRefillStaminaByEnemyKilled;
     
     private AugmentService m_augmentService;
 
-    private const int AugmentsCount = 8;
+    private const int AugmentsCount = 6;
     
 
     public void Setup()
@@ -70,18 +68,6 @@ public class LayoutStatsRewardUI : MonoBehaviour
             dataAugmentsUI.spriteRefillStaminaByTimeIcon,
             m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByTime].ToString(),
             AugmentDeltas.DeltaType.RefillStaminaByTime
-        );
-
-        m_augmentIconRefillStaminaByEnemyPushed = CreateAugmentIcon(
-            dataAugmentsUI.spriteRefillStaminaByEnemyPushedIcon,
-            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed].ToString(),
-            AugmentDeltas.DeltaType.RefillStaminaByEnemyPushed
-        );
-        
-        m_augmentIconRefillStaminaByEnemyKilled = CreateAugmentIcon(
-            dataAugmentsUI.spriteRefillStaminaByEnemyKilledIcon,
-            m_augmentService.AugmentsPoints[AugmentDeltas.DeltaType.RefillStaminaByEnemyKilled].ToString(),
-            AugmentDeltas.DeltaType.RefillStaminaByEnemyKilled
         );
         
         RotateIcons();

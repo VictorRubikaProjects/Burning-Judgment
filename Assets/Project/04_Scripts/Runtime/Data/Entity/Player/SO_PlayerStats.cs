@@ -187,8 +187,6 @@ public class SO_PlayerStats : SO_ActorsStats
         MaxStamina = Mathf.Max(1, Mathf.RoundToInt(scaledMaxStamina));
 
         RefillStaminaAmountByTime = ApplyScaledClamp(RefillStaminaAmountByTime, deltas.RefillStaminaAmountByTime, 0.5f, 1.8f);
-        RefillStaminaAmountByEnemyPushed = ApplyScaledClamp(RefillStaminaAmountByEnemyPushed, deltas.RefillStaminaAmountByEnemyPushed, 0.5f, 1.8f);
-        RefillStaminaAmountByKill = ApplyScaledClamp(RefillStaminaAmountByKill, deltas.RefillStaminaAmountByEnemyKilled, 0.5f, 1.9f);
         
         PushForce = ApplyScaledClamp(PushForce, deltas.PushForce, 0.8f, 3f);
     }
