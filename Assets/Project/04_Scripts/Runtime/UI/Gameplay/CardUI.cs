@@ -108,6 +108,17 @@ public class CardUI : MonoBehaviour
     [SerializeField] private float nonSelectDefaultDuration = 0.4f;
     [SerializeField] private float nonSelectTargetAlpha = 0f;
 
+    [Header("Idle Levitation")]
+    [SerializeField] private float levitationAmplitudeY = 8f;      
+    [SerializeField] private float levitationDuration = 1.8f;     
+    [SerializeField] private float levitationScaleDelta = 0.025f; 
+    [SerializeField] private Ease levitationEase = Ease.InOutSine;
+
+    private Sequence m_levitationSequence;
+    private Vector2 m_baseAnchoredPos;
+    private bool m_hasBaseAnchoredPos;
+
+
     private SO_Card m_cardData;
     private Sequence m_activeSequence;
     private AugmentService m_augmentService;
@@ -120,6 +131,8 @@ public class CardUI : MonoBehaviour
     public SO_Card CardData => m_cardData;
 
     public event Action<CardUI, SO_Card> OnChosen;
+
+    private CancellationTokenSource m_ctsIdleCard;
 
     private void Awake()
     {
@@ -141,6 +154,8 @@ public class CardUI : MonoBehaviour
         {
             m_dictionnarySpritesNotFound.Add(rarity[i], spritesNotFound[i]);
         }
+
+        m_ctsIdleCard = new CancellationTokenSource();
     }
 
     private void OnDestroy()
@@ -157,6 +172,8 @@ public class CardUI : MonoBehaviour
 
         Destroy(m_materialRarityEffectInstance);
         m_materialRarityEffectInstance = null;
+
+        StopLevitation();
     }
 
     public void Setup(SO_Card card, SO_CardThemeDatabase themeDatabase, bool hide = true)
@@ -331,10 +348,14 @@ public class CardUI : MonoBehaviour
         SetInteractable(true);
 
         await CardRarityEffectAnimation(rarityRevealDuration, ct);
+
+        PlayLevitationCardEffect().Forget();
     }
 
     public async UniTask PlaySelectAnimationAsync(float? duration = null)
     {
+        StopLevitation();
+
         float resolvedDuration = duration ?? selectDefaultDuration;
 
         SetInteractable(false);
@@ -360,6 +381,8 @@ public class CardUI : MonoBehaviour
 
     public async UniTask PlayNonSelectAnimationAsync(float? duration = null)
     {
+        StopLevitation();
+
         float resolvedDuration = duration ?? nonSelectDefaultDuration;
 
         SetInteractable(false);
@@ -376,6 +399,92 @@ public class CardUI : MonoBehaviour
         }
     }
 
+    public async UniTask PlayLevitationCardEffect(CancellationToken externalToken = default)
+    {
+        if (this == null) return;
+
+        StopLevitation();
+        m_ctsIdleCard = new CancellationTokenSource();
+
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(
+            m_ctsIdleCard.Token,
+            externalToken,
+            this.GetCancellationTokenOnDestroy()
+        );
+        CancellationToken ct = linkedCts.Token;
+
+        RectTransform rectTransform = transform as RectTransform;
+        if (rectTransform != null && !m_hasBaseAnchoredPos)
+        {
+            m_baseAnchoredPos = rectTransform.anchoredPosition;
+            m_hasBaseAnchoredPos = true;
+        }
+
+        Vector3 baseScale = shownScale;
+        Vector3 targetScale = baseScale * (1f + levitationScaleDelta);
+
+        Tween yTween = Tween.UIAnchoredPositionY(
+            rectTransform,
+            m_baseAnchoredPos.y + levitationAmplitudeY,
+            levitationDuration,
+            ease: levitationEase,
+            cycles: 2,
+            cycleMode: CycleMode.Yoyo);
+
+        Tween scaleTween = Tween.Scale(
+            transform,
+            targetScale,
+            levitationDuration,
+            ease: levitationEase,
+            cycles: 2,
+            cycleMode: CycleMode.Yoyo);
+
+        m_levitationSequence = Sequence.Create()
+            .Group(yTween)
+            .Group(scaleTween);
+
+        m_levitationSequence.SetRemainingCycles(-1);
+
+
+        try
+        {
+            await UniTask.WaitUntilCanceled(ct);
+        }
+        catch (OperationCanceledException) {}
+        finally
+        {
+            StopLevitation();
+
+            if (this != null)
+            {
+                if (rectTransform != null && m_hasBaseAnchoredPos)
+                {
+                    rectTransform.anchoredPosition = m_baseAnchoredPos;
+                }
+                transform.localScale = shownScale;
+            }
+        }
+    }
+
+    private void StopLevitation()
+    {
+        if (m_levitationSequence.isAlive)
+        {
+            m_levitationSequence.Stop();
+        }
+
+        if (m_ctsIdleCard != null)
+        {
+            if (!m_ctsIdleCard.IsCancellationRequested)
+            {
+                m_ctsIdleCard.Cancel();
+            }
+            m_ctsIdleCard.Dispose();
+            m_ctsIdleCard = null;
+        }
+    }
+
+
     public void SetInteractable(bool value)
     {
         if (buttonAction != null)
@@ -389,6 +498,8 @@ public class CardUI : MonoBehaviour
         if (foreground != null) foreground.SetActive(showFront);
         if (background != null) background.SetActive(!showFront);
     }
+
+  
 
     private void HandleClick() => OnChosen?.Invoke(this, m_cardData);
 
