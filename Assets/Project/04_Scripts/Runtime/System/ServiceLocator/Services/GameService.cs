@@ -295,10 +295,13 @@ public class GameService : IGameService
 
     public async UniTask LoadMenuFromGameplay()
     {
+        EventBus<OnExitGameplay>.Raise(new OnExitGameplay());
+        Time.timeScale = 1f;
         await m_transitionService.CircleTransitionFadeIn();
         await UnloadGameplayScenes();
         await m_sceneService.LoadMenu();
         await m_transitionService.CircleTransitionFadeOut();
+        ChangeState(GameState.Menu);
     }
 
     public void ChangeState(GameState state)
@@ -311,7 +314,10 @@ public class GameService : IGameService
         EventBus<OnGameStateUpdate>.Raise(new OnGameStateUpdate(state, m_previousGameState));
     }
 
-    public void TogglePause() => ChangeState(m_currentGameState == GameState.Pause ? m_previousGameState : GameState.Pause);
+    public void TogglePause()
+    {
+        ChangeState(m_currentGameState == GameState.Pause ? m_previousGameState : GameState.Pause);
+    }
 
     public enum GameState
     {

@@ -50,6 +50,7 @@ public abstract class EnemyBase : Actor, IStrikeable, IBounceable
 
     private EventBinding<ActorPushedEvent> m_eventBindingPushActor;
     private EventBinding<FloorStartedEvent> m_eventBindingFloorStarted;
+    private EventBinding<OnExitGameplay> m_eventBindingExitGameplay;
     
     public int BounceCount { get; private set; }
 
@@ -104,15 +105,18 @@ public abstract class EnemyBase : Actor, IStrikeable, IBounceable
     {
         m_eventBindingPushActor = new EventBinding<ActorPushedEvent>(OnActorPushed);
         m_eventBindingFloorStarted = new EventBinding<FloorStartedEvent>(OnFloorStarted);
+        m_eventBindingExitGameplay = new EventBinding<OnExitGameplay>(ExitGameplay);
+        
         EventBus<ActorPushedEvent>.Register(m_eventBindingPushActor);
         EventBus<FloorStartedEvent>.Register(m_eventBindingFloorStarted);
+        EventBus<OnExitGameplay>.Register(m_eventBindingExitGameplay);
     }
-
 
     private void OnDisable()
     {
         EventBus<ActorPushedEvent>.Unregister(m_eventBindingPushActor);
         EventBus<FloorStartedEvent>.Unregister(m_eventBindingFloorStarted);
+        EventBus<OnExitGameplay>.Unregister(m_eventBindingExitGameplay);
     }
 
 
@@ -314,5 +318,10 @@ public abstract class EnemyBase : Actor, IStrikeable, IBounceable
         Material[] materials = EnemyRenderer.sharedMaterials;
         for (int i = 0; i < materials.Length; i++) materials[i] = material;
         EnemyRenderer.sharedMaterials = materials;
+    }
+    
+    private void ExitGameplay(OnExitGameplay e)
+    {
+        SetControlContext(EnemyControlContext.Paused);
     }
 }

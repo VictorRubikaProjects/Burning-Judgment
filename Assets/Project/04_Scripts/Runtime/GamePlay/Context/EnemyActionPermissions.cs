@@ -19,6 +19,8 @@ public readonly struct EnemyActionPermissions
                 canAct: true),
             EnemyControlContext.RoundWon => new EnemyActionPermissions(
                 canAct: false),
+            EnemyControlContext.Paused => new EnemyActionPermissions(
+                canAct: false),
             _ => throw new ArgumentOutOfRangeException(nameof(context), context, null)
         };
     }

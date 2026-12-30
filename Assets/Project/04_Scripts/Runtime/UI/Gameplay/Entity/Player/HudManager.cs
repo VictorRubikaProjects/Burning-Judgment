@@ -26,6 +26,7 @@ public class HudManager : MonoBehaviour
     [Header("UI Controllers & Components")]
     [SerializeField] private Button[] optionButtons;
     [SerializeField] private Toggle toggleStick;
+    [SerializeField] private Button buttonMenu;
 
     [SerializeField] private CanvasGroup optionCanvasGroup;
     [SerializeField] private CanvasGroup floorIndicatorCanvasGroup;
@@ -81,6 +82,8 @@ public class HudManager : MonoBehaviour
     private int m_damageCount;
     private float m_hideTimer;
     private bool m_isVisible;
+    
+    private GameService m_gameService;
 
     private void Awake()
     {
@@ -97,6 +100,8 @@ public class HudManager : MonoBehaviour
             m_slotPositions[i] = damagePanels[i].Rect.anchoredPosition;
             m_ordered[i] = damagePanels[i];
         }
+        
+        buttonMenu.onClick.AddListener(ReturnToMenu);
 
         m_optionController = new OptionController(
             optionButtons,
@@ -125,6 +130,8 @@ public class HudManager : MonoBehaviour
         EventBus<EnemyPushedConfirmed>.Register(m_eventBindingEnemyPushed);
         EventBus<RoundAnnouncement>.Register(m_eventBindingRoundAnnouncement);
         EventBus<OnGameStateUpdate>.Register(m_eventBindingStateUpdate);
+        
+        m_gameService = ServiceLocator.Get<GameService>();
     }
 
     private void Update()
@@ -143,6 +150,7 @@ public class HudManager : MonoBehaviour
         EventBus<EnemyPushedConfirmed>.Unregister(m_eventBindingEnemyPushed);
         EventBus<RoundAnnouncement>.Unregister(m_eventBindingRoundAnnouncement);
         EventBus<OnGameStateUpdate>.Unregister(m_eventBindingStateUpdate);
+        buttonMenu.onClick.RemoveListener(ReturnToMenu);
     }
 
     private void OnShowCombo(PlayerComboEvent e)
@@ -352,5 +360,17 @@ public class HudManager : MonoBehaviour
         {
             ClearCombo();
         }
+    }
+
+    private void ReturnToMenu()
+    {
+        foreach (var button in optionButtons)
+        {
+            button.interactable = false;
+        }
+
+        buttonMenu.interactable = false;
+        
+        m_gameService.LoadMenuFromGameplay().Forget();    
     }
 }
