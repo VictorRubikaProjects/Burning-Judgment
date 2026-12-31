@@ -28,12 +28,11 @@ public class CardUI : MonoBehaviour
     [SerializeField] private TMP_Text textName;
     [SerializeField] private GameObject foreground;
     [SerializeField] private GameObject background;
-    [SerializeField] private HorizontalLayoutGroup layoutIconAugments;
+    [SerializeField] private VerticalLayoutGroup layoutIconAugments;
     [SerializeField] private Material rarityEffectMaterial;
     [SerializeField] private Image rarityEffectImage;
     [SerializeField] private GameObject notFoundPart;
     [SerializeField] private Image lockImage;
-
 
     [Header("Prefabs")]
     [SerializeField] private AugmentIconUI augmentIconPrefab;
@@ -109,15 +108,14 @@ public class CardUI : MonoBehaviour
     [SerializeField] private float nonSelectTargetAlpha = 0f;
 
     [Header("Idle Levitation")]
-    [SerializeField] private float levitationAmplitudeY = 8f;      
-    [SerializeField] private float levitationDuration = 1.8f;     
-    [SerializeField] private float levitationScaleDelta = 0.025f; 
+    [SerializeField] private float levitationAmplitudeY = 8f;
+    [SerializeField] private float levitationDuration = 1.8f;
+    [SerializeField] private float levitationScaleDelta = 0.025f;
     [SerializeField] private Ease levitationEase = Ease.InOutSine;
 
     private Sequence m_levitationSequence;
     private Vector2 m_baseAnchoredPos;
     private bool m_hasBaseAnchoredPos;
-
 
     private SO_Card m_cardData;
     private Sequence m_activeSequence;
@@ -247,7 +245,7 @@ public class CardUI : MonoBehaviour
 
         lockImage.sprite = m_dictionnarySpritesNotFound[data.Rarity];
 
-        if (textName != null) textName.text = "";//data.DisplayName;
+        if (textName != null) textName.text = ""; // data.DisplayName;
 
         if (imageCardBackground != null) imageCardBackground.sprite = null;
 
@@ -349,7 +347,7 @@ public class CardUI : MonoBehaviour
 
         await CardRarityEffectAnimation(rarityRevealDuration, ct);
 
-        PlayLevitationCardEffect().Forget();
+        PlayLevitationCardEffect(ct).Forget();
     }
 
     public async UniTask PlaySelectAnimationAsync(float? duration = null)
@@ -445,12 +443,11 @@ public class CardUI : MonoBehaviour
 
         m_levitationSequence.SetRemainingCycles(-1);
 
-
         try
         {
             await UniTask.WaitUntilCanceled(ct);
         }
-        catch (OperationCanceledException) {}
+        catch (OperationCanceledException) { }
         finally
         {
             StopLevitation();
@@ -484,7 +481,6 @@ public class CardUI : MonoBehaviour
         }
     }
 
-
     public void SetInteractable(bool value)
     {
         if (buttonAction != null)
@@ -493,13 +489,11 @@ public class CardUI : MonoBehaviour
         }
     }
 
-    private void SetFaceVisible(bool showFront)
+    public void SetFaceVisible(bool showFront)
     {
         if (foreground != null) foreground.SetActive(showFront);
         if (background != null) background.SetActive(!showFront);
     }
-
-  
 
     private void HandleClick() => OnChosen?.Invoke(this, m_cardData);
 
@@ -512,22 +506,46 @@ public class CardUI : MonoBehaviour
             switch (deltaType)
             {
                 case AugmentDeltas.DeltaType.DashDistance:
-                    CreateAugmentIcon(dataUI.spriteDashDistanceIcon, m_augmentService.ComputeDelta(data.Deltas.DashMaxDistance).ToString());
+                    CreateAugmentIcon(
+                        dataUI.spriteDashDistanceIcon,
+                        m_augmentService.ComputeDelta(data.Deltas.DashMaxDistance).ToString(),
+                        deltaType,
+                        $"Increased Dash Distance of {data.Deltas.DashMaxDistance} %");
                     break;
                 case AugmentDeltas.DeltaType.DashRange:
-                    CreateAugmentIcon(dataUI.spriteDashRangeIcon, m_augmentService.ComputeDelta(data.Deltas.DashAttackRadius).ToString());
+                    CreateAugmentIcon(
+                        dataUI.spriteDashRangeIcon,
+                        m_augmentService.ComputeDelta(data.Deltas.DashAttackRadius).ToString(),
+                        deltaType,
+                        $"Increased Attack Range of {data.Deltas.DashAttackRadius} %");
                     break;
                 case AugmentDeltas.DeltaType.DashSpeed:
-                    CreateAugmentIcon(dataUI.spriteDashSpeedIcon, m_augmentService.ComputeDelta(data.Deltas.DashSpeed).ToString());
+                    CreateAugmentIcon(
+                        dataUI.spriteDashSpeedIcon,
+                        m_augmentService.ComputeDelta(data.Deltas.DashSpeed).ToString(),
+                        deltaType,
+                        $"Increased Speed of {data.Deltas.DashSpeed} %");
                     break;
                 case AugmentDeltas.DeltaType.MaxStamina:
-                    CreateAugmentIcon(dataUI.spriteMaxStaminaIcon, m_augmentService.ComputeDelta(data.Deltas.MaxStamina).ToString());
+                    CreateAugmentIcon(
+                        dataUI.spriteMaxStaminaIcon,
+                        m_augmentService.ComputeDelta(data.Deltas.MaxStamina).ToString(),
+                        deltaType,
+                        $"Increased Stamina of {data.Deltas.MaxStamina} %");
                     break;
                 case AugmentDeltas.DeltaType.RefillStaminaByTime:
-                    CreateAugmentIcon(dataUI.spriteRefillStaminaByTimeIcon, m_augmentService.ComputeDelta(data.Deltas.RefillStaminaAmountByTime).ToString());
+                    CreateAugmentIcon(
+                        dataUI.spriteRefillStaminaByTimeIcon,
+                        m_augmentService.ComputeDelta(data.Deltas.RefillStaminaAmountByTime).ToString(),
+                        deltaType,
+                        $"Increased Refill Stamina of {data.Deltas.RefillStaminaAmountByTime} %");
                     break;
                 case AugmentDeltas.DeltaType.PushForce:
-                    CreateAugmentIcon(dataUI.spritePushForceIcon, m_augmentService.ComputeDelta(data.Deltas.PushForce).ToString());
+                    CreateAugmentIcon(
+                        dataUI.spritePushForceIcon,
+                        m_augmentService.ComputeDelta(data.Deltas.PushForce).ToString(),
+                        deltaType,
+                        $"Increased Force of {data.Deltas.PushForce} %");
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
@@ -535,13 +553,13 @@ public class CardUI : MonoBehaviour
         }
     }
 
-    private AugmentIconUI CreateAugmentIcon(Sprite icon, string label)
+    private AugmentIconUI CreateAugmentIcon(Sprite icon, string label, AugmentDeltas.DeltaType deltaType, string description)
     {
         AugmentIconUI instance = Instantiate(augmentIconPrefab, layoutIconAugments.transform);
         instance.transform.localPosition = Vector3.zero;
         instance.transform.localRotation = Quaternion.identity;
         instance.transform.localScale = Vector3.one;
-        instance.Setup(icon, label);
+        instance.Setup(icon, label, AugmentDeltas.GetDeltaNameByType(deltaType), description);
         return instance;
     }
 
@@ -565,4 +583,6 @@ public class CardUI : MonoBehaviour
 
         m_materialRarityEffectInstance.SetFloat(RevealAmountId, rarityRevealEndAmount);
     }
+
+    public void SetRotationBase() => transform.localEulerAngles = shownEulerAngles;
 }

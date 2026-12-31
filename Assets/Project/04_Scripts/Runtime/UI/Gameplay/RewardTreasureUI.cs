@@ -50,6 +50,7 @@ public class RewardTreasureUI : MonoBehaviour
     private Tween m_rewardPartTween;
     private Sequence m_phaseAnnouncerSequence;
     private bool m_isChoosing;
+    private bool m_isClosingSummary;
 
     private void Awake()
     {
@@ -69,16 +70,26 @@ public class RewardTreasureUI : MonoBehaviour
             augmentPhaseAnnoucerImage.transform.localPosition = phaseAnnouncerStartLocalPos;
             augmentPhaseAnnoucerImage.gameObject.SetActive(false);
         }
+        if (augmentSummaryUI != null)
+        {
+            augmentSummaryUI.OnContinueClicked += HandleSummaryContinueClicked;
+        }
     }
 
     private void OnDisable()
     {
         StopAnimations();
         Clear();
+        m_isClosingSummary = false;
     }
 
     private void OnDestroy()
     {
+        if (augmentSummaryUI != null)
+        {
+            augmentSummaryUI.OnContinueClicked -= HandleSummaryContinueClicked;
+        }
+
         StopAnimations();
         Clear();
     }
@@ -90,6 +101,7 @@ public class RewardTreasureUI : MonoBehaviour
 
         m_ctReward = cts;
         m_isChoosing = false;
+        m_isClosingSummary = false;
         m_animCts = CancellationTokenSource.CreateLinkedTokenSource(
             this.GetCancellationTokenOnDestroy(),
             cts?.Token ?? CancellationToken.None
@@ -148,7 +160,7 @@ public class RewardTreasureUI : MonoBehaviour
 
         if (layoutStatsRewardUI != null)
         {
-            layoutStatsRewardUI.Setup();
+            layoutStatsRewardUI.Setup(drawnCards);
         }
     }
 
@@ -284,9 +296,41 @@ public class RewardTreasureUI : MonoBehaviour
             {
                 augmentSummaryUI.gameObject.SetActive(true);
                 augmentSummaryUI.Setup(card);
+                augmentSummaryUI.SetSkipInteractable(false);
 
                 await augmentSummaryUI.PlayAppearAsync(token);
                 await augmentSummaryUI.HandleAugmentsIconAnimationAsync(card, token);
+
+                if (this == null || m_isClosingSummary) return;
+                await augmentSummaryUI.FadeInSkip();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private void HandleSummaryContinueClicked()
+    {
+        CloseSummaryAndRewardAsync().Forget();
+    }
+
+    private async UniTaskVoid CloseSummaryAndRewardAsync()
+    {
+        if (m_isClosingSummary || this == null) return;
+        m_isClosingSummary = true;
+
+        if (augmentSummaryUI != null)
+        {
+            augmentSummaryUI.SetSkipInteractable(false);
+        }
+
+        CancellationToken token = m_animCts?.Token ?? this.GetCancellationTokenOnDestroy();
+
+        try
+        {
+            if (augmentSummaryUI != null)
+            {
                 await augmentSummaryUI.PlayDisappearAsync(token);
 
                 if (this != null && augmentSummaryUI != null)
@@ -301,7 +345,7 @@ public class RewardTreasureUI : MonoBehaviour
             {
                 if (m_backgroundTween.isAlive) m_backgroundTween.Stop();
                 m_backgroundTween = Tween.Alpha(backgroundCanvasGroup, 0f, 0.25f);
-                await m_backgroundTween.ToUniTask(cancellationToken: m_ctReward.Token);
+                await m_backgroundTween.ToUniTask(cancellationToken: m_ctReward?.Token ?? token);
             }
 
             if (m_ctReward is { IsCancellationRequested: false })
