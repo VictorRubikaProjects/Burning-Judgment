@@ -11,7 +11,8 @@ Material:
   m_Shader: {fileID: -6465566751694194690, guid: 5b515c90eb365cc49bc504ae6b26e125, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _CHOOSE_TILLING_A
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
@@ -45,6 +46,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _CHOOSE_TILLING: 0
     - _ColorMask: 15
     - _DotsSize: 2.5
     - _Float: 0.1
@@ -66,5 +68,6 @@ Material:
     - _ClipRect: {r: 0, g: 0, b: 0, a: 0}
     - _Color: {r: 0.018066933, g: 0.08426544, b: 0.13207549, a: 1}
     - _Tilling: {r: 2, g: 4, b: 0, a: 0}
+    - _Vector2: {r: 3, g: 1, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
