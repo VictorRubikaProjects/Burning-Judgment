@@ -1,11 +1,16 @@
 using System;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
+using PrimeTween;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class LayoutStatsRewardUI : MonoBehaviour
 {
+    [Header("References")]
+    [SerializeField] private GameObject layoutStatsPanel;
+
     [Header("Data")]
     [SerializeField] private SO_AugmentsUI dataAugmentsUI;
 
@@ -17,94 +22,58 @@ public class LayoutStatsRewardUI : MonoBehaviour
     [SerializeField] private AugmentIconUI augmentIconMaxStamina;
     [SerializeField] private AugmentIconUI augmentIconRefillStaminaByTime;
 
+    [Header("Icon Pulse Animation")]
+    [SerializeField] private float pulseScaleMultiplier = 1.05f;
+    [SerializeField] private float pulseDuration = 0.8f;
+
     [Header("Explanation Panel")]
     [SerializeField] private GameObject explanationPanel;
     [SerializeField] private TMP_Text explanationTitleText;
     [SerializeField] private TMP_Text explanationBodyText;
     [SerializeField] private Button closeExplanationButton;
+    [SerializeField] private Image iconImage;
 
     private AugmentService m_augmentService;
+    private readonly List<Tween> m_pulseTweens = new();
 
     private void Awake()
     {
         if (closeExplanationButton != null)
-        {
             closeExplanationButton.onClick.AddListener(CloseExplanationPanel);
-        }
 
         if (explanationPanel != null)
-        {
             explanationPanel.SetActive(false);
-        }
     }
+
+    private void OnDisable() => StopPulses();
 
     private void OnDestroy()
     {
         if (closeExplanationButton != null)
-        {
             closeExplanationButton.onClick.RemoveListener(CloseExplanationPanel);
-        }
+
+        StopPulses();
     }
 
     public void Setup(IReadOnlyList<SO_Card> drawnCards = null)
     {
         m_augmentService = ServiceLocator.Get<AugmentService>();
+        StopPulses();
 
         HashSet<AugmentDeltas.DeltaType> drawnTypes = CollectDrawnDeltaTypes(drawnCards);
 
-        SetupIcon(
-            augmentIconDashDistanceMax,
-            dataAugmentsUI.spriteDashDistanceIcon,
-            AugmentDeltas.DeltaType.DashDistance,
-            "Distance de dash",
-            "Augmente la distance maximale parcourue lors d'un dash.",
-            drawnTypes
-        );
-
-        SetupIcon(
-            augmentIconDashAttackRadius,
-            dataAugmentsUI.spriteDashRangeIcon,
-            AugmentDeltas.DeltaType.DashRange,
-            "Portée d'attaque du dash",
-            "Élargit la zone d'effet de l'attaque pendant le dash.",
-            drawnTypes
-        );
-
-        SetupIcon(
-            augmentIconDashSpeed,
-            dataAugmentsUI.spriteDashSpeedIcon,
-            AugmentDeltas.DeltaType.DashSpeed,
-            "Vitesse de dash",
-            "Accélère le déplacement pendant le dash.",
-            drawnTypes
-        );
-
-        SetupIcon(
-            augmentIconPushForce,
-            dataAugmentsUI.spritePushForceIcon,
-            AugmentDeltas.DeltaType.PushForce,
-            "Force de poussée",
-            "Augmente l'impact et le recul appliqués aux cibles.",
-            drawnTypes
-        );
-
-        SetupIcon(
-            augmentIconMaxStamina,
-            dataAugmentsUI.spriteMaxStaminaIcon,
-            AugmentDeltas.DeltaType.MaxStamina,
-            "Endurance max",
-            "Augmente la réserve totale d'endurance.",
-            drawnTypes
-        );
-
-        SetupIcon(
-            augmentIconRefillStaminaByTime,
-            dataAugmentsUI.spriteRefillStaminaByTimeIcon,
-            AugmentDeltas.DeltaType.RefillStaminaByTime,
-            "Régénération d'endurance",
-            "Accélère la récupération d'endurance dans le temps.",
-            drawnTypes
-        );
+        SetupIcon(augmentIconDashDistanceMax, dataAugmentsUI.spriteDashDistanceIcon, AugmentDeltas.DeltaType.DashDistance,
+            "Dash Distance", "Increases the maximum distance traveled during a dash.", drawnTypes);
+        SetupIcon(augmentIconDashAttackRadius, dataAugmentsUI.spriteDashRangeIcon, AugmentDeltas.DeltaType.DashRange,
+            "Dash Attack Range", "Widens the area of effect of the attack during a dash.", drawnTypes);
+        SetupIcon(augmentIconDashSpeed, dataAugmentsUI.spriteDashSpeedIcon, AugmentDeltas.DeltaType.DashSpeed,
+            "Dash Speed", "Speeds up movement during a dash.", drawnTypes);
+        SetupIcon(augmentIconPushForce, dataAugmentsUI.spritePushForceIcon, AugmentDeltas.DeltaType.PushForce,
+            "Push Force", "Increases impact and knockback applied to targets.", drawnTypes);
+        SetupIcon(augmentIconMaxStamina, dataAugmentsUI.spriteMaxStaminaIcon, AugmentDeltas.DeltaType.MaxStamina,
+            "Max Stamina", "Increases total stamina capacity.", drawnTypes);
+        SetupIcon(augmentIconRefillStaminaByTime, dataAugmentsUI.spriteRefillStaminaByTimeIcon, AugmentDeltas.DeltaType.RefillStaminaByTime,
+            "Stamina Regeneration", "Speeds up stamina recovery over time.", drawnTypes);
     }
 
     private HashSet<AugmentDeltas.DeltaType> CollectDrawnDeltaTypes(IReadOnlyList<SO_Card> drawnCards)
@@ -136,32 +105,18 @@ public class LayoutStatsRewardUI : MonoBehaviour
         string description,
         HashSet<AugmentDeltas.DeltaType> drawnTypes)
     {
-        if (iconUI == null)
-        {
-            Debug.LogWarning($"[{name}] IconUI manquant pour {type}", this);
-            return;
-        }
+        
 
-        int points = m_augmentService != null && m_augmentService.AugmentsPoints.TryGetValue(type, out int p)
-            ? p
-            : 0;
+        int points = m_augmentService != null && m_augmentService.AugmentsPoints.TryGetValue(type, out int p) ? p : 0;
+        bool isInteractable = points > 0 || (drawnTypes != null && drawnTypes.Contains(type));
 
-        bool isOwned = points > 0;
-        bool isDrawn = drawnTypes != null && drawnTypes.Contains(type);
-        bool isInteractable = isOwned || isDrawn;
-
-        string valueLabel = points.ToString();
-
-        Button button = iconUI.GetComponent<Button>();
-        if (button == null)
-        {
-            button = iconUI.GetComponentInChildren<Button>();
-        }
+        Button button = iconUI.GetComponent<Button>() ?? iconUI.GetComponentInChildren<Button>();
+        iconUI.transform.localScale = Vector3.one;
 
         if (!isInteractable)
         {
             iconUI.SetEmptyAugment();
-
+            
             if (button != null)
             {
                 button.onClick.RemoveAllListeners();
@@ -170,43 +125,67 @@ public class LayoutStatsRewardUI : MonoBehaviour
             return;
         }
 
-        if (sprite == null)
-        {
-            Debug.LogWarning($"[{name}] Sprite manquant dans SO_AugmentsUI pour {type}", this);
-        }
-
-        iconUI.Setup(sprite, valueLabel, type);
+        iconUI.Setup(sprite, points.ToString(), type);
+        StartPulseAsync(iconUI.transform, UnityEngine.Random.Range(0f, pulseDuration)).Forget();
 
         if (button != null)
         {
             button.onClick.RemoveAllListeners();
             button.interactable = true;
-            button.onClick.AddListener(() => OpenExplanationPanel(title, description, valueLabel));
+            button.onClick.AddListener(() => OpenExplanationPanel(title, description, sprite));
         }
     }
 
-    private void OpenExplanationPanel(string title, string description, string points)
+    private async UniTaskVoid StartPulseAsync(Transform target, float initialDelay)
+    {
+        var token = this.GetCancellationTokenOnDestroy();
+
+        try
+        {
+            await UniTask.Delay(TimeSpan.FromSeconds(initialDelay), DelayType.UnscaledDeltaTime, cancellationToken: token);
+
+            if (target == null || !isActiveAndEnabled) return;
+
+            Tween tween = Tween.Scale(
+                target,
+                endValue: Vector3.one * pulseScaleMultiplier,
+                duration: pulseDuration,
+                ease: Ease.InOutSine,
+                cycles: -1,
+                cycleMode: CycleMode.Yoyo,
+                useUnscaledTime: true
+            );
+
+            m_pulseTweens.Add(tween);
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    private void StopPulses()
+    {
+        foreach (Tween tween in m_pulseTweens)
+        {
+            if (tween.isAlive)
+                tween.Stop();
+        }
+        m_pulseTweens.Clear();
+    }
+
+    private void OpenExplanationPanel(string title, string description,Sprite sprite)
     {
         if (explanationPanel == null) return;
 
-        if (explanationTitleText != null)
-        {
-            explanationTitleText.text = $"{title} (+{points})";
-        }
-
-        if (explanationBodyText != null)
-        {
-            explanationBodyText.text = description;
-        }
+        if (explanationTitleText != null) explanationTitleText.text = title;
+        if (explanationBodyText != null) explanationBodyText.text = description;
+        if (iconImage != null) iconImage.sprite = sprite;
 
         explanationPanel.SetActive(true);
+        layoutStatsPanel.SetActive(false);
     }
 
     public void CloseExplanationPanel()
     {
-        if (explanationPanel != null)
-        {
-            explanationPanel.SetActive(false);
-        }
+        if (explanationPanel != null) explanationPanel.SetActive(false);
+        layoutStatsPanel.SetActive(true);
     }
 }
