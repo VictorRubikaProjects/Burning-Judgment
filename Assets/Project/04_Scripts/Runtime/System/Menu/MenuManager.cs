@@ -1,6 +1,7 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using PrimeTween;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -24,7 +25,7 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private Slider sfxSlider;
     [SerializeField] private Slider musicSlider;
 
-    [Header("RectTransforms (Menu Principal)")]
+    [Header("RectTransforms")]
     [SerializeField] private RectTransform[] menuButtonRects;
     [SerializeField] private RectTransform m_canvasRT;
 
@@ -45,6 +46,9 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private Image sfxRight;
     [SerializeField] private Image volumeLeft;
     [SerializeField] private Image volumeRight;
+    
+    [Header("Text")]
+    [SerializeField] private TMP_Text textBestFloorReached;
 
     private SceneService m_sceneService;
     private AudioService m_audioService;
@@ -116,6 +120,8 @@ public class MenuManager : MonoBehaviour
 
 
         PlayIntroAnimation();
+
+        textBestFloorReached.text = ServiceLocator.Get<SaveService>().Game.MaxFloorReached.ToString();
     }
 
     private void OnDestroy()

@@ -206,6 +206,7 @@ public class GameService : IGameService
     public void EndRun()
     {
         EventBus<RunEndedEvent>.Raise(new RunEndedEvent(CurrentFloor));
+        ServiceLocator.Get<SaveService>().Game.TryUpdateMaxFloorReached(CurrentFloor);
         ChangeState(GameState.RoundEndLoose);
         m_enemySystem.Reset();
         LoadGameOverAsync().Forget();

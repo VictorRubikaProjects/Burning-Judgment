@@ -34,7 +34,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -0.00000040151113}
+  m_AnchoredPosition: {x: 0, y: -0.0009081239}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1607721092770601795
@@ -345,7 +345,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 87, y: -0}
+  m_AnchoredPosition: {x: -91, y: -21.089844}
   m_SizeDelta: {x: 221, y: 287.20004}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6153345885075875707
@@ -444,8 +444,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 74a40c482dc21204cafa420a797d713b, type: 2}
   - {fileID: 11400000, guid: 3f52c309fc9982447a3593d30757cde2, type: 2}
   - {fileID: 11400000, guid: 8e524d635b037e84b99a5a798ac30963, type: 2}
-  - {fileID: 11400000, guid: 432a36b9281a259478cb7bf749b44732, type: 2}
-  - {fileID: 11400000, guid: 08e6c47460ad4fe4b91b6c60bb3f53ee, type: 2}
   - {fileID: 11400000, guid: c3dae9f5ee9a54d449c9bf6d7d891b38, type: 2}
   - {fileID: 11400000, guid: 4ef2829dc377ee243ac4f93cde0186ef, type: 2}
   - {fileID: 11400000, guid: 2b2beacc39544c248bfee3d54becde82, type: 2}
@@ -481,7 +479,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 86a31854f141a544483b2611ddfc03a6, type: 2}
   - {fileID: 11400000, guid: 54549dd9e78e59544afd9deda339725a, type: 2}
   - {fileID: 11400000, guid: 124042e636fe30a4594301f7382282ce, type: 2}
-  - {fileID: 11400000, guid: 9124ba285d33552499b7abd77ff19cf3, type: 2}
   themeCards: {fileID: 11400000, guid: ae9ed2e15956dde40aaef8ecdf16c546, type: 2}
   cardPrefab: {fileID: 71655837406293977, guid: 96887fd7b723b7849bbf77338434c739, type: 3}
   discoveryCardGroup: {fileID: 8941938502944661323}
@@ -495,7 +492,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5611244304577285319}
   m_Enabled: 1
-  m_Alpha: 1
+  m_Alpha: 0
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
@@ -739,8 +736,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 770437850705497341}
   m_HandleRect: {fileID: 5255694530229483724}
   m_Direction: 2
-  m_Value: 0
-  m_Size: 0.99999946
+  m_Value: 1
+  m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
