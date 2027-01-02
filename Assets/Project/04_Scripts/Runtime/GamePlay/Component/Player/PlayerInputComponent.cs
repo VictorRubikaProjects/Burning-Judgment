@@ -186,7 +186,6 @@ public class PlayerInputComponent : ActorComponent
     {
         m_idleTimer = 0f;
         SetHelperUIVisible(false);
-        Debug.Log("Reset Idle Timer");
     }
 
     private void SetHelperUIVisible(bool visible)
