@@ -33,7 +33,7 @@ public class GameService : IGameService
 
     private EventBinding<FloorClearedEvent> m_eventBindingFloorCleared;
 
-    private const float RoundAnnouncementDuration = 4f;
+    private const float RoundAnnouncementDuration = 3f;
 
     private const float BaseRewardChance = 0.3f;
     private const float PityStep = 0.35f;
