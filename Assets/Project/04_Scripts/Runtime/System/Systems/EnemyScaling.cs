@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class EnemyScaling
 {
-    private const int FloorsPerLevel = 5;
+    private const int FloorsPerLevel = 3;
 
     private readonly Dictionary<SO_ConfigEnemy, SO_ConfigEnemy> m_scaledConfigs = new();
 
