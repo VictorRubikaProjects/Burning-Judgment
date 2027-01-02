@@ -332,7 +332,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -661,7 +661,6 @@ MonoBehaviour:
   skipButton: {fileID: 1397436311315735721}
   alphaSkipButton: {fileID: 79572550140376951}
   explanationPanelUI: {fileID: 6081513732707623157}
-  hideSummaryWhileExplanationOpen: 1
   dataAugmentsUI: {fileID: 11400000, guid: 625a29e2e67302b488c4aa5e9f403be9, type: 2}
   themeDatabase: {fileID: 11400000, guid: ae9ed2e15956dde40aaef8ecdf16c546, type: 2}
   chosenCardUI: {fileID: 6207994409206627584}
