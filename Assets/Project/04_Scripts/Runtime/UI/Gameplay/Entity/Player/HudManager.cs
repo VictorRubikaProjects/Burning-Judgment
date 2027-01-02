@@ -1,5 +1,6 @@
 using System;
 using System.Text;
+using System.Threading;
 using Cysharp.Threading.Tasks;
 using Event_Bus;
 using PrimeTween;
@@ -35,6 +36,7 @@ public class HudManager : MonoBehaviour
     [SerializeField] private Slider musicSlider;
 
     [SerializeField] private TMP_Text floorText;
+    [SerializeField] private TMP_Text countdownText;
 
     [Header("Combo")]
     [SerializeField] private RectTransform comboPanel;
@@ -83,6 +85,8 @@ public class HudManager : MonoBehaviour
     private float m_hideTimer;
     private bool m_isVisible;
     
+    private CancellationTokenSource m_roundAnnouncementCts;
+    
     private GameService m_gameService;
 
     private void Awake()
@@ -118,7 +122,6 @@ public class HudManager : MonoBehaviour
 
         ClearCombo();
 
-        floorText.text = $"{ServiceLocator.Get<GameService>().CurrentFloor}";
         floorIndicatorCanvasGroup.alpha = 0;
 
         m_eventBindingCombo = new EventBinding<PlayerComboEvent>(OnShowCombo);
@@ -335,14 +338,88 @@ public class HudManager : MonoBehaviour
             _ => colors.defaultColor
         };
     }
-
+    
     private async UniTask FadeFloorIndicator(float duration)
     {
-        duration /= 3;
-        await Tween.Alpha(floorIndicatorCanvasGroup, endValue: 1f, duration: duration, ease: Ease.InOutCirc);
-        await UniTask.Delay(TimeSpan.FromSeconds(duration));
-        await Tween.Alpha(floorIndicatorCanvasGroup, endValue: 0f, duration: duration, ease: Ease.InOutCirc);
+        m_roundAnnouncementCts?.Cancel();
+        m_roundAnnouncementCts?.Dispose();
+        m_roundAnnouncementCts = new CancellationTokenSource();
+        CancellationToken token = m_roundAnnouncementCts.Token;
+
+        float durationFirstPart = (duration * (1f / 3f)) / 3f;
+        float durationSecondPart = duration * (2f / 3f);
+
+        try
+        {
+            floorText.text = $"{m_gameService.CurrentFloor}";
+            await Tween.Alpha(floorIndicatorCanvasGroup, endValue: 1f, duration: durationFirstPart, ease: Ease.InOutCirc).ToUniTask(cancellationToken: token);
+            await UniTask.Delay(TimeSpan.FromSeconds(durationFirstPart), cancellationToken: token);
+            await Tween.Alpha(floorIndicatorCanvasGroup, endValue: 0f, duration: durationFirstPart, ease: Ease.InOutCirc).ToUniTask(cancellationToken: token);
+            
+            string[] steps = { "3", "2", "1", "FIGHT!" };
+            float stepDuration = durationSecondPart / steps.Length;
+
+            countdownText.gameObject.SetActive(true);
+
+            for (int i = 0; i < steps.Length; i++)
+            {
+                bool isFight = i == steps.Length - 1;
+                await PlayCountdownStep(countdownText, steps[i], stepDuration, isFight, token);
+            }
+
+            countdownText.gameObject.SetActive(false);
+        }
+        catch (OperationCanceledException)
+        {
+            if (countdownText != null)
+            {
+                countdownText.alpha = 0f;
+                countdownText.gameObject.SetActive(false);
+            }
+        }
     }
+
+    private async UniTask PlayCountdownStep(
+    TMP_Text target,
+    string label,
+    float stepDuration,
+    bool isFight,
+    CancellationToken token)
+    {
+        float inDuration = stepDuration * 0.25f;
+        float holdDuration = stepDuration * (isFight ? 0.45f : 0.50f);
+        float outDuration = Mathf.Max(0.01f, stepDuration - inDuration - holdDuration);
+
+        float startScale = isFight ? 1.8f : 1.45f;
+        float punchScale = isFight ? 1.15f : 1.0f;
+
+        target.text = label;
+        target.alpha = 0f;
+        target.transform.localScale = Vector3.one * startScale;
+
+        Tween alphaIn = Tween.Alpha(target, endValue: 1f, duration: inDuration, ease: Ease.OutCubic);
+        Tween scaleIn = Tween.Scale(target.transform, endValue: punchScale, duration: inDuration, ease: Ease.OutBack);
+        
+        await UniTask.WhenAll(
+            alphaIn.ToUniTask(cancellationToken: token),
+            scaleIn.ToUniTask(cancellationToken: token)
+        );
+
+        if (holdDuration > 0f)
+        {
+            await UniTask.Delay(TimeSpan.FromSeconds(holdDuration), cancellationToken: token);
+        }
+
+        Tween alphaOut = Tween.Alpha(target, endValue: 0f, duration: outDuration, ease: Ease.InCubic);
+        Tween scaleOut = Tween.Scale(target.transform, endValue: isFight ? 1.35f : 0.8f, duration: outDuration, ease: Ease.InCubic);
+        await UniTask.WhenAll(
+            alphaOut.ToUniTask(cancellationToken: token),
+            scaleOut.ToUniTask(cancellationToken: token)
+        );
+    }
+
+
+    
 
     private void OnRoundAnnouncement(RoundAnnouncement e) => FadeFloorIndicator(e.Duration).Forget();
 
