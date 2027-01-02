@@ -38,6 +38,7 @@ public class PlayerCharacter : Actor, IBounceable
     [SerializeField] private Transform weaponTransform;
     [SerializeField] private SpriteRenderer dashIndicatorSprite;
     [SerializeField] private RectTransform joystickRectT;
+    [SerializeField] private GameObject helperUI;
     [field:SerializeField] public PlayerStaminaComponent StaminaComponent {get; private set;}
     [field: SerializeField] public DamagePopUp DamagePopUp { get; protected set; }
     [SerializeField] private JumpAsync jumpAsync;
@@ -206,7 +207,7 @@ public class PlayerCharacter : Actor, IBounceable
         KnockBack = new KnockbackComponent(this, rb);
         HitGate = new HitGateComponent(this, ActiveStats.InvincibilityDuration);
         Dash = new DashComponent(this, rb, GroundCheck);
-        Input = new PlayerInputComponent(this, ActiveStats, joystickRectT);
+        Input = new PlayerInputComponent(this, ActiveStats, joystickRectT,helperUI);
         Controller = new PlayerControllerComponent(this, rb, ActiveStats);
         Aspect = new PlayerAspectComponent(this, playerMaterial, playerRenderer, ActiveStats);
         Chain = new PlayerChainComponent(this, ActiveStats);

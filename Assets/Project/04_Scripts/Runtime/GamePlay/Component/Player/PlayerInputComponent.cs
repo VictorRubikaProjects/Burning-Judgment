@@ -7,10 +7,13 @@ public delegate void DirectionRatioHandler(Vector2 direction, float ratio);
 
 public class PlayerInputComponent : ActorComponent
 {
+    private const float DefaultHelperDelaySeconds = 3.2f;
+
     private readonly SO_PlayerStats m_stats;
     private readonly RectTransform m_joystickTransform;
     private readonly CanvasGroup m_joystickGroup;
     private readonly Vector2 m_joystickRestPosition;
+    private readonly GameObject m_helperInputUI;
 
     private PlayerActions m_inputActions;
 
@@ -18,6 +21,7 @@ public class PlayerInputComponent : ActorComponent
     private Vector2 m_lastDirection;
 
     private float m_touchStartTime;
+    private float m_idleTimer;
 
     private bool m_isTouching;
     private bool m_isJoystickVisible;
@@ -35,35 +39,41 @@ public class PlayerInputComponent : ActorComponent
     public event Action OnHoldConfirmed;
     public event Action OnTouchReleased;
 
-    private PlayerCharacter m_pc;
+    private readonly PlayerCharacter m_pc;
 
     private bool m_isEnable;
-    
-    private EventBinding<OnGameStateUpdate> m_eventBindingStateUpdate;
-    
-    private SaveService m_saveService;
 
-    public PlayerInputComponent(Actor owner, SO_PlayerStats stats, RectTransform joystickTransform) : base(owner)
+    private readonly EventBinding<OnGameStateUpdate> m_eventBindingStateUpdate;
+
+    private readonly SaveService m_saveService;
+
+    public PlayerInputComponent(
+        Actor owner,
+        SO_PlayerStats stats,
+        RectTransform joystickTransform,
+        GameObject helperInputUI) : base(owner)
     {
         m_pc = owner as PlayerCharacter;
         m_stats = stats;
         m_joystickTransform = joystickTransform;
         m_joystickRestPosition = joystickTransform.position;
+        m_helperInputUI = helperInputUI;
 
         m_joystickGroup = joystickTransform.TryGetComponent(out CanvasGroup group)
             ? group
             : joystickTransform.gameObject.AddComponent<CanvasGroup>();
 
         SetJoystickVisible(false);
+        SetHelperUIVisible(false);
 
         if (m_pc != null)
         {
             m_pc.OnControlContextChanged += OnControlContextChanged;
         }
-        
+
         m_eventBindingStateUpdate = new EventBinding<OnGameStateUpdate>(OnGameStateUpdated);
         EventBus<OnGameStateUpdate>.Register(m_eventBindingStateUpdate);
-        
+
         m_saveService = ServiceLocator.Get<SaveService>();
     }
 
@@ -72,11 +82,14 @@ public class PlayerInputComponent : ActorComponent
         SetupInput();
         bool canInput = m_pc != null && PlayerActionPermissions.FromContext(m_pc.ControlContext).InputAvailable;
         SetInputEnabled(canInput);
+        ResetIdleTimer();
     }
 
     public override void Dispose()
     {
         StopInput();
+        ResetIdleTimer();
+
         if (m_pc != null)
         {
             m_pc.OnControlContextChanged -= OnControlContextChanged;
@@ -137,20 +150,56 @@ public class PlayerInputComponent : ActorComponent
             m_isStickEngaged = false;
             m_joystickGroup.alpha = 0f;
             m_joystickTransform.position = m_joystickRestPosition;
+            ResetIdleTimer();
         }
     }
 
     public override void Update()
     {
         ShowJoystickAfterHold();
+        UpdateHelperTimer();
 
         if (!m_isCharging) return;
 
         OnChargeUpdate?.Invoke(m_lastDirection, GetChargeRatio());
     }
 
+    private void UpdateHelperTimer()
+    {
+        if (!m_isEnable || m_isUIHidden)
+        {
+            ResetIdleTimer();
+            return;
+        }
+
+        if (m_isTouching || m_isCharging) return;
+
+        m_idleTimer += Time.unscaledDeltaTime;
+
+        if (m_idleTimer >= DefaultHelperDelaySeconds)
+        {
+            SetHelperUIVisible(true);
+        }
+    }
+
+    private void ResetIdleTimer()
+    {
+        m_idleTimer = 0f;
+        SetHelperUIVisible(false);
+    }
+
+    private void SetHelperUIVisible(bool visible)
+    {
+        if (m_helperInputUI == null) return;
+        if (m_helperInputUI.activeSelf == visible) return;
+
+        m_helperInputUI.SetActive(visible);
+    }
+
     private void OnTouchStarted(InputAction.CallbackContext context)
     {
+        ResetIdleTimer();
+
         m_touchStartPosition = m_inputActions.Gameplay.Position.ReadValue<Vector2>();
         m_joystickTransform.position = m_touchStartPosition;
 
@@ -217,6 +266,7 @@ public class PlayerInputComponent : ActorComponent
 
         float ratio = Mathf.Clamp01(swipeVector.magnitude / m_stats.MaxSwipeDistance);
 
+        ResetIdleTimer();
         OnSwipe?.Invoke(swipeVector.normalized, ratio);
     }
 
@@ -224,6 +274,7 @@ public class PlayerInputComponent : ActorComponent
     {
         if (!m_isJoystickVisible) return;
 
+        ResetIdleTimer();
         BeginCharge();
     }
 
@@ -235,11 +286,13 @@ public class PlayerInputComponent : ActorComponent
 
         if (stickValue.magnitude < m_stats.MinStickMagnitude) return;
 
+        ResetIdleTimer();
+
         if (!m_isStickEngaged) EngageStick();
         if (!m_isCharging) BeginCharge();
 
         Vector2 direction = stickValue.normalized;
-        
+
         m_lastDirection = m_saveService.Settings.IsInvertedStick ? -direction : direction;
     }
 
@@ -285,7 +338,7 @@ public class PlayerInputComponent : ActorComponent
         if (m_isUIHidden)
         {
             SetJoystickVisible(false);
+            ResetIdleTimer();
         }
     }
-
 }
