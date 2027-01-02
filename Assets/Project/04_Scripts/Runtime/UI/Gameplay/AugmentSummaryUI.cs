@@ -4,6 +4,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using PrimeTween;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 public class AugmentSummaryUI : MonoBehaviour
@@ -14,6 +15,7 @@ public class AugmentSummaryUI : MonoBehaviour
     [SerializeField] private CanvasGroup augmentsSummaryCanvasGroup;
     [SerializeField] private Button skipButton;
     [SerializeField] private CanvasGroup alphaSkipButton;
+    [SerializeField] private ExplanationPanelUI explanationPanelUI;
 
     [Header("Data")]
     [SerializeField] private SO_AugmentsUI dataAugmentsUI;
@@ -49,6 +51,7 @@ public class AugmentSummaryUI : MonoBehaviour
 
     private readonly Dictionary<AugmentIconUI, Vector3> m_iconBaseScales = new();
     private readonly Dictionary<AugmentIconUI, Vector3> m_rectBaseScales = new();
+    private readonly Dictionary<Button, UnityAction> m_iconButtonActions = new();
     private Vector3 m_chosenCardBaseScale = Vector3.one;
 
     private void Awake()
@@ -60,6 +63,13 @@ public class AugmentSummaryUI : MonoBehaviour
         {
             skipButton.onClick.AddListener(HandleSkipButtonClicked);
         }
+
+        if (explanationPanelUI != null)
+        {
+            explanationPanelUI.Closed += HandleExplanationClosed;
+        }
+
+        RegisterIconButtons();
     }
 
     private void OnDestroy()
@@ -68,6 +78,13 @@ public class AugmentSummaryUI : MonoBehaviour
         {
             skipButton.onClick.RemoveListener(HandleSkipButtonClicked);
         }
+
+        if (explanationPanelUI != null)
+        {
+            explanationPanelUI.Closed -= HandleExplanationClosed;
+        }
+
+        UnregisterIconButtons();
     }
 
     private void OnDisable()
@@ -78,6 +95,88 @@ public class AugmentSummaryUI : MonoBehaviour
         if (augmentsSummaryCanvasGroup != null)
         {
             augmentsSummaryCanvasGroup.alpha = 0f;
+        }
+    }
+
+    private Button ResolveIconButton(AugmentIconUI iconUI)
+    {
+        if (iconUI == null) return null;
+
+        if (iconUI.TryGetComponent(out Button button))
+            return button;
+
+        return iconUI.GetComponentInChildren<Button>(true);
+    }
+
+    private void RegisterIconButtons()
+    {
+        UnregisterIconButtons();
+
+        BindIconButton(augmentIconDashDistanceMax, AugmentDeltas.DeltaType.DashDistance, dataAugmentsUI?.spriteDashDistanceIcon);
+        BindIconButton(augmentIconDashAttackRadius, AugmentDeltas.DeltaType.DashRange, dataAugmentsUI?.spriteDashRangeIcon);
+        BindIconButton(augmentIconDashSpeed, AugmentDeltas.DeltaType.DashSpeed, dataAugmentsUI?.spriteDashSpeedIcon);
+        BindIconButton(augmentIconPushForce, AugmentDeltas.DeltaType.PushForce, dataAugmentsUI?.spritePushForceIcon);
+        BindIconButton(augmentIconMaxStamina, AugmentDeltas.DeltaType.MaxStamina, dataAugmentsUI?.spriteMaxStaminaIcon);
+        BindIconButton(augmentIconRefillStaminaByTime, AugmentDeltas.DeltaType.RefillStaminaByTime, dataAugmentsUI?.spriteRefillStaminaByTimeIcon);
+    }
+
+    private void BindIconButton(AugmentIconUI iconUI, AugmentDeltas.DeltaType deltaType, Sprite fallbackSprite)
+    {
+        Button button = ResolveIconButton(iconUI);
+        if (button == null || m_iconButtonActions.ContainsKey(button)) return;
+
+        UnityAction action = () => OpenExplanationFor(iconUI, deltaType, fallbackSprite);
+        m_iconButtonActions[button] = action;
+        button.onClick.AddListener(action);
+    }
+
+    private void UnregisterIconButtons()
+    {
+        foreach (KeyValuePair<Button, UnityAction> pair in m_iconButtonActions)
+        {
+            if (pair.Key != null)
+            {
+                pair.Key.onClick.RemoveListener(pair.Value);
+            }
+        }
+        m_iconButtonActions.Clear();
+    }
+
+    private void OpenExplanationFor(AugmentIconUI iconUI, AugmentDeltas.DeltaType deltaType, Sprite fallbackSprite)
+    {
+        if (explanationPanelUI == null) return;
+
+        (string title, string body) = GetExplanationCopy(deltaType);
+
+        Sprite icon = fallbackSprite;
+        if (iconUI != null && iconUI.GetMainImage() != null && iconUI.GetMainImage().sprite != null)
+        {
+            icon = iconUI.GetMainImage().sprite;
+        }
+        
+
+        explanationPanelUI.Open(title, body, icon);
+    }
+
+    private (string title, string body) GetExplanationCopy(AugmentDeltas.DeltaType deltaType)
+    {
+        return deltaType switch
+        {
+            AugmentDeltas.DeltaType.DashDistance => ("Dash Distance", "Increases the maximum distance covered by your dash."),
+            AugmentDeltas.DeltaType.DashRange => ("Dash Attack Radius", "Expands the area affected by your dash attack."),
+            AugmentDeltas.DeltaType.DashSpeed => ("Dash Speed", "Increases how fast you travel during a dash."),
+            AugmentDeltas.DeltaType.PushForce => ("Push Force", "Increases knockback applied to enemies on impact."),
+            AugmentDeltas.DeltaType.MaxStamina => ("Max Stamina", "Raises your maximum stamina pool."),
+            AugmentDeltas.DeltaType.RefillStaminaByTime => ("Stamina Regen", "Increases passive stamina regeneration over time."),
+            _ => ("Augment", string.Empty)
+        };
+    }
+
+    private void HandleExplanationClosed()
+    {
+        if (augmentsSummaryCanvasGroup != null && augmentsSummaryCanvasGroup.alpha > 0.99f)
+        {
+            SetSkipInteractable(true);
         }
     }
 
@@ -94,11 +193,11 @@ public class AugmentSummaryUI : MonoBehaviour
             skipButton.interactable = interactable;
         }
     }
-    
+
     public async UniTask FadeInSkip()
     {
         await Tween.Alpha(alphaSkipButton, 1f, 0.2f);
-        
+
         if (skipButton != null)
         {
             skipButton.interactable = true;
@@ -180,8 +279,11 @@ public class AugmentSummaryUI : MonoBehaviour
             augmentsSummaryCanvasGroup.interactable = true;
             augmentsSummaryCanvasGroup.blocksRaycasts = true;
         }
-        
-        alphaSkipButton.alpha = 0f;
+
+        if (alphaSkipButton != null)
+        {
+            alphaSkipButton.alpha = 0f;
+        }
     }
 
     private void SetupChosenCard(SO_Card data)
@@ -232,10 +334,13 @@ public class AugmentSummaryUI : MonoBehaviour
     {
         if (iconUI == null) return;
 
+        Button iconButton = ResolveIconButton(iconUI);
+
         if (!IsStatUnlocked(type, card))
         {
             iconUI.SetEmptyAugment();
             iconUI.transform.localScale = Vector3.zero;
+            if (iconButton != null) iconButton.interactable = false;
             return;
         }
 
@@ -246,6 +351,7 @@ public class AugmentSummaryUI : MonoBehaviour
         iconUI.Setup(sprite, prevPoints.ToString());
         iconUI.transform.localScale = Vector3.zero;
         iconUI.UpdateColor(Color.white);
+        if (iconButton != null) iconButton.interactable = true;
     }
 
     private void ApplyFinalCountsImmediate()

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using PrimeTween;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,6 +9,7 @@ public class LayoutStatsRewardUI : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private GameObject layoutStatsPanel;
+    [SerializeField] private ExplanationPanelUI explanationPanel;
 
     [Header("Data")]
     [SerializeField] private SO_AugmentsUI dataAugmentsUI;
@@ -26,34 +26,12 @@ public class LayoutStatsRewardUI : MonoBehaviour
     [SerializeField] private float pulseScaleMultiplier = 1.05f;
     [SerializeField] private float pulseDuration = 0.8f;
 
-    [Header("Explanation Panel")]
-    [SerializeField] private GameObject explanationPanel;
-    [SerializeField] private TMP_Text explanationTitleText;
-    [SerializeField] private TMP_Text explanationBodyText;
-    [SerializeField] private Button closeExplanationButton;
-    [SerializeField] private Image iconImage;
-
     private AugmentService m_augmentService;
     private readonly List<Tween> m_pulseTweens = new();
 
-    private void Awake()
-    {
-        if (closeExplanationButton != null)
-            closeExplanationButton.onClick.AddListener(CloseExplanationPanel);
-
-        if (explanationPanel != null)
-            explanationPanel.SetActive(false);
-    }
-
     private void OnDisable() => StopPulses();
 
-    private void OnDestroy()
-    {
-        if (closeExplanationButton != null)
-            closeExplanationButton.onClick.RemoveListener(CloseExplanationPanel);
-
-        StopPulses();
-    }
+    private void OnDestroy() => StopPulses();
 
     public void Setup(IReadOnlyList<SO_Card> drawnCards = null)
     {
@@ -105,18 +83,15 @@ public class LayoutStatsRewardUI : MonoBehaviour
         string description,
         HashSet<AugmentDeltas.DeltaType> drawnTypes)
     {
-        
-
         int points = m_augmentService != null && m_augmentService.AugmentsPoints.TryGetValue(type, out int p) ? p : 0;
         bool isInteractable = points > 0 || (drawnTypes != null && drawnTypes.Contains(type));
 
         Button button = iconUI.GetComponent<Button>() ?? iconUI.GetComponentInChildren<Button>();
-        //iconUI.transform.localScale = Vector3.one;
 
         if (!isInteractable)
         {
             iconUI.SetEmptyAugment();
-            
+
             if (button != null)
             {
                 button.onClick.RemoveAllListeners();
@@ -171,21 +146,13 @@ public class LayoutStatsRewardUI : MonoBehaviour
         m_pulseTweens.Clear();
     }
 
-    private void OpenExplanationPanel(string title, string description,Sprite sprite)
+    private void OpenExplanationPanel(string title, string description, Sprite sprite)
     {
-        if (explanationPanel == null) return;
-
-        if (explanationTitleText != null) explanationTitleText.text = title;
-        if (explanationBodyText != null) explanationBodyText.text = description;
-        if (iconImage != null) iconImage.sprite = sprite;
-
-        explanationPanel.SetActive(true);
-        layoutStatsPanel.SetActive(false);
+        explanationPanel?.Open(title, description, sprite, layoutStatsPanel);
     }
 
     public void CloseExplanationPanel()
     {
-        if (explanationPanel != null) explanationPanel.SetActive(false);
-        layoutStatsPanel.SetActive(true);
+        explanationPanel?.Close();
     }
 }
