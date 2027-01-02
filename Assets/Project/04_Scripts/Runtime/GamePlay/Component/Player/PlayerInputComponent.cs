@@ -7,7 +7,7 @@ public delegate void DirectionRatioHandler(Vector2 direction, float ratio);
 
 public class PlayerInputComponent : ActorComponent
 {
-    private const float DefaultHelperDelaySeconds = 3.2f;
+    private const float DefaultHelperDelaySeconds = 4f;
 
     private readonly SO_PlayerStats m_stats;
     private readonly RectTransform m_joystickTransform;
@@ -29,6 +29,7 @@ public class PlayerInputComponent : ActorComponent
     private bool m_isCharging;
 
     private bool m_isUIHidden;
+    private bool m_isHelperUIHidden;
 
     public event DirectionRatioHandler OnJoystickRelease;
     public event DirectionRatioHandler OnChargeUpdate;
@@ -82,7 +83,7 @@ public class PlayerInputComponent : ActorComponent
         SetupInput();
         bool canInput = m_pc != null && PlayerActionPermissions.FromContext(m_pc.ControlContext).InputAvailable;
         SetInputEnabled(canInput);
-        ResetIdleTimer();
+        SetHelperUIVisible(ServiceLocator.Get<GameService>().CurrentFloor <= 1);
     }
 
     public override void Dispose()
@@ -150,7 +151,6 @@ public class PlayerInputComponent : ActorComponent
             m_isStickEngaged = false;
             m_joystickGroup.alpha = 0f;
             m_joystickTransform.position = m_joystickRestPosition;
-            ResetIdleTimer();
         }
     }
 
@@ -166,12 +166,12 @@ public class PlayerInputComponent : ActorComponent
 
     private void UpdateHelperTimer()
     {
-        if (!m_isEnable || m_isUIHidden)
+        if (m_isHelperUIHidden)
         {
             ResetIdleTimer();
             return;
         }
-
+        
         if (m_isTouching || m_isCharging) return;
 
         m_idleTimer += Time.unscaledDeltaTime;
@@ -186,6 +186,7 @@ public class PlayerInputComponent : ActorComponent
     {
         m_idleTimer = 0f;
         SetHelperUIVisible(false);
+        Debug.Log("Reset Idle Timer");
     }
 
     private void SetHelperUIVisible(bool visible)
@@ -335,10 +336,17 @@ public class PlayerInputComponent : ActorComponent
         m_isUIHidden = GameService.ShouldHideUIGameplay(e.NewState)
                        || e.NewState is GameService.GameState.Pause;
 
-        if (m_isUIHidden)
+        if (m_isUIHidden) SetJoystickVisible(false);
+
+        m_isHelperUIHidden = m_isUIHidden;
+
+        if (ServiceLocator.Get<GameService>().CurrentFloor <= 1 && e.NewState is 
+                (GameService.GameState.GameplayStarted or GameService.GameState.GameplayNotStarted))
         {
-            SetJoystickVisible(false);
-            ResetIdleTimer();
+            m_isHelperUIHidden = false;
+            return;
         }
+
+        if (m_isHelperUIHidden) ResetIdleTimer();
     }
 }

@@ -336,6 +336,6 @@ public class GameService : IGameService
 
     public static bool ShouldHideUIGameplay(GameState state)
     {
-        return state is (GameState.RoundEndLoose or GameState.GameplayNotStarted or GameState.RoundEndWonCard);
+        return state is not GameState.GameplayStarted;
     }
 }
