@@ -510,42 +510,42 @@ public class CardUI : MonoBehaviour
                         dataUI.spriteDashDistanceIcon,
                         m_augmentService.ComputeDelta(data.Deltas.DashMaxDistance).ToString(),
                         deltaType,
-                        $"Increased Dash Distance of {data.Deltas.DashMaxDistance} %");
+                        $"Dash Distance <color=green>+{data.Deltas.DashMaxDistance}%</color>");
                     break;
                 case AugmentDeltas.DeltaType.DashRange:
                     CreateAugmentIcon(
                         dataUI.spriteDashRangeIcon,
                         m_augmentService.ComputeDelta(data.Deltas.DashAttackRadius).ToString(),
                         deltaType,
-                        $"Increased Attack Range of {data.Deltas.DashAttackRadius} %");
+                        $"Attack Range <color=green>+{data.Deltas.DashAttackRadius}%</color>");
                     break;
                 case AugmentDeltas.DeltaType.DashSpeed:
                     CreateAugmentIcon(
                         dataUI.spriteDashSpeedIcon,
                         m_augmentService.ComputeDelta(data.Deltas.DashSpeed).ToString(),
                         deltaType,
-                        $"Increased Speed of {data.Deltas.DashSpeed} %");
+                        $"Speed <color=green>+{data.Deltas.DashSpeed}%</color>");
                     break;
                 case AugmentDeltas.DeltaType.MaxStamina:
                     CreateAugmentIcon(
                         dataUI.spriteMaxStaminaIcon,
                         m_augmentService.ComputeDelta(data.Deltas.MaxStamina).ToString(),
                         deltaType,
-                        $"Increased Stamina of {data.Deltas.MaxStamina} %");
+                        $"Stamina <color=green>+{data.Deltas.MaxStamina}%</color>");
                     break;
                 case AugmentDeltas.DeltaType.RefillStaminaByTime:
                     CreateAugmentIcon(
                         dataUI.spriteRefillStaminaByTimeIcon,
                         m_augmentService.ComputeDelta(data.Deltas.RefillStaminaAmountByTime).ToString(),
                         deltaType,
-                        $"Increased Refill Stamina of {data.Deltas.RefillStaminaAmountByTime} %");
+                        $"Refill Stamina <color=green>+{data.Deltas.RefillStaminaAmountByTime}%</color>");
                     break;
                 case AugmentDeltas.DeltaType.PushForce:
                     CreateAugmentIcon(
                         dataUI.spritePushForceIcon,
                         m_augmentService.ComputeDelta(data.Deltas.PushForce).ToString(),
                         deltaType,
-                        $"Increased Force of {data.Deltas.PushForce} %");
+                        $"Strength <color=green>+{data.Deltas.PushForce}%</color>");
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
@@ -558,7 +558,7 @@ public class CardUI : MonoBehaviour
         AugmentIconUI instance = Instantiate(augmentIconPrefab, layoutIconAugments.transform);
         instance.transform.localPosition = Vector3.zero;
         instance.transform.localRotation = Quaternion.identity;
-        instance.transform.localScale = Vector3.one;
+        //instance.transform.localScale = Vector3.one; bad security but no choice for moment
         instance.Setup(icon, label, AugmentDeltas.GetDeltaNameByType(deltaType), description);
         return instance;
     }

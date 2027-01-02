@@ -583,14 +583,14 @@ RectTransform:
   m_GameObject: {fileID: 2950312225661933457}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 3731362263410277495}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 2.3150024, y: 213}
+  m_AnchoredPosition: {x: 2.3150024, y: 219}
   m_SizeDelta: {x: 1000, y: 69.0113}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9097459255573202040
@@ -1248,7 +1248,6 @@ GameObject:
   m_Component:
   - component: {fileID: 4339210734980388754}
   - component: {fileID: 3863106568282770445}
-  - component: {fileID: 5225427669411369346}
   m_Layer: 5
   m_Name: Pannel Explanation
   m_TagString: Untagged
@@ -1289,36 +1288,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7500650506768206793}
   m_CullTransparentMesh: 1
---- !u!114 &5225427669411369346
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7500650506768206793}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 431f769208bcb1643b746a9edcf736b3, type: 3}
-  m_Type: 1
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &7673479517438880877
 GameObject:
   m_ObjectHideFlags: 0
@@ -1700,15 +1669,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.3
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.3
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.3
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1825,15 +1794,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.3
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.3
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.3
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1950,15 +1919,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.3
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.3
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.3
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2075,15 +2044,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.3
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.3
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.3
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2200,15 +2169,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.3
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.3
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.3
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2325,15 +2294,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.3
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.3
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.3
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 6421777330590073988, guid: 4cc19e2b05d57bf4faf9b11501a8d4c4, type: 3}
       propertyPath: m_LocalPosition.x

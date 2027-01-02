@@ -111,7 +111,7 @@ public class LayoutStatsRewardUI : MonoBehaviour
         bool isInteractable = points > 0 || (drawnTypes != null && drawnTypes.Contains(type));
 
         Button button = iconUI.GetComponent<Button>() ?? iconUI.GetComponentInChildren<Button>();
-        iconUI.transform.localScale = Vector3.one;
+        //iconUI.transform.localScale = Vector3.one;
 
         if (!isInteractable)
         {
@@ -148,7 +148,7 @@ public class LayoutStatsRewardUI : MonoBehaviour
 
             Tween tween = Tween.Scale(
                 target,
-                endValue: Vector3.one * pulseScaleMultiplier,
+                endValue: Vector3.one * 1.4f * pulseScaleMultiplier,
                 duration: pulseDuration,
                 ease: Ease.InOutSine,
                 cycles: -1,
