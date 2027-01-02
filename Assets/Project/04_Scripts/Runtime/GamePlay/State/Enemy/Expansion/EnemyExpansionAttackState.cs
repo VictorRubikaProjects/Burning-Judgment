@@ -145,6 +145,8 @@ public class EnemyExpansionAttackState : EnemyBaseState
             Quaternion.identity
         );
 
+        m_chargeVfx.transform.localScale = Vector3.one * m_expansion.Stats.AttackRadius;
+
         m_chargeVfx.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
         ConfigureChildParticle(m_chargeVfx, 0, duration);

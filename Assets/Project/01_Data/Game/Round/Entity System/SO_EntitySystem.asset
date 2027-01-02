@@ -15,11 +15,18 @@ MonoBehaviour:
   <Player>k__BackingField: {fileID: 1563943224991897210, guid: cc78fc27ea2866840887678b8f1ff650, type: 3}
   <RoundInfos>k__BackingField:
   - Rounds:
+    - {fileID: 11400000, guid: a716d538fa0cb2e4f8d77a3b97eb1548, type: 2}
+    - {fileID: 11400000, guid: 94688bd5e653b124d9985da084c1d8f0, type: 2}
+    - {fileID: 11400000, guid: 3a1e4de1145fb924ba8616098b4e31af, type: 2}
+    - {fileID: 11400000, guid: 9fe3378beafeda341943efcb2cd000b5, type: 2}
+    RoundRange: {x: 0, y: 3}
+    AlwaysAvailableFromMin: 0
+  - Rounds:
     - {fileID: 11400000, guid: 7a0dafb4a882f9e45a3457c72dbf08f7, type: 2}
     - {fileID: 11400000, guid: 6063d0ac72162de4db611e5bb8a88ce0, type: 2}
     - {fileID: 11400000, guid: 13ba6ea968fe24349b1e30e1c3f6455c, type: 2}
     - {fileID: 11400000, guid: d875fceb366c71e4ca5c52c2c10966f1, type: 2}
-    RoundRange: {x: 0, y: 4}
+    RoundRange: {x: 3, y: 4}
     AlwaysAvailableFromMin: 0
   - Rounds:
     - {fileID: 11400000, guid: 7a0dafb4a882f9e45a3457c72dbf08f7, type: 2}
